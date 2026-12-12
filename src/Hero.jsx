@@ -1,10 +1,9 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import ShapeGrid from './ShapeGrid';
 
-function PrismPlate() {
+function PrismIllustration() {
   const spectrum = ['#ff948c','#ffbc77','#f7ea7d','#bfe39b','#8acbdf','#bc9df0'];
-  return <figure className="plate"><figcaption><span>FIG. 01</span> LIGHT DISPERSION</figcaption>
-    <svg viewBox="0 0 440 245" role="img" aria-label="A beam of white light enters a glass prism and splits into six colours">
+  return <svg viewBox="0 0 440 245" role="img" aria-label="A beam of white light enters a glass prism and splits into six colours">
       <defs>
       <linearGradient id="glass" x2=".85" y2="1"><stop stopColor="#f6f0ff"/><stop offset="1" stopColor="#aa91ed"/></linearGradient></defs>
       <ellipse cx="232" cy="209" rx="92" ry="8" fill="#8e7faa" opacity=".27"/>
@@ -18,7 +17,32 @@ function PrismPlate() {
       {spectrum.map((color,i)=><path key={color} d={`M${252+i*.8} ${108+i*3} L440 ${48+i*20} v20 L${253+i*.8} ${111+i*3}Z`} fill={color} stroke="#211c26" strokeWidth=".7"/>)}
       <path d="m220 50-61 116" stroke="#fff" strokeWidth="3" opacity=".85"/>
       <g fill="#28212e" fontFamily="monospace" fontSize="9"><text x="17" y="127">λ IN</text><text x="370" y="190">λ OUT</text></g>
-      </svg></figure>;
+      </svg>;
+}
+
+function PrismPlate() {
+  const canvas = useRef(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let dispose;
+    import('./PrismScene').then(({mountPrism}) => {
+      if (active) {
+        dispose = mountPrism(canvas.current);
+        setReady(true);
+      }
+    }).catch(() => { if (active) setReady(false); });
+    return () => { active = false; dispose?.(); };
+  }, []);
+  return <figure className="plate">
+    <figcaption><span>FIG. 01</span> LIGHT DISPERSION</figcaption>
+    {ready && <small className="prism-hint">Hover or tap to split light · Drag to rotate</small>}
+    <div className="prism-stage">
+      {!ready && <PrismIllustration/>}
+      <canvas ref={canvas} className="prism-canvas" style={{visibility: ready ? 'visible' : 'hidden'}}
+        tabIndex={ready ? 0 : -1} aria-label="Interactive prism. Arrow keys rotate. Enter or Space toggles the light."/>
+    </div>
+  </figure>;
 }
 
 export default function Hero({start}) {
