@@ -6,7 +6,7 @@ header{display:flex;align-items:center;padding:16px max(5vw,24px);border-bottom:
 .landing{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column}
 .landing main{flex:1;width:100%;display:grid;align-content:center;padding-block:clamp(48px,9vh,120px)}
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
-.grid-bg{position:fixed;inset:0;z-index:-1;background:#eee9fa;pointer-events:none}
+.grid-bg{position:fixed;inset:0;z-index:-1;background:#faf9f5;pointer-events:none}
 .workspace-link{display:inline-block;margin:14px 0 0 12px;font-weight:650;text-underline-offset:4px}
 .eyebrow,figcaption,.meta{font:600 10px/1.5 'Courier New',monospace;letter-spacing:1.6px}.eyebrow{display:flex;align-items:center;gap:9px}.eyebrow i{width:9px;height:9px;background:var(--lime);border:1.5px solid;border-radius:50%}h1{font-size:clamp(42px,5.1vw,76px);line-height:1.05;letter-spacing:-.07em;margin:18px 0 14px}h1 em{font-style:normal;background:linear-gradient(transparent 77%,var(--lime) 77%)}.intro p{max-width:410px;line-height:1.5}.action,.secondary{border:2px solid var(--ink);border-radius:3px;padding:11px 16px;font-weight:750;box-shadow:3px 3px var(--ink);background:var(--lime)}.action span{margin-left:16px}.action:hover,.secondary:hover{transform:translate(-1px,-1px)}.plate{margin:0;display:flex;flex-direction:column-reverse}figcaption{padding:8px 0;border-top:1px solid;display:flex;justify-content:space-between}.plate svg{width:100%;display:block}
 @media(max-width:720px){.hero{grid-template-columns:1fr;gap:24px}.plate{max-width:420px;width:100%;justify-self:center}.intro p{max-width:none}}
