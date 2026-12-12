@@ -1,3 +1,4 @@
+import {get,set} from 'idb-keyval';
 import React, { useEffect, useState } from 'react';
 import { starter, priority, parseNotes } from './study';
 import {useLocation, useNavigate} from 'react-router-dom';
@@ -28,6 +29,20 @@ export default function Legacy() {
     catch { return {sets:[starter], ratings:{}}; }
   });
   const [storageError,setStorageError]=useState(false);
+  const [loaded,setLoaded]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    async function restore(){
+      try {
+        if(!localStorage.getItem('prism.study.v1')){
+          const backup=await get('prism-study');
+          if(active&&backup?.sets?.length){setData(backup);setSelected(backup.sets[0].id)}
+        }
+      }catch{ /* The browser-local fallback stays available. */ }
+      finally{if(active)setLoaded(true)}
+    }
+    restore();return()=>{active=false};
+  },[]);
   const [selected,setSelected]=useState(data.sets[0].id);
   const [queue,setQueue]=useState(null);
   const [revealed,setRevealed]=useState(false);
@@ -35,7 +50,7 @@ export default function Legacy() {
   const deck=data.sets.find(set=>set.id===selected) || data.sets[0];
   const ratings=data.ratings[deck.id] || {};
 
-  useEffect(()=>{try{localStorage.setItem('prism.study.v1',JSON.stringify(data));setStorageError(false)}catch{setStorageError(true)}},[data]);
+  useEffect(()=>{if(!loaded)return;set('prism-study',data).catch(()=>{});try{localStorage.setItem('prism.study.v1',JSON.stringify(data));setStorageError(false)}catch{setStorageError(true)}},[data,loaded]);
   function start(set=deck) {
     const scores=data.ratings[set.id] || {};
     setSelected(set.id);
