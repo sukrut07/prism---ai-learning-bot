@@ -1,0 +1,110 @@
+from io import BytesIO
+from uuid import uuid4
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from pptx import Presentation
+from docx import Document
+from backend.db import meta, database
+from backend.main import app, recent
+from backend.practice import mastery
+from backend import tools
+
+@pytest.fixture
+def client(tmp_path):
+    engine=create_engine("sqlite:///"+str(tmp_path/"test.sqlite"),connect_args={"check_same_thread":False})
+    meta.create_all(engine)
+    def session():
+        with Session(engine) as db:
+            yield db
+    app.dependency_overrides[database]=session
+    recent.clear()
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+    engine.dispose()
+
+def account(c):
+    body={"name":"u"+uuid4().hex[:8],"password":"sample-test-account"}
+    assert c.post("/api/register",json=body).status_code==201
+    return body
+
+def notebook(c):
+    account(c)
+    b=c.post("/api/notebooks/demo")
+    assert b.status_code==200,b.text
+    return "/api/notebooks/"+b.json()["id"]
+
+def test_auth_and_ownership(client):
+    c=client
+    assert c.get("/api/notebooks").status_code==401
+    u=account(c)
+    b=c.post("/api/notebooks",json={"title":"Private optics"}).json()["id"]
+    assert c.post("/api/logout").is_success
+    assert c.post("/api/login",json=u).is_success
+    account(c)
+    p="/api/notebooks/"+b
+    assert c.get(p).status_code==404
+    assert c.post(p+"/tools",json={"tool":"math","prompt":"2+2"}).status_code==404
+    assert c.delete(p).status_code==404
+
+def test_sources_migration_and_export(client):
+    c=client
+    p=notebook(c)
+    src=c.post(p+"/sources",files={"file":("waves.txt",b"Refraction bends light at a boundary.")}).json()
+    assert src["content"]["passages"][0]["text"].startswith("Refraction")
+    assert c.post(p+"/sources",files={"file":("broken.pdf",b"bad")}).status_code==422
+    assert c.post(p+"/sources",files={"file":("bad.exe",b"bad")}).status_code==415
+    legacy={"id":"wave","title":"Wave","cards":[["Period","Time per cycle"]],"ratings":{"0":"again"}}
+    assert c.post(p+"/import",json=legacy).json()==c.post(p+"/import",json=legacy).json()
+    for kind in ("slides","document","diagram"):
+        item=c.post(p+"/artifacts",json={"kind":kind,"source":src["id"]}).json()
+        url=p+"/artifacts/"+item["id"]
+        body={"title":"Revision","sections":[{"heading":"Refraction","text":"Light bends"}],"revision":1}
+        assert c.put(url,json=body).is_success
+        assert c.put(url,json=body).status_code==409
+        data=c.get(url+"/export").content
+        if kind=="slides":
+            assert Presentation(BytesIO(data)).slides[0].shapes.title.text=="Refraction"
+        if kind=="document":
+            assert Document(BytesIO(data)).paragraphs[-1].text=="Light bends"
+        if kind=="diagram":
+            assert b"<svg" in data and b"Refraction" in data
+    assert len([e for e in c.get(p).json()["entries"] if e["kind"]=="recall"])==1
+
+def test_retrieval_and_provider_failures(client,monkeypatch):
+    c=client
+    p=notebook(c)
+    def ask(tool,prompt,**kw):
+        return c.post(p+"/tools",json={"tool":tool,"prompt":prompt,**kw})
+    refs=ask("passages","Dijkstra").json()["content"]["references"]
+    assert refs[0]["location"]=="Page 2" and "Dijkstra" in refs[0]["text"]
+    for var in ["GEMINI_API_KEY","YOUTUBE_API_KEY","CODE_RUNNER_URL"]:
+        monkeypatch.delenv(var,raising=False)
+    assert ask("tutor","Dijkstra").status_code==503
+    assert ask("videos","Dijkstra").status_code==503
+    assert ask("execute","print(1)").status_code==503
+    monkeypatch.setattr(tools,"generate",lambda *args:{"answer":"example","references":[5]})
+    assert ask("tutor","Dijkstra").status_code==502
+    monkeypatch.setattr(tools,"generate",lambda *args:{"answer":"example","references":[0]})
+    assert ask("tutor","Dijkstra").json()["content"]["references"][0]["source"]==refs[0]["source"]
+    monkeypatch.setattr(tools,"generate",lambda *args:{"tasks":["Read source","Solve exercise"]})
+    assert len(ask("roadmap","Study optics",days=2).json()["content"]["sections"])==2
+
+def test_computation_and_learning(client):
+    c=client
+    p=notebook(c)
+    def ask(tool,prompt):
+        return c.post(p+"/tools",json={"tool":tool,"prompt":prompt})
+    assert ask("math","sqrt(9) + 2**3").json()["content"]["answer"].endswith("11")
+    assert ask("math","1/0").status_code==422
+    assert ask("dataset","A,B\n2,1\n4,\n4,").json()["content"]["duplicates"]==1
+    assert "Line 1" in ask("diagnostics","def bad(:").json()["content"]["answer"]
+    q=c.post(p+"/practice").json()
+    bad=c.post(p+"/practice/"+q["id"],json={"answer":99}).json()["content"]
+    assert not bad["correct"] and bad["mastery"]==mastery([False])
+    assert c.post(p+"/practice/"+q["id"],json={"answer":99}).status_code==409
+    follow=c.post(p+"/practice").json()
+    assert follow["title"]=="Path weights"
+    assert c.post(p+"/practice/"+follow["id"],json={"answer":sum(follow["content"]["edges"][:2])}).json()["content"]["correct"]
