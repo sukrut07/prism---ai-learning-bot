@@ -1,0 +1,38 @@
+import os
+import time
+from collections import defaultdict, deque
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from . import auth, notebooks, sources, artifacts, practice, tools
+
+app = FastAPI(title="PRISM academic workspace",version="2.0")
+for module in (auth, notebooks, sources, artifacts, practice, tools):
+    app.include_router(module.router)
+
+recent = defaultdict(deque)
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    if request.method not in ("GET","HEAD","OPTIONS"):
+        origin = request.headers.get("origin")
+        allowed = os.getenv("FRONTEND_URL","http://127.0.0.1:5173,http://localhost:5173").split(",")
+        if origin and origin not in allowed:
+            return JSONResponse({"detail":"Origin rejected."},403)
+        if int(request.headers.get("content-length","0") or 0)>5_100_000:
+            return JSONResponse({"detail":"Request is too large."},413)
+        key = (request.client.host,request.url.path in ("/api/login","/api/register"))
+        bucket=recent[key]
+        now=time.monotonic()
+        while bucket and bucket[0]<now-60:
+            bucket.popleft()
+        if len(bucket)>=(15 if key[1] else 100):
+            return JSONResponse({"detail":"Please retry after one minute."},429)
+        bucket.append(now)
+    response=await call_next(request)
+    response.headers["Cache-Control"]="no-store"
+    response.headers["X-Content-Type-Options"]="nosniff"
+    return response
+
+@app.get("/api/health")
+def health():
+    return {"status":"ok"}
