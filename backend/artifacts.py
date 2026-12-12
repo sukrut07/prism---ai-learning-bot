@@ -7,6 +7,7 @@ from sqlalchemy import select, update
 from pptx import Presentation
 from pptx.util import Inches
 from docx import Document
+from .media import pdf, render_media, render_slide
 from .db import database, items
 from .notebooks import notebook, entry
 
@@ -22,7 +23,7 @@ class Draft(BaseModel):
     revision: int = Field(default=1, ge=1)
 
 class Make(BaseModel):
-    kind: Literal["slides","document","diagram"]
+    kind: Literal["slides","document","diagram","audio","video"]
     source: str
 
 @router.post("")
@@ -39,7 +40,7 @@ def create(book: str, body: Make, owned=Depends(notebook), db=Depends(database))
 
 def find(db, book, key):
     row = db.execute(select(items).where(items.c.id == key, items.c.book == book,
-        items.c.kind.in_(["slides","document","diagram","roadmap"]))).mappings().first()
+        items.c.kind.in_(["slides","document","diagram","roadmap","audio","video"]))).mappings().first()
     if not row:
         raise HTTPException(404,"Artifact not found.")
     return row
@@ -57,11 +58,21 @@ def edit(book: str, key: str, body: Draft, owned=Depends(notebook), db=Depends(d
     return {"revision":body.revision+1}
 
 @router.get("/{key}/export")
-def export(book: str, key: str, owned=Depends(notebook), db=Depends(database)):
+def export(book: str, key: str, format: Literal["native","pdf","png"]="native", owned=Depends(notebook), db=Depends(database)):
     row = find(db, book, key)
     sections = row["content"]["sections"]
     buffer = BytesIO()
-    if row["kind"] == "slides":
+    if format=="pdf":
+        ext,mime="pdf","application/pdf"
+        buffer.write(pdf(row["title"],sections))
+    elif format=="png":
+        ext,mime="png","image/png"
+        render_slide(row["title"],sections[0]).save(buffer,format="PNG")
+    elif row["kind"] in ("audio","video"):
+        video=row["kind"]=="video"
+        ext,mime=("mp4","video/mp4") if video else ("wav","audio/wav")
+        buffer.write(render_media(row["title"],sections,video))
+    elif row["kind"] == "slides":
         deck = Presentation()
         for s in sections:
             slide = deck.slides.add_slide(deck.slide_layouts[1])

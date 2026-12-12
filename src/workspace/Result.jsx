@@ -7,7 +7,7 @@ function Editor({item,base,run}){
   return <details><summary>Edit and export</summary><form onSubmit={e=>{e.preventDefault();run(()=>api(base+'/artifacts/'+item.id,'PUT',draft))}}>
     <label>Artifact title<input required maxLength="120" value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
     {draft.sections.map((s,i)=><fieldset key={i}><legend>Section {i+1}</legend><input aria-label={'Heading '+(i+1)} required maxLength="180" value={s.heading} onChange={e=>change(i,'heading',e.target.value)}/><textarea aria-label={'Body '+(i+1)} maxLength="2000" value={s.text} onChange={e=>change(i,'text',e.target.value)}/></fieldset>)}
-    <button className="action">Save edits</button> <a href={'/api'+base+'/artifacts/'+item.id+'/export'}>Download saved {({slides:'PPTX',diagram:'SVG',document:'DOCX',roadmap:'DOCX'})[item.kind]}</a></form></details>
+    <button className="action">Save edits</button> <a href={'/api'+base+'/artifacts/'+item.id+'/export'}>Download saved {({slides:'PPTX',diagram:'SVG',document:'DOCX',roadmap:'DOCX',audio:'WAV',video:'MP4'})[item.kind]}</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=pdf'}>PDF</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=png'}>First page PNG</a></form></details>
 }
 export default function Result({item,base,run}){
   const c=item.content;
