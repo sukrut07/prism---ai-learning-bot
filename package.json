@@ -17,6 +17,7 @@
     "@fontsource-variable/unbounded": "^5.0.0",
     "idb-keyval": "^6.3.0",
     "monaco-editor": "^0.52.2",
+    "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.7",

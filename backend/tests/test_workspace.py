@@ -134,3 +134,13 @@ def test_benchmark_rejects_wrong_answer_and_migration_schedules_review(client,mo
     args={"index":0,"revision":1,"rating":"learned"}
     assert client.post(p+"/recall/"+key,json=args).json()["due"]>0
     assert client.post(p+"/recall/"+key,json=args).status_code==409
+
+def test_single_use_capture_and_expiry(client):
+    p=notebook(client)
+    token=client.post(p+"/capture").json()["token"]
+    client.post("/api/logout")
+    data={"token":token}
+    files={"file":("phone.txt",b"Path weights are additive.")}
+    assert client.post("/api/capture",data=data,files=files).is_success
+    assert client.post("/api/capture",data=data,files=files).status_code==410
+    assert client.post("/api/capture",data={"token":"invalid"},files=files).status_code==410

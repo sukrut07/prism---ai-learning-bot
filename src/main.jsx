@@ -8,6 +8,7 @@ import './workspace/workspace.css';
 import Hero from './Hero';
 const Legacy = lazy(()=>import('./Legacy'));
 const Workspace = lazy(()=>import('./workspace/Workspace'));
+const Capture=lazy(()=>import('./workspace/Capture'));
 const Login = lazy(()=>import('./workspace/Login'));
 const old = {workspace:'/workspace',library:'/local/library',practice:'/local/practice',progress:'/local/progress',home:'/'};
 if (location.pathname==='/' && Object.hasOwn(old,location.hash.slice(1))) history.replaceState(null,'',old[location.hash.slice(1)]);
@@ -16,7 +17,7 @@ function Landing() {
   return <div className="landing"><header><Link to="/" className="brand"><img src="/prism.svg" alt=""/>prism.</Link><nav><Link to="/workspace">Workspace</Link><Link to="/local/library">Local recall</Link></nav></header><main><Hero start={()=>navigate('/workspace')}/></main><footer><b>prism.</b><span>Learn what matters.</span></footer></div>;
 }
 createRoot(document.getElementById('root')).render(<BrowserRouter><Suspense fallback={<main>Opening workspace…</main>}><Routes>
-  <Route path="/" element={<Landing/>}/><Route path="/login" element={<Login/>}/>
+  <Route path="/" element={<Landing/>}/><Route path="/capture" element={<Capture/>}/><Route path="/login" element={<Login/>}/>
   {['practice','library','progress'].map(p=><Route key={p} path={'/local/'+p} element={<Legacy/>}/>)}
   {['/workspace','/notebooks','/notebooks/:id','/notebooks/:id/:studio'].map(path=><Route key={path} path={path} element={<Workspace/>}/>)}
   <Route path="*" element={<Navigate to="/workspace" replace/>}/>
