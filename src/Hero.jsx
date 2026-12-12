@@ -23,7 +23,9 @@ function PrismIllustration() {
 const models = [
   {name: 'Prism', effect: 'Light dispersion'},
   {name: 'Sphere', effect: 'Rays converge'},
-  {name: 'Block', effect: 'Parallel rays shift'}
+  {name: 'Block', effect: 'Parallel rays shift'},
+  {name: 'Convex lens', effect: 'Focuses light'},
+  {name: 'Concave lens', effect: 'Spreads light'}
 ];
 
 function PrismPlate() {
