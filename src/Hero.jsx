@@ -81,6 +81,6 @@ export default function Hero({start}) {
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(media.matches);media.addEventListener('change',change);return ()=>media.removeEventListener('change',change)},[]);
   return <section className="hero"><div className="grid-bg" aria-hidden="true"><ShapeGrid shape="square" direction="none" lineColor="rgba(42,39,52,.18)" cellSize={40} speed={0} rainbow fillOpacity={0.55} fade={0.25} clickCascade={false} intro={false} paused={reduced}/></div>
-    <div className="intro"><div className="eyebrow"><i/> LEARNING WORKSPACE</div><h1>Learning<br/>in <em>focus.</em></h1><p>Turn your notes into recall practice. Find the concepts that need a second look.</p><button className="action" onClick={start}>Start a session <span>↗</span></button> <a className="workspace-link" href="#workspace">Open workspace →</a></div>
+    <div className="intro"><div className="eyebrow"><i/> LEARNING WORKSPACE</div><h1>Learning<br/>in <em>focus.</em></h1><p>Turn your notes into recall practice. Find the concepts that need a second look.</p><button className="action" onClick={start}>Start a session <span>↗</span></button> <a className="workspace-link" href="/workspace">Open workspace →</a></div>
     <PrismPlate/></section>;
 }

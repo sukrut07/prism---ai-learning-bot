@@ -1,5 +1,5 @@
 export const starter = {
-  id: 'optics', title: 'Optics & light',
+  id: 'optics', title: 'Optics & light (demo)',
   cards: [
     ['Refraction', 'The change in direction of light as it crosses between materials at an angle because its speed changes.'],
     ['Dispersion', 'The separation of light into colours because different wavelengths refract by different amounts.'],
