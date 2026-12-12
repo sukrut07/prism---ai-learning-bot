@@ -15,14 +15,19 @@ export function mountPrism(canvas) {
   triangle.lineTo(1.3, -1.15);
   triangle.lineTo(0, 1.55);
   triangle.closePath();
-  const glass = new THREE.ExtrudeGeometry(triangle, {depth: 1, bevelEnabled: false});
-  glass.translate(0, 0, -0.5);
-  const prism = new THREE.Mesh(glass, new THREE.MeshPhongMaterial({
+  const triangleGeometry = new THREE.ExtrudeGeometry(triangle, {depth: 1, bevelEnabled: false});
+  triangleGeometry.translate(0, 0, -0.5);
+  const geometries = {
+    Prism: triangleGeometry,
+    Sphere: new THREE.SphereGeometry(1.28, 64, 48),
+    Block: new THREE.BoxGeometry(2.1, 1.85, 1.35)
+  };
+  const prism = new THREE.Mesh(triangleGeometry, new THREE.MeshPhongMaterial({
     color: 0xb9a2f5, specular: 0xffffff, shininess: 95, opacity: 0.66,
     transparent: true, flatShading: true, depthWrite: false, side: THREE.DoubleSide
   }));
   rig.add(prism);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(glass), new THREE.LineBasicMaterial({color: 0x31283e}));
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(triangleGeometry), new THREE.LineBasicMaterial({color: 0x31283e}));
   edges.renderOrder = 2;
   rig.add(edges);
   scene.add(new THREE.HemisphereLight(0xfffbff, 0x9381ae, 2));
@@ -43,14 +48,49 @@ export function mountPrism(canvas) {
     rig.add(mesh);
     return mesh;
   }
-  const entryX = -1.3 * 1.55 / 2.7;
-  const exitX = -entryX;
-  const incoming = ribbon(-3.85, -0.38, 3.85 + entryX, 0.38, 0.08, 0.08, '#d0bf92');
-  const through = ribbon(entryX, 0, exitX - entryX, 0, 0.08, 0.08, '#ffffff');
-  const outgoing = spectrum.map((color, i) => {
-    const offset = (2.5 - i) * 0.014;
-    return ribbon(exitX, offset, 3.2, (2.5 - i) * 0.32, 0.014, 0.29, color);
-  });
+  let beams = [[], [], []];
+  function setShape(name) {
+    prism.geometry = geometries[name];
+    prism.material.flatShading = name !== 'Sphere';
+    prism.material.needsUpdate = true;
+    edges.geometry.dispose();
+    edges.geometry = new THREE.EdgesGeometry(prism.geometry);
+    edges.visible = name !== 'Sphere';
+    for (const beam of beams.flat()) {
+      rig.remove(beam);
+      beam.geometry.dispose();
+      beam.material.dispose();
+    }
+    beams = [[], [], []];
+    // A parallel bundle enters from the left. Each stage shares its end
+    // points with the next, so the rays stay attached when the view rotates.
+    const heights = [-0.48, -0.24, 0, 0.24, 0.48];
+    function path(stage, x, y, endX, endY, color, width = 0.034, endWidth = width) {
+      beams[stage].push(ribbon(x, y, endX - x, endY - y, width, endWidth, color));
+    }
+    if (name === 'Prism') {
+      const edge = 1.3 * 1.55 / 2.7;
+      path(0, -3.85, -0.38, -edge, 0, '#d0bf92', 0.08);
+      path(1, -edge, 0, edge, 0, '#ffffff', 0.08);
+      spectrum.forEach((color, i) => {
+        const offset = 2.5 - i;
+        path(2, edge, offset * 0.014, 3.9, offset * 0.334, color, 0.014, 0.29);
+      });
+    } else {
+      for (const height of heights) {
+        const sphere = name === 'Sphere';
+        const entry = sphere ? -Math.sqrt(1.28 ** 2 - height ** 2) : -1.05;
+        const exitY = sphere ? height / 3 : height + 0.21;
+        const exit = sphere ? Math.sqrt(1.28 ** 2 - exitY ** 2) : 1.05;
+        const slope = sphere ? 0 : 0.16;
+        const outgoingSlope = sphere ? -exitY / (1.94 - exit) : slope;
+        path(0, -3.85, height - slope * (entry + 3.85), entry, height, '#b59c63');
+        path(1, entry, height, exit, exitY, '#ffffff');
+        path(2, exit, exitY, 3.9, exitY + outgoingSlope * (3.9 - exit), '#b59c63');
+      }
+    }
+    wake();
+  }
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let yaw = 0.34, pitch = 0.18, hovered = false, pinned = false;
@@ -65,9 +105,8 @@ export function mountPrism(canvas) {
       mesh.visible = fraction > 0;
       mesh.scale.setScalar(THREE.MathUtils.clamp(fraction, 0.001, 1));
     };
-    reveal(incoming, progress * 4);
-    reveal(through, (progress - 0.25) * 4);
-    outgoing.forEach(mesh => reveal(mesh, (progress - 0.5) * 2));
+    const stages = [progress * 4, (progress - 0.25) * 4, (progress - 0.5) * 2];
+    beams.forEach((group, i) => group.forEach(mesh => reveal(mesh, stages[i])));
     rig.rotation.set(pitch, yaw, 0, 'YXZ');
     renderer.render(scene, camera);
     if (progress !== target) wake();
@@ -132,12 +171,15 @@ export function mountPrism(canvas) {
   for (const [type, handler] of Object.entries(handlers)) canvas.addEventListener(type, handler);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  setShape('Prism');
   resize();
-  return () => {
+  function dispose() {
     observer.disconnect();
     cancelAnimationFrame(frame);
     for (const [type, handler] of Object.entries(handlers)) canvas.removeEventListener(type, handler);
     scene.traverse(object => { object.geometry?.dispose(); object.material?.dispose(); });
+    Object.values(geometries).filter(g => g !== prism.geometry).forEach(g => g.dispose());
     renderer.dispose();
-  };
+  }
+  return {setShape, dispose};
 }

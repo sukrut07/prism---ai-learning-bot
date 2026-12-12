@@ -20,27 +20,44 @@ function PrismIllustration() {
       </svg>;
 }
 
+const models = [
+  {name: 'Prism', effect: 'Light dispersion'},
+  {name: 'Sphere', effect: 'Rays converge'},
+  {name: 'Block', effect: 'Parallel rays shift'}
+];
+
 function PrismPlate() {
+  const scene = useRef(null);
+  const [index, setIndex] = useState(0);
+  const model = models[index];
+  function nextShape() {
+    const next = (index + 1) % models.length;
+    scene.current.setShape(models[next].name);
+    setIndex(next);
+  }
   const canvas = useRef(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let active = true;
-    let dispose;
+
     import('./PrismScene').then(({mountPrism}) => {
       if (active) {
-        dispose = mountPrism(canvas.current);
+        scene.current = mountPrism(canvas.current);
         setReady(true);
       }
     }).catch(() => { if (active) setReady(false); });
-    return () => { active = false; dispose?.(); };
+    return () => { active = false; scene.current?.dispose(); scene.current = null; };
   }, []);
   return <figure className="plate">
-    <figcaption><span>FIG. 01</span> LIGHT DISPERSION</figcaption>
-    {ready && <small className="prism-hint">Hover or tap to split light · Drag to rotate</small>}
+    <figcaption className="shape-caption">
+      <span aria-live="polite">{model.name} · {model.effect}</span>
+      {ready && <button type="button" className="shape-switch" onClick={nextShape}>Switch shape ↻</button>}
+    </figcaption>
+    {ready && <small className="prism-hint">Hover or tap to trace light · Drag to rotate</small>}
     <div className="prism-stage">
       {!ready && <PrismIllustration/>}
       <canvas ref={canvas} className="prism-canvas" style={{visibility: ready ? 'visible' : 'hidden'}}
-        tabIndex={ready ? 0 : -1} aria-label="Interactive prism. Arrow keys rotate. Enter or Space toggles the light."/>
+        tabIndex={ready ? 0 : -1} aria-label={`Interactive ${model.name.toLowerCase()}. Arrow keys rotate. Enter or Space toggles the light.`}/>
     </div>
   </figure>;
 }
