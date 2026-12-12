@@ -1,0 +1,33 @@
+import os
+from sqlalchemy import (Column, ForeignKey, Index, Integer, JSON, MetaData,
+                        String, Table, Text, create_engine, event)
+from sqlalchemy.orm import Session
+
+url = os.getenv("DATABASE_URL", "sqlite:///./prism.sqlite")
+engine = create_engine(url, pool_pre_ping=True, **(
+    {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}))
+
+if engine.dialect.name == "sqlite":
+    @event.listens_for(engine, "connect")
+    def foreign_keys(connection, _):
+        connection.execute("PRAGMA foreign_keys=ON")
+
+meta = MetaData()
+users = Table("users", meta, Column("id", String(40), primary_key=True),
+              Column("name", String(80), unique=True, nullable=False), Column("password", Text, nullable=False))
+sessions = Table("sessions", meta, Column("token", String(64), primary_key=True),
+                 Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+                 Column("expires", Integer, nullable=False))
+books = Table("notebooks", meta, Column("id", String(40), primary_key=True),
+              Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+              Column("title", String(120), nullable=False))
+items = Table("entries", meta, Column("id", String(64), primary_key=True),
+              Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False),
+              Column("kind", String(40), nullable=False), Column("title", String(200), nullable=False),
+              Column("content", JSON, nullable=False), Column("revision", Integer, nullable=False),
+              Column("created", Integer, nullable=False))
+Index("entry_lookup", items.c.book, items.c.kind, items.c.created)
+
+def database():
+    with Session(engine) as session:
+        yield session
