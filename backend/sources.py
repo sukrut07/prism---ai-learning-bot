@@ -9,6 +9,8 @@ from sqlalchemy import select
 from pypdf import PdfReader
 from pptx import Presentation
 from docx import Document
+from .multimodal import audio_text, image_text
+from openpyxl import load_workbook
 from .db import database, items
 from .notebooks import entry, notebook
 
@@ -17,14 +19,28 @@ LIMIT = 5_000_000
 
 def passages(name, raw):
     ext = Path(name).suffix.lower()
-    if ext not in {".md", ".txt", ".csv", ".pdf", ".pptx", ".docx"}:
-        raise HTTPException(415, "Use PDF, DOCX, PPTX, Markdown, CSV or plain text.")
+    if ext not in {".md", ".txt", ".csv", ".pdf", ".pptx", ".docx", ".png", ".webp", ".jpg", ".jpeg", ".mp3", ".wav", ".xlsx"}:
+        raise HTTPException(415, "Unsupported source format.")
     try:
-        if ext in {".docx", ".pptx"}:
+        if ext in {".docx", ".pptx", ".xlsx"}:
             with ZipFile(BytesIO(raw)) as archive:
                 if sum(i.file_size for i in archive.infolist()) > 20_000_000:
                     raise ValueError("Oversized archive")
-        if ext == ".pdf":
+        if ext in (".jpg",".jpeg",".webp",".png"):
+            sections=[("Image OCR",image_text(raw))]
+        elif ext in (".mp3",".wav"):
+            sections=[("Audio transcript",audio_text(raw,ext))]
+        elif ext==".xlsx":
+            workbook=load_workbook(BytesIO(raw),read_only=True,data_only=True)
+            sections=[]
+            try:
+                for sheet in workbook:
+                    if (sheet.max_row or 0)>5000 or (sheet.max_column or 0)>100:
+                        raise HTTPException(413,"Use a sheet with at most 5,000 rows and 100 columns.")
+                    sections.append((sheet.title,"\n".join(", ".join(str(v) if v is not None else "" for v in row) for row in sheet.values)))
+            finally:
+                workbook.close()
+        elif ext == ".pdf":
             reader = PdfReader(BytesIO(raw))
             if reader.is_encrypted or len(reader.pages) > 100:
                 raise ValueError("Unsupported PDF")
@@ -39,6 +55,8 @@ def passages(name, raw):
             if "\x00" in text:
                 raise ValueError("Binary file")
             sections = [("Text", text)]
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(422, "Cannot read this file. Use an unencrypted, text-based document.") from exc
     if sum(len(text) for _, text in sections) > 500_000:
