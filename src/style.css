@@ -25,3 +25,6 @@ footer{border-top:1px solid #99968d;margin:0 max(5vw,24px);padding:18px 0;displa
 .shape-caption{align-items:center;gap:8px;text-transform:uppercase}
 .shape-switch{flex:none;border:1px solid var(--ink);border-radius:4px;padding:6px 10px;background:var(--paper);font:650 12px 'DM Sans Variable',sans-serif;box-shadow:2px 2px var(--ink)}
 .shape-switch:hover,.shape-switch:focus-visible{background:var(--lime)}
+.shape-caption,.optic-controls{flex-wrap:wrap}
+.optic-controls{display:flex;gap:8px}
+.source-dot{display:inline-block;width:9px;height:9px;border:1px solid;border-radius:50%}

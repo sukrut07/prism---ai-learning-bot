@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {lightSources} from './lightSources';
 import ShapeGrid from './ShapeGrid';
 
 function PrismIllustration() {
@@ -32,6 +33,13 @@ function PrismPlate() {
   const scene = useRef(null);
   const [index, setIndex] = useState(0);
   const model = models[index];
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const source = lightSources[sourceIndex];
+  function nextSource() {
+    const next = (sourceIndex + 1) % lightSources.length;
+    scene.current.setSource(lightSources[next]);
+    setSourceIndex(next);
+  }
   function nextShape() {
     const next = (index + 1) % models.length;
     scene.current.setShape(models[next].name);
@@ -52,8 +60,13 @@ function PrismPlate() {
   }, []);
   return <figure className="plate">
     <figcaption className="shape-caption">
-      <span aria-live="polite">{model.name} · {model.effect}</span>
-      {ready && <button type="button" className="shape-switch" onClick={nextShape}>Switch shape ↻</button>}
+      <span aria-live="polite">{model.name} · {source.color && model.name === 'Prism' ? 'Beam deflection' : model.effect}</span>
+      {ready && <div className="optic-controls">
+        <button type="button" className="shape-switch" onClick={nextShape}>Switch shape ↻</button>
+        <button type="button" className="shape-switch" onClick={nextSource} aria-label={`Switch light source. Current source: ${source.name}`}>
+          <i className="source-dot" style={{background: source.color ?? 'white'}} aria-hidden="true"/> {source.name} ↻
+        </button>
+      </div>}
     </figcaption>
     {ready && <small className="prism-hint">Hover or tap to trace light · Drag to rotate</small>}
     <div className="prism-stage">

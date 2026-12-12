@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {lightSources} from './lightSources';
 
 const spectrum = ['#ff747a', '#ffab58', '#ffe36d', '#a9da81', '#6fcbea', '#aa86ef'];
 
@@ -67,7 +68,10 @@ export function mountPrism(canvas) {
     return mesh;
   }
   let beams = [[], [], []];
+  let currentShape = 'Prism';
+  let source = lightSources[0];
   function setShape(name) {
+    currentShape = name;
     prism.geometry = geometries[name];
     const faceted = name === 'Prism' || name === 'Block';
     prism.material.flatShading = faceted;
@@ -75,6 +79,14 @@ export function mountPrism(canvas) {
     edges.geometry.dispose();
     edges.geometry = new THREE.EdgesGeometry(prism.geometry);
     edges.visible = faceted;
+    rebuildBeams();
+  }
+  function setSource(nextSource) {
+    source = nextSource;
+    rebuildBeams();
+  }
+  function rebuildBeams() {
+    const name = currentShape;
     for (const beam of beams.flat()) {
       rig.remove(beam);
       beam.geometry.dispose();
@@ -83,17 +95,18 @@ export function mountPrism(canvas) {
     beams = [[], [], []];
     // A parallel bundle enters from the left. Each stage shares its end
     // points with the next, so the rays stay attached when the view rotates.
-    const heights = [-0.48, -0.24, 0, 0.24, 0.48];
+    const heights = source.color ? [0.36] : [-0.48, -0.24, 0, 0.24, 0.48];
     function path(stage, x, y, endX, endY, color, width = 0.034, endWidth = width) {
-      beams[stage].push(ribbon(x, y, endX - x, endY - y, width, endWidth, color));
+      beams[stage].push(ribbon(x, y, endX - x, endY - y, width, endWidth, source.color ?? color));
     }
     if (name === 'Prism') {
       const edge = 1.3 * 1.55 / 2.7;
       path(0, -3.85, -0.38, -edge, 0, '#d0bf92', 0.08);
       path(1, -edge, 0, edge, 0, '#ffffff', 0.08);
       spectrum.forEach((color, i) => {
+        if (source.color && i !== source.prismBand) return;
         const offset = 2.5 - i;
-        path(2, edge, offset * 0.014, 3.9, offset * 0.334, color, 0.014, 0.29);
+        path(2, edge, offset * 0.014, 3.9, offset * 0.334, color, 0.014, source.color ? 0.034 : 0.29);
       });
     } else {
       for (const height of heights) {
@@ -211,5 +224,5 @@ export function mountPrism(canvas) {
     Object.values(geometries).filter(g => g !== prism.geometry).forEach(g => g.dispose());
     renderer.dispose();
   }
-  return {setShape, dispose};
+  return {setShape, setSource, dispose};
 }
