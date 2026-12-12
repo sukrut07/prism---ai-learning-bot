@@ -12,6 +12,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
+from .computation import calculate, execute
 from .db import database, items
 from .notebooks import entry, notebook
 from .sources import retrieve
@@ -40,10 +41,12 @@ def generate(prompt, system):
         raise HTTPException(502, "Gemini did not return a usable result.") from exc
 
 class ToolInput(BaseModel):
-    tool: Literal["passages","tutor","roadmap","papers","videos","diagnostics","dataset"]
+    tool: Literal["passages","tutor","roadmap","papers","videos","diagnostics","dataset","math","execute"]
     prompt: str = Field(min_length=1, max_length=24000)
     days: int = Field(default=7, ge=1, le=30)
     grounded: bool = True
+    language: Literal["Python","C++","C","Java","JavaScript"] = "Python"
+    stdin: str = Field(default="",max_length=4000)
 
 class Answer(BaseModel):
     answer: str = Field(min_length=1)
@@ -111,6 +114,10 @@ def run(book: str, body: ToolInput, owned=Depends(notebook), db=Depends(database
             if len(tasks) != body.days:
                 raise HTTPException(502,"Unexpected roadmap duration.")
             result = {"sections":[{"heading":f"Day {i}","text":task} for i,task in enumerate(tasks,1)]}
+        elif body.tool == "math":
+            result = calculate(body.prompt)
+        elif body.tool == "execute":
+            result = execute(body.prompt, body.language, body.stdin)
         elif body.tool == "videos":
             result = videos(body.prompt)
         elif body.tool == "papers":
