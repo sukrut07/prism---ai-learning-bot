@@ -28,13 +28,17 @@ def request_json(method, url, **kwargs):
         code = getattr(getattr(exc, "response", None), "status_code", None)
         raise HTTPException(503, "Provider quota or access denied." if code in (403,429) else "The provider is unavailable or returned invalid data.") from exc
 
-def generate(prompt, system):
+def gemini(payload):
     key, model = os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_MODEL")
     if not key or not model:
         raise HTTPException(503, "Configure GEMINI_API_KEY and GEMINI_MODEL on the server to use AI generation.")
-    data = request_json("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        headers={"x-goog-api-key": key}, json={"system_instruction":{"parts":[{"text":system}]},
-        "contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":4096}})
+    return request_json("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                        headers={"x-goog-api-key":key}, json=payload)
+
+def generate(prompt, system):
+    data = gemini({"system_instruction":{"parts":[{"text":system}]},
+                   "contents":[{"parts":[{"text":prompt}]}],
+                   "generationConfig":{"responseMimeType":"application/json","maxOutputTokens":4096}})
     try:
         return json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
     except (KeyError, IndexError, ValueError, TypeError) as exc:

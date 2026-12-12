@@ -12,6 +12,8 @@ function Editor({item,base,run}){
 export default function Result({item,base,run}){
   const c=item.content;
   return <article className="record" id={'entry-'+item.id}><small>{item.kind} · {new Date(item.created).toLocaleDateString()}</small><h3>{item.title}</h3>
+    {c.outputs&&<p>{c.outputs.map((id,i)=><a key={id} href={'#entry-'+id}>Open result {i+1} </a>)}</p>}
+    {c.simulation==='dijkstra'&&<a href={'/notebooks/'+item.book+'/lab'}>Launch graph lab →</a>}
     {c.passages&&<details><summary>Read {c.passages.length} passages</summary>{c.passages.map((p,i)=><div id={item.id+'-'+i} key={i}><b>{p.location}</b><p>{p.text}</p></div>)}</details>}
     {typeof c.answer==='string'&&<p>{c.answer}</p>}
     {c.references?.map(r=><blockquote key={r.source+r.index}><a href={'#'+r.source+'-'+r.index} onClick={e=>{const el=document.getElementById(r.source+'-'+r.index);if(el){e.preventDefault();el.closest('details').open=true;el.scrollIntoView()}}}>{r.title} · {r.location}</a><p>{r.text}</p></blockquote>)}

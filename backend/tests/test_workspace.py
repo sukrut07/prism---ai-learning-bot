@@ -108,3 +108,15 @@ def test_computation_and_learning(client):
     follow=c.post(p+"/practice").json()
     assert follow["title"]=="Path weights"
     assert c.post(p+"/practice/"+follow["id"],json={"answer":sum(follow["content"]["edges"][:2])}).json()["content"]["correct"]
+
+def test_canvas_validates_registry_and_persists_atomic_results(client, monkeypatch):
+    from backend import canvas
+    p=notebook(client)
+    def response(names):
+        return {"candidates":[{"content":{"parts":[{"functionCall":{"name":name,"args":{"topic":"2+3"}}} for name in names]}}]}
+    monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","lab"]))
+    r=client.post(p+"/canvas",json={"prompt":"Compute and open the lab"})
+    assert r.is_success and len(r.json()["content"]["outputs"])==2
+    monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","unknown"]))
+    assert client.post(p+"/canvas",json={"prompt":"Invalid tool"}).status_code==502
+    assert len([e for e in client.get(p).json()["entries"] if e["kind"]=="math"])==1
