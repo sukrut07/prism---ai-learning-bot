@@ -29,6 +29,11 @@ class Outline(BaseModel):
 
 @router.post("/canvas")
 def canvas(book:str, body:Request, owned=Depends(notebook), db=Depends(database)):
+    summary=build_canvas(book,body,db)
+    db.commit()
+    return summary
+
+def build_canvas(book,body,db):
     declarations=[{"name":name,"description":description,"parameters":{
         "type":"OBJECT","properties":{"topic":{"type":"STRING"},"count":{"type":"INTEGER","description":"Requested days or slides, 1 to 30."}},"required":["topic"]}}
         for name,description in descriptions.items()]
@@ -69,6 +74,4 @@ def canvas(book:str, body:Request, owned=Depends(notebook), db=Depends(database)
             outputs.append(entry(db,book,kind,title,content)["id"])
     except (ValidationError,ValueError,IndexError,KeyError,TypeError) as exc:
         raise HTTPException(502,"Smart Canvas could not validate the provider response.") from exc
-    summary=entry(db,book,"canvas",body.prompt,{"outputs":outputs})
-    db.commit()
-    return summary
+    return entry(db,book,"canvas",body.prompt,{"outputs":outputs})

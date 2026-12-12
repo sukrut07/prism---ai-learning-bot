@@ -31,3 +31,10 @@ Index("entry_lookup", items.c.book, items.c.kind, items.c.created)
 def database():
     with Session(engine) as session:
         yield session
+
+jobs = Table("jobs",meta,Column("id",String(40),primary_key=True),
+             Column("book",ForeignKey("notebooks.id",ondelete="CASCADE"),nullable=False,index=True),
+             Column("request_key",String(64),unique=True,nullable=False),Column("prompt",Text,nullable=False),
+             Column("state",String(20),nullable=False),Column("updated",Integer,nullable=False),
+             Column("attempts",Integer,nullable=False),Column("lease",String(40)),
+             Column("result",String(64)),Column("error",Text))
