@@ -120,3 +120,17 @@ def test_canvas_validates_registry_and_persists_atomic_results(client, monkeypat
     monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","unknown"]))
     assert client.post(p+"/canvas",json={"prompt":"Invalid tool"}).status_code==502
     assert len([e for e in client.get(p).json()["entries"] if e["kind"]=="math"])==1
+
+def test_benchmark_rejects_wrong_answer_and_migration_schedules_review(client,monkeypatch):
+    from backend import benchmark
+    p=notebook(client)
+    monkeypatch.setattr(benchmark,"execute",lambda code,*_:{"accepted":True,"stdout":code,"time":"0.03","memory":123})
+    b={"language":"C++","original":"3","proposed":"4","cases":[{"stdin":"1 2","expected":"3"}]}
+    r=client.post(p+"/benchmark",json=b).json()["content"]
+    assert len(r["trials"])==2 and not r["trials"][-1]["passed"]
+    b["proposed"]="3"
+    assert len(client.post(p+"/benchmark",json=b).json()["content"]["trials"])==6
+    key=client.post(p+"/import",json={"id":"x","title":"Notes","cards":[["Test","Answer"]]}).json()["id"]
+    args={"index":0,"revision":1,"rating":"learned"}
+    assert client.post(p+"/recall/"+key,json=args).json()["due"]>0
+    assert client.post(p+"/recall/"+key,json=args).status_code==409

@@ -52,6 +52,6 @@ def execute(code, language, stdin):
         if data["status"]["id"]<=2:
             raise ValueError("Runner did not finish")
         return {"answer":"\n".join(str(v)[:8000] for v in [status,data.get("compile_output"),data.get("stdout"),data.get("stderr"),data.get("message")] if v),
-                "language":language,"code":code,"stdin":stdin,"time":data.get("time"),"memory":data.get("memory")}
+                "accepted":data["status"]["id"]==3,"stdout":str(data.get("stdout") or "")[:8000],"language":language,"code":code,"stdin":stdin,"time":data.get("time"),"memory":data.get("memory")}
     except (httpx.HTTPError,KeyError,ValueError,TypeError) as exc:
         raise HTTPException(503,"The isolated runner could not complete this submission.") from exc
