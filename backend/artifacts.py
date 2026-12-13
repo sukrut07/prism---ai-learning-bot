@@ -99,3 +99,11 @@ def export(book: str, key: str, format: Literal["native","pdf","png"]="native", 
         doc.save(buffer)
         ext, mime = "docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     return Response(buffer.getvalue(),media_type=mime,headers={"Content-Disposition":f'attachment; filename="prism-{key}.{ext}"'})
+
+
+@router.post("/{key}/copy")
+def copy_artifact(book: str, key: str, owned=Depends(notebook), db=Depends(database)):
+    old = find(db, book, key)
+    row = entry(db, book, old["kind"], old["title"][:110]+" · copy", old["content"])
+    db.commit()
+    return row
