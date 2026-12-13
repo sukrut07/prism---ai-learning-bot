@@ -86,10 +86,15 @@ export default function Academy({state,act,go,book,run,base,initial,duplicate,bu
       {tab==='Videos'&&<Videos {...{lesson,state,base,act}}/>}
       {tab==='Simulation'&&<Simulator algorithm={lesson.simulation} saved={state.saved?.[simKey]} onSave={act&&((value)=>act({action:'save',key:simKey,value}))}/>}
       {['Practice','Check'].includes(tab)&&<Question {...{lesson,state,act,tab,busy}}/>}
-      {tab==='Code'&&<Code {...{lesson,state,act,base,run}}/>}
+      {tab==='Code'&&<><div className="actions">{lessons.filter(l=>l.challenge).map(l=>
+        <button key={l.id} onClick={()=>choose(l.id,'Code')} aria-pressed={id===l.id}>{l.id} source files</button>)}</div><Code {...{lesson,state,act,base,run}}/></>}
       {tab==='Creations'&&<>
         <h3>Use this chapter</h3><div className="actions">{['slides','diagram','document','audio','video'].map(kind=>
           <button key={kind} disabled={busy} onClick={()=>run(()=>api(base+'/artifacts','POST',{source:source.id,kind}))}>Create {kind}</button>)}</div>
+        <details><summary>More study formats</summary>
+          {['Mind map','Formula sheet','Flashcards','Viva questions','Practice worksheet'].map(format=>
+            <button className="queue-link" key={format} onClick={()=>go('aid',{mode:'canvas',prompt:'Create a '+format+' for '+lesson.title+' using this chapter: '+lesson.text})}>{format} with Smart Canvas ↗</button>)}
+        </details>
         {artifacts.map(item=><Result key={item.id} {...{item,run,base,entries}}/>)}
       </>}
       </div>
