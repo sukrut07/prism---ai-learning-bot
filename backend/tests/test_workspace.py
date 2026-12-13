@@ -176,3 +176,17 @@ def test_worker_commits_result_once_and_handles_failure(client,monkeypatch):
     monkeypatch.setattr(worker,"build_canvas",broken)
     assert worker.work_once(bind)
     assert client.delete(p+"/jobs/"+key).json()["state"]=="failed"
+
+def test_private_dashboard_notes(client):
+    key=str(uuid4())
+    path="/api/notes/"+key
+    assert client.get("/api/notes").status_code==401
+    account(client)
+    draft={"title":"Lecture","body":"remember","revision":0}
+    first=client.put(path,json=draft).json()
+    assert first["revision"]==1 and client.put(path,json=draft).json()==first
+    assert client.put(path,json={**draft,"body":"updated","revision":1}).is_success
+    assert client.put(path,json={**draft,"revision":1}).status_code==409
+    account(client)
+    assert client.get("/api/notes").json()==[]
+    assert client.put(path,json={**draft,"revision":2}).status_code==409

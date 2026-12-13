@@ -18,3 +18,18 @@ test('private notebook from source to export and assessment',async({page})=>{
   await page.getByRole('link',{name:'Learning GPS'}).click();await page.getByRole('button',{name:'Generate question'}).click();await page.getByLabel('Distance',{exact:true}).fill('99');await page.getByRole('button',{name:'Check answer'}).click();await expect(page.getByText(/Review this concept/)).toBeVisible();
   await page.setViewportSize({width:390,height:844});await page.reload();await expect(page.getByText(/Review this concept/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('dashboard notes persist and can be reopened and edited',async({page})=>{
+  await page.goto('/login');await page.getByRole('button',{name:'Create an account'}).click();
+  await page.getByLabel('Username').fill('note_'+randomUUID().slice(0,8));
+  await page.getByLabel('Password').fill('test-prism-password');
+  await page.getByRole('button',{name:'Create account',exact:true}).click();
+  const title=page.getByLabel('Note title'),body=page.getByLabel('Note text');
+  await title.fill('Lecture one');await body.fill('A first idea');
+  await page.getByRole('button',{name:'Save note'}).click();await expect(page.getByText('Note saved.')).toBeVisible();
+  await page.getByRole('button',{name:'New note'}).click();await title.fill('Lecture two');await body.fill('Second idea');
+  await page.getByRole('button',{name:'Save note'}).click();await expect(page.getByText('Note saved.')).toBeVisible();
+  await page.reload();await page.getByLabel('Saved notes').selectOption({label:'Lecture one'});
+  await expect(body).toHaveValue('A first idea');await body.fill('Revised idea');await page.getByRole('button',{name:'Save note'}).click();
+  await expect(page.getByText('Note saved.')).toBeVisible();await page.reload();await expect(body).toHaveValue('Revised idea');
+});
