@@ -36,3 +36,22 @@ async def guard(request: Request, call_next):
 @app.get("/api/health")
 def health():
     return {"status":"ok"}
+
+# Serve the built SPA and API under one origin in container deployments.
+from pathlib import Path
+from fastapi import HTTPException
+from fastapi.responses import FileResponse
+dist=Path(__file__).resolve().parents[1]/"dist"
+
+@app.get("/{path:path}",include_in_schema=False)
+def frontend(path:str):
+    if path.startswith("api/") or path=="api" or not dist.is_dir():
+        raise HTTPException(404,"Route not found.")
+    file=(dist/path).resolve()
+    if not file.is_relative_to(dist):
+        raise HTTPException(404,"Route not found.")
+    if file.is_file():
+        return FileResponse(file)
+    if "." in Path(path).name:
+        raise HTTPException(404,"Asset not found.")
+    return FileResponse(dist/"index.html")

@@ -144,3 +144,35 @@ def test_single_use_capture_and_expiry(client):
     assert client.post("/api/capture",data=data,files=files).is_success
     assert client.post("/api/capture",data=data,files=files).status_code==410
     assert client.post("/api/capture",data={"token":"invalid"},files=files).status_code==410
+
+def test_worker_commits_result_once_and_handles_failure(client,monkeypatch):
+    from backend import worker
+    from backend.db import database
+    p=notebook(client)
+    monkeypatch.setenv("GEMINI_API_KEY","test-only")
+    monkeypatch.setenv("GEMINI_MODEL","test-only")
+    data={"prompt":"A test prompt","request_id":str(uuid4())}
+    j=client.post(p+"/jobs",json=data).json()["id"]
+    assert client.post(p+"/jobs",json=data).json()["id"]==j
+    gen=app.dependency_overrides[database]()
+    session=next(gen)
+    bind=session.get_bind()
+    gen.close()
+    def result(book,body,db):
+        from backend.notebooks import entry
+        return entry(db,book,"canvas","Test result",{"outputs":[]})
+    monkeypatch.setattr(worker,"build_canvas",result)
+    assert worker.work_once(bind)
+    assert not worker.work_once(bind)
+    assert len([e for e in client.get(p).json()["entries"] if e["kind"]=="canvas"])==1
+    data["request_id"]=str(uuid4())
+    key=client.post(p+"/jobs",json=data).json()["id"]
+    assert client.delete(p+"/jobs/"+key).json()["state"]=="cancelled"
+    assert not worker.work_once(bind)
+    data["request_id"]=str(uuid4())
+    key=client.post(p+"/jobs",json=data).json()["id"]
+    def broken(*args):
+        raise ValueError()
+    monkeypatch.setattr(worker,"build_canvas",broken)
+    assert worker.work_once(bind)
+    assert client.delete(p+"/jobs/"+key).json()["state"]=="failed"
