@@ -19,12 +19,12 @@ export default function Notetaker({book,initial={}}) {
     api('/notes').then(rows => {
       if (active) {
         rows=rows.filter(row=>!row.book||row.book===book);setNotes(rows);
-        if (rows.length&&!initial.title) setDraft(rows[0]);
+        if (rows.length&&!initial.title) setDraft(rows.find(n=>n.id===initial.key)||rows[0]);
       }
     }).catch(error => { if (active) setMessage(error.message); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, []);
+  }, [book,initial.key]);
 
   function open(note) {
     if (dirty && !window.confirm('Discard unsaved changes to this note?')) return;

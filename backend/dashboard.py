@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import insert, select, update
 from .auth import current
-from .db import books, database, items, study, assignments, classrooms, members, jobs
+from .db import books, database, items, study, assignments, classrooms, members, jobs, notes
 from .learning import initialize, read_state, save
 from .notebooks import entry, notebook
 
@@ -17,7 +17,7 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
     owner = books.c.owner == user["id"]
     rows = db.execute(select(books.c.id, books.c.title, study.c.data, study.c.revision, study.c.updated)
         .outerjoin(study).where(owner).order_by(study.c.updated.desc().nulls_last(), books.c.title)).mappings()
-    library, queue, weekly = [], [], []
+    library, queue, weekly, resources = [], [], [], []
     now = int(time.time())
     metrics = dict(assessed=0, correct=0, checks=0, reviewed=0, seconds=0)
     states = {}
@@ -29,6 +29,9 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
         lessons = {l["id"]: l for l in path.get("lessons", [])}
         resume = data.get("resume", {})
         lesson = lessons.get(resume.get("concept"), {})
+        if lesson and not data.get("archive") and not resources:
+            resources = [dict(book=book,concept=lesson["id"],reason=lesson["title"],title=r["title"])
+                         for r in path.get("resources",[]) if lesson["id"] in r["concepts"] and r["available"]][:2]
         library.append(dict(id=book, title=row["title"], revision=row["revision"] or 0,
             updated=row["updated"], pin=data.get("pin", False), archive=data.get("archive", False),
             demo=data.get("demo", False), lesson=lesson.get("title"), resume=resume, path=bool(path)))
@@ -78,7 +81,7 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
         .order_by(assignments.c.due.desc()).limit(30)).mappings().all()
     alerts = db.execute(select(jobs.c.book, jobs.c.state, jobs.c.error).where(jobs.c.book.in_(active),
         jobs.c.state.in_(["failed","queued","running"])).order_by(jobs.c.updated.desc()).limit(5)).mappings().all()
-    return dict(books=library, queue=queue, metrics=metrics, recent=recent, assignments=shared, alerts=alerts,
+    return dict(books=library, resources=resources, queue=queue, metrics=metrics, recent=recent, assignments=shared, alerts=alerts,
                 weekly=[t for t in weekly if t >= now - 604800])
 
 
@@ -207,3 +210,17 @@ def replan(book: str, body: Regenerate, owned=Depends(notebook), db=Depends(data
     if not changed.rowcount:
         raise HTTPException(409,"The roadmap changed while planning. Refresh and retry.")
     return save(db,book,state)
+
+@router.get("/search")
+def search(q: str = Query(min_length=2, max_length=100), user=Depends(current), db=Depends(database)):
+    """Search private titles and note tags without sending document bodies to the palette."""
+    owned = select(books.c.id).where(books.c.owner == user["id"])
+    entries = db.execute(select(items.c.id, items.c.book, items.c.title, items.c.kind)
+        .where(items.c.book.in_(owned), items.c.kind.not_in(["version","capture"]),
+               items.c.title.icontains(q,autoescape=True))
+        .order_by(items.c.created.desc()).limit(10)).mappings().all()
+    matches = db.execute(select(notes.c.id, notes.c.book, notes.c.title)
+        .where(notes.c.owner == user["id"], notes.c.book.in_(owned),
+               notes.c.title.icontains(q,autoescape=True) | notes.c.tags.icontains(q,autoescape=True))
+        .limit(10)).mappings()
+    return [*entries, *[dict(**n,kind="note") for n in matches]]

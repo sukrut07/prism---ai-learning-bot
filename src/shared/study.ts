@@ -35,6 +35,9 @@ interface Dashboard {
   metrics: { correct: number; checks: number; reviewed: number; seconds: number; assessed: number };
   recent: { id: string; book: string; title: string; kind: string }[];
   weekly: number[];
+  resources: {book:string; concept:string; reason:string; title:string}[];
+  assignments: {id:string; title:string; material:string; due:string}[];
+  alerts: {book:string; state:string; error?:string}[];
   queue: { book: string; title: string; kind: string; minutes?: number; due?: string }[];
 }
 export const loadDashboard = (offset = 0) => api<Dashboard>('/dashboard?offset=' + offset);

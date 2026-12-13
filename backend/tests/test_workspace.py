@@ -350,3 +350,16 @@ def test_recovery_and_secondary_template(client):
     p="/api/notebooks/"+sample["id"]
     assert check("regression",1,11)["correct"]
     assert len(client.get(p+"/learning").json()["path"]["lessons"])==4
+
+
+def test_search_is_scoped_and_private_note_link_is_validated(client):
+    p=notebook(client)
+    key=str(uuid4())
+    note={"title":"Unique title","tags":"uniquetag","body":"private","revision":0,"book":p.split("/")[-1]}
+    assert client.put("/api/notes/"+key,json=note).is_success
+    assert client.get("/api/search?q=uniquetag").json()[0]["id"]==key
+    assert client.get("/api/search?q=Dijkstra").json()
+    account(client)
+    assert client.get("/api/search?q=uniquetag").json()==[]
+    assert client.get("/api/search?q=Dijkstra").json()==[]
+    assert client.put("/api/notes/"+str(uuid4()),json=note).status_code==404

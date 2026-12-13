@@ -305,6 +305,10 @@ export default function DashboardPage({ open, run, busy, picker, account }) {
               <p>{a.material}</p>
             </details>
           ))}
+          {data.resources.map(r=><button key={r.title} className="queue-link"
+            onClick={()=>open(r.book,'learn',{concept:r.concept,tab:'Videos'})}>
+            For {r.reason} · {r.title} ↗
+          </button>)}
           {alerts.map((a, i) => (
             <p key={i}>Smart Canvas · {a.error || a.state}</p>
           ))}

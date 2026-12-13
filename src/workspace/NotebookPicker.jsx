@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { api } from './api';
 import { features } from './FeaturePanel';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -6,6 +8,7 @@ export default function NotebookPicker({
   selected,
   onTool,
   onSelect,
+  onResult,
   onCreate,
   onDefault,
   onCancel,
@@ -19,6 +22,17 @@ export default function NotebookPicker({
     el.showModal();
     return () => el.close();
   }, []);
+  const [term,setTerm] = useState('');
+  useEffect(()=>{
+    const handle=setTimeout(()=>setTerm(query.trim()),250)
+    return ()=>clearTimeout(handle)
+  },[query])
+  const search=useQuery({
+    queryKey:['search',term],
+    queryFn:()=>api('/search?q='+encodeURIComponent(term)),
+    enabled:term.length>=2,
+    staleTime:0
+  })
   const matches = books.filter((b) => b.title.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <dialog
@@ -36,8 +50,8 @@ export default function NotebookPicker({
       <img className="picker-prism" src="/prism.svg" alt="" width="52" height="52" />
       <h1 id="picker-title">Open a notebook.</h1>
       <label>
-        Find a notebook or tool
-        <input autoFocus type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+        Find a notebook, tool, note or source
+        <input autoFocus maxLength="100" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
       <div className="picker-list">
         {matches.map((b) => (
@@ -82,6 +96,13 @@ export default function NotebookPicker({
               {label}
             </button>
           ))}
+      {query.trim()===term && search.data?.map(row=>
+        <button className="queue-link" key={row.id} onClick={()=>onResult(row.book,
+          row.kind==='note'?'notes':row.kind==='source'?'sources':'activity',{key:row.id})}>
+          {row.kind} · {row.title} ↗
+        </button>
+      )}
+      {search.error&&<p role="alert">{search.error.message}</p>}
       {error && <p role="alert">{error}</p>}
     </dialog>
   );

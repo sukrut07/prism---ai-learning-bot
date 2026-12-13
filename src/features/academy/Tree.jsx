@@ -99,7 +99,10 @@ export default function Tree({ path, state, selected, choose }) {
             ))}
         </div>
       ) : (
-        <div className="tree-view">
+        <div className="tree-view" onKeyDown={event=>{
+          const key=event.target.closest('.react-flow__node')?.dataset.id
+          if(key&&event.key==='Enter')choose(key)
+        }}>
           <ReactFlow
             key={collapsed.join(',')}
             nodes={nodes}
@@ -109,9 +112,6 @@ export default function Tree({ path, state, selected, choose }) {
             fitView
             minZoom={0.1}
             onNodeClick={(_, node) => choose(node.id)}
-            onNodeKeyDown={(e, node) => {
-              if (e.key === 'Enter') choose(node.id);
-            }}
           >
             <Controls showInteractive={false} />
             <MiniMap pannable zoomable />

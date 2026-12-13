@@ -70,11 +70,17 @@ function Shell({ client }) {
     return () => window.removeEventListener('keydown', key);
   }, [authError, navigate]);
   function open(book, feature, initial = {}) {
-    client.invalidateQueries({ queryKey: ['books'] });
+    if (book !== id) {
+      client.invalidateQueries({ queryKey: ['book', book],refetchType:'none' });
+      client.invalidateQueries({ queryKey: ['learning', book],refetchType:'none' });
+    }
+    client.invalidateQueries({ queryKey: ['books'],refetchType:'none' });
     client.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'none' });
     setPalette(false);
     setError('');
     const next = new URLSearchParams({ book });
+    if(initial.key)next.set('entry',initial.key)
+    if(initial.tab==='Document')next.set('passage',initial.position||'0')
     if (feature) next.set('feature', feature);
     navigate('/workspace?' + next, { state: initial });
     window.scrollTo(0, 0);
@@ -147,12 +153,12 @@ function Shell({ client }) {
           selected={id}
           busy={busy || library.isLoading}
           error={error || library.error?.message}
+          onResult={open}
           onSelect={(book) => open(book)}
           onTool={(feature) => (id ? open(id, feature) : run(() => personal(feature)))}
           onCreate={(title, demo) =>
             run(async () => {
               const b = await api('/notebooks' + (demo ? '/demo' : ''), 'POST', demo ? undefined : { title });
-              client.invalidateQueries({ queryKey: ['books'] });
               open(b.id);
             })
           }
@@ -176,7 +182,7 @@ function Shell({ client }) {
                   {...props}
                   id={id}
                   feature={params.get('feature') || legacy.studio}
-                  initial={location.state || {}}
+                  initial={location.state || {key:params.get('entry'),position:params.get('passage'),tab:params.has('passage')?'Document':undefined}}
                 />
               ) : (
                 <DashboardPage {...props} />

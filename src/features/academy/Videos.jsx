@@ -14,7 +14,7 @@ export default function Videos({ state, lesson, base, act }) {
     setError('');
     const params = new URLSearchParams(new FormData(e.currentTarget));
     params.set('topic', state.path.subject + ' ' + lesson.title);
-    if (e.nativeEvent.submitter.value === 'next') params.set('page', page);
+    if (e.nativeEvent.submitter?.value === 'next') params.set('page', page);
     try {
       const data = await api(base + '/videos?' + params);
       setResults(data.links);
