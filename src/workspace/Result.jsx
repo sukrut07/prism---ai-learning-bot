@@ -9,11 +9,10 @@ function Editor({item,base,run}){
     {draft.sections.map((s,i)=><fieldset key={i}><legend>Section {i+1}</legend><input aria-label={'Heading '+(i+1)} required maxLength="180" value={s.heading} onChange={e=>change(i,'heading',e.target.value)}/><textarea aria-label={'Body '+(i+1)} maxLength="2000" value={s.text} onChange={e=>change(i,'text',e.target.value)}/></fieldset>)}
     <button className="action">Save edits</button> <a href={'/api'+base+'/artifacts/'+item.id+'/export'}>Download saved {({slides:'PPTX',diagram:'SVG',document:'DOCX',roadmap:'DOCX',audio:'WAV',video:'MP4'})[item.kind]}</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=pdf'}>PDF</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=png'}>First page PNG</a></form></details>
 }
-export default function Result({item,base,run,openGraph}){
+export default function Result({item,base,run}){
   const c=item.content;
   return <article className="record" id={'entry-'+item.id}><small>{item.kind} · {new Date(item.created).toLocaleDateString()}</small><h3>{item.title}</h3>
     {c.outputs&&<p>{c.outputs.map((id,i)=><a key={id} href={'#entry-'+id}>Open result {i+1} </a>)}</p>}
-    {c.simulation==='dijkstra'&&<button onClick={openGraph}>Launch graph lab →</button>}
     {c.passages&&<details><summary>Read {c.passages.length} passages</summary>{c.passages.map((p,i)=><div id={item.id+'-'+i} key={i}><b>{p.location}</b><p>{p.text}</p></div>)}</details>}
     {typeof c.answer==='string'&&<p>{c.answer}</p>}
     {c.references?.map(r=><blockquote key={r.source+r.index}><a href={'#'+r.source+'-'+r.index} onClick={e=>{const el=document.getElementById(r.source+'-'+r.index);if(el){e.preventDefault();el.closest('details').open=true;el.scrollIntoView()}}}>{r.title} · {r.location}</a><p>{r.text}</p></blockquote>)}

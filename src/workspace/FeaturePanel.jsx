@@ -3,8 +3,7 @@ import React,{useState} from 'react';
 export const features = {
   aid:'AI study aid', sources:'Import sources', pdf:'Document to PDF', roadmap:'Roadmap creator',
   studio:'Creation studio', notes:'Notetaker', timer:'Study timer', classrooms:'Classrooms & Meet',
-  practice:'Graph diagnostics', benchmark:'CodeLab benchmarks', graph:'Interactive graph lab',
-  optics:'Optics lab', recall:'Local recall', activity:'Notebook activity'
+  practice:'Graph diagnostics', recall:'Local recall', activity:'Notebook activity'
 };
 
 export default function FeaturePanel({active,onSelect}){

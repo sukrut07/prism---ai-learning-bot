@@ -114,10 +114,11 @@ def test_canvas_validates_registry_and_persists_atomic_results(client, monkeypat
     p=notebook(client)
     def response(names):
         return {"candidates":[{"content":{"parts":[{"functionCall":{"name":name,"args":{"topic":"2+3"}}} for name in names]}}]}
-    monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","lab"]))
-    r=client.post(p+"/canvas",json={"prompt":"Compute and open the lab"})
+    monkeypatch.setattr(canvas,"videos",lambda query:{"links":[]})
+    monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","videos"]))
+    r=client.post(p+"/canvas",json={"prompt":"Compute and find videos"})
     assert r.is_success and len(r.json()["content"]["outputs"])==2
-    monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","unknown"]))
+    monkeypatch.setattr(canvas,"gemini",lambda payload:response(["math","lab"]))
     assert client.post(p+"/canvas",json={"prompt":"Invalid tool"}).status_code==502
     assert len([e for e in client.get(p).json()["entries"] if e["kind"]=="math"])==1
 

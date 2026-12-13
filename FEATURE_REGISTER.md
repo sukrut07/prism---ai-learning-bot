@@ -18,3 +18,5 @@ PRISM classrooms use invite codes. Hosts can save a Google Meet URL for members.
 The dashboard has a collapsible right-hand feature panel and a stationary, colour-reactive background grid. Selecting a feature opens it in the main workspace. The URL records the selected feature for refresh and browser navigation. On small screens the feature list opens from the right and closes after selection.
 
 Opening or refreshing the workspace now starts with a searchable notebook chooser. Creation lives in its collapsed management section. Switching notebooks reopens that chooser. The feature panel sits on the left. The dashboard grid uses static lines, recycled hover cells and pointer-driven prism parallax, with reduced-motion support.
+
+The dashboard feature panel and tool views omit Optics lab, Interactive graph lab and CodeLab benchmarks. Smart Canvas no longer offers the graph-lab action.

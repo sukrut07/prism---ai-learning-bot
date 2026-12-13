@@ -3,7 +3,6 @@ import {Link,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {api} from './api';
 import {QRCodeSVG} from 'qrcode.react';
 import Result from './Result';
-import Lab from './Lab';
 import StudyTimer from './StudyTimer';
 import Classrooms from './Classrooms';
 import FeaturePanel,{features} from './FeaturePanel';
@@ -12,7 +11,6 @@ import DeskBackdrop from './DeskBackdrop';
 import Notetaker from './Notetaker';
 
 const Legacy=lazy(()=>import('../Legacy'));
-const Optics=lazy(()=>import('../Hero').then(m=>({default:m.PrismPlate})));
 const CodeEditor=lazy(()=>import('./CodeEditor'));
 const modes = {canvas:'Ask Smart Canvas',passages:'Find source passages',tutor:'Ask Gemini',roadmap:'Plan a learning roadmap',papers:'Find research papers',videos:'Find educational videos',math:'Calculate an expression',dataset:'Profile CSV data',diagnostics:'Check Python syntax',execute:'Run code in isolation'};
 
@@ -99,12 +97,7 @@ export default function Workspace(){
     <form hidden={active!=='roadmap'} className="desk-panel" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>api(base+'/study-plan','POST',{goal:f.get('topic'),topics:f.get('topics'),days:Number(f.get('days'))}))}}><h2>Roadmap creator</h2><label>Learning goal<input required name="topic" maxLength="120" placeholder="What do you want to learn?"/></label><label>Topics in study order, one per line<textarea name="topics" required maxLength="1200" rows="3"/></label><label>Days to study<input name="days" type="number" min="1" max="30" defaultValue="7" required/></label><button className="action" disabled={busy}>Create roadmap</button></form>
     <form hidden={active!=='studio'} className="desk-panel" onSubmit={e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));run(()=>api(base+'/artifacts','POST',body))}}><h2>Create from a source</h2><p>Build an editable draft from extracted passages.</p><label>Source<select required name="source">{sources.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label><label>Format<select name="kind"><option value="slides">Slide deck · PPTX</option><option value="document">Report · DOCX</option><option value="audio">Narrated overview · WAV</option><option value="video">Narrated slides · MP4</option><option value="diagram">Sequence of passages · SVG</option></select></label><button disabled={busy||!sources.length} className="action">Create draft</button>{!sources.length&&<p>Import a source to begin.</p>}</form>
     <section hidden={active!=='practice'} className="desk-panel"><h2>Graph diagnostics</h2><p>Calculate shortest paths. A missed answer leads to practice adding edge weights.</p><button disabled={busy} className="action" onClick={()=>run(()=>api(base+'/practice','POST'))}>Generate question</button></section>
-    <section hidden={active!=='benchmark'}><form className="desk-panel" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>api(base+'/benchmark','POST',{original:f.get('original'),proposed:f.get('proposed'),language:f.get('language'),cases:[{stdin:f.get('stdin'),expected:f.get('expected')}]}))}}>
-      <h2>Compare implementations</h2><p>Test both versions against an expected output before comparing three runs on the isolated runner.</p><label>Language<select name="language">{['C++','Python','C','Java','JavaScript'].map(s=><option key={s}>{s}</option>)}</select></label>
-      {['Original','Proposed','Stdin','Expected'].map((v,i)=><label key={v}>{v}<textarea required={i<2} name={v.toLowerCase()} rows={i<2?5:2}/></label>)}<button disabled={busy} className="action">Verify and benchmark</button></form></section>
-    {active==='graph'&&<Lab/>}
-    {active==='optics'&&<section className="desk-panel"><h2>Optics lab</h2><Suspense fallback={<p>Loading optics…</p>}><Optics/></Suspense></section>}
     <div hidden={active!=='recall'}><Suspense fallback={<p>Opening recall…</p>}><Legacy embedded/></Suspense></div>
-    <section className="entries desk-panel" hidden={active!=='activity'&&(!filtered.length||!['aid','sources','roadmap','studio','practice','benchmark'].includes(active))}><h2>Notebook activity</h2><label>Filter by title<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>{filtered.map(item=><Result key={item.id} {...{item,base,run}} openGraph={()=>openFeature('graph')}/>)}{!entries.length&&<p>Import a source or start a question to add your first entry.</p>}</section>
+    <section className="entries desk-panel" hidden={active!=='activity'&&(!filtered.length||!['aid','sources','roadmap','studio','practice'].includes(active))}><h2>Notebook activity</h2><label>Filter by title<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>{filtered.map(item=><Result key={item.id} {...{item,base,run}}/>)}{!entries.length&&<p>Import a source or start a question to add your first entry.</p>}</section>
     </React.Fragment>:<p>Opening notebook…</p>}<div hidden={active!=='timer'}><StudyTimer key={account.name} account={account.name}/></div><div hidden={active!=='notes'}><Notetaker key={'notes-'+account.name}/></div><div hidden={active!=='classrooms'}><Classrooms/></div></div></div>}</main></div></div>
 }

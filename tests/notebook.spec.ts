@@ -18,6 +18,7 @@ test('private notebook from source to export and assessment',async({page})=>{
   await page.getByLabel('Username').fill('test_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
   await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByText('Manage notebooks').click();await page.getByText('Create DSA demo notebook').click();
   await expect(page.locator('.desk-title p')).toHaveText('Data Structures & Algorithms (demo)');
+  await expect(page.getByRole('navigation',{name:'Dashboard features'}).getByRole('button',{name:/lab|benchmark/i})).toHaveCount(0);
   await openFeature(page,'Import sources');
   await page.getByLabel('Document ·').setInputFiles({name:'lecture.txt',mimeType:'text/plain',buffer:Buffer.from('Refraction occurs when light enters a different medium.')});
   await page.getByRole('button',{name:'Add source'}).click();await expect(page.getByRole('heading',{name:'lecture.txt'})).toBeVisible();

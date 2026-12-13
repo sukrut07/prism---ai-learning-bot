@@ -11,3 +11,5 @@ Unified dashboard verification passed 11 API tests, two unit tests, three Chrome
 The feature-panel release passed 11 backend tests, two frontend tests, three browser workflows, lint, type checks and the production build. A Chrome smoke check verified the panel's right-hand position, coloured grid pixels beneath the pointer, and tool selection and panel collapse at mobile width.
 
 Notebook chooser release: the three browser workflows passed with explicit selection at entry and refresh. A separate Chrome check verified initial dashboard gating, desktop and mobile left alignment, parallax, reduced motion, and Escape dismissal when switching notebooks. Backend and unit suites, lint, type checks and production build passed.
+
+Dashboard lab removal passed the backend and frontend unit suites, all three browser workflows, lint, type checking and the production build. Browser coverage checks the feature list for lab and benchmark buttons.

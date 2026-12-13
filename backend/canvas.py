@@ -16,7 +16,6 @@ descriptions={
     "roadmap":"Plan ordered study days including prerequisite review, exercises and assessment.",
     "math":"Calculate a numeric arithmetic expression.",
     "videos":"Search for actual YouTube video metadata.",
-    "lab":"Open the Dijkstra shortest-path interactive graph laboratory."
 }
 class Request(BaseModel):
     prompt:str=Field(min_length=1,max_length=4000)
@@ -65,8 +64,6 @@ def build_canvas(book,body,db):
                     raise ValueError()
                 content={"sections":[{"heading":f"Day {i}","text":v} for i,v in enumerate(plan.tasks,1)]}
                 kind=name
-            elif name=="lab":
-                content,kind={"simulation":"dijkstra"},name
             elif name=="math":
                 content,kind=calculate(args.topic),name
             else:
