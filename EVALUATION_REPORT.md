@@ -9,3 +9,5 @@ The dashboard-notes release passed nine backend tests, two frontend unit tests, 
 Unified dashboard verification passed 11 API tests, two unit tests, three Chrome workflows, lint, type checks and the production build. The new coverage includes full-source PDF reading, roadmap creation, repeated default notebook requests, class membership and host-only meeting updates, and timer continuity after refresh. Browser tests verified the saved Meet destination without starting an external meeting.
 
 The feature-panel release passed 11 backend tests, two frontend tests, three browser workflows, lint, type checks and the production build. A Chrome smoke check verified the panel's right-hand position, coloured grid pixels beneath the pointer, and tool selection and panel collapse at mobile width.
+
+Notebook chooser release: the three browser workflows passed with explicit selection at entry and refresh. A separate Chrome check verified initial dashboard gating, desktop and mobile left alignment, parallax, reduced motion, and Escape dismissal when switching notebooks. Backend and unit suites, lint, type checks and production build passed.

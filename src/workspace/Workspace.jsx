@@ -7,7 +7,8 @@ import Lab from './Lab';
 import StudyTimer from './StudyTimer';
 import Classrooms from './Classrooms';
 import FeaturePanel,{features} from './FeaturePanel';
-import {HoverGrid} from '../Hero';
+import NotebookPicker from './NotebookPicker';
+import DeskBackdrop from './DeskBackdrop';
 import Notetaker from './Notetaker';
 
 const Legacy=lazy(()=>import('../Legacy'));
@@ -23,8 +24,15 @@ export default function Workspace(){
     setParams(previous=>{const next=new URLSearchParams(previous);next.set('feature',key);return next});
     window.scrollTo(0,0);
   }
-  const id=params.get('book')||legacy.id;
-  const selectBook=(key,replace=false)=>navigate('/workspace?book='+encodeURIComponent(key),{replace});
+  const [entered,setEntered]=useState(false);
+  const requested=params.get('book')||legacy.id;
+  const id=entered?requested:null;
+  function selectBook(key){
+    const next=new URLSearchParams(params);
+    next.set('book',key);
+    navigate('/workspace?'+next,{replace:true});
+    setEntered(true);setPalette(false);setError('');
+  }
 
   const [pdfSource,setPdfSource]=useState('');
   const [account,setAccount]=useState(null),[books,setBooks]=useState([]),[book,setBook]=useState(null);
@@ -56,18 +64,13 @@ export default function Workspace(){
   async function refresh(){
     const [list,detail]=await Promise.all([api('/notebooks'),id?api(base):Promise.resolve(null)]);
     if(current.current!==id)return;
-    if(!id){
-      const first=list[0]||await api('/notebooks/default','POST');
-      selectBook(first.id,true);
-      return;
-    }
     setBooks(list);setBook(detail);
   }
   function failed(e){if(e.status===401)navigate('/login',{replace:true});else setError(e.message)}
   useEffect(()=>{let active=true;setBook(null);setError('');setSearch('');
-    api('/me').then(user=>{if(active){setAccount(user);return refresh()}}).catch(e=>{if(active)failed(e)});return()=>{active=false}
+    api('/me').then(user=>{if(active){return refresh().then(()=>{if(active)setAccount(user)})}}).catch(e=>{if(active)failed(e)});return()=>{active=false}
   },[id]);
-  useEffect(()=>{const key=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(v=>!v)}if(e.key==='Escape')setPalette(false)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
+  useEffect(()=>{const key=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(v=>!v)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
   async function run(operation){setBusy(true);setError('');try{await operation();await refresh()}catch(e){failed(e)}finally{setBusy(false)}}
   async function newBook(title,demo=false){const b=await api('/notebooks'+(demo?'/demo':''),'POST',demo?undefined:{title});selectBook(b.id)}
   async function importLocal(){
@@ -78,14 +81,14 @@ export default function Workspace(){
   const entries=book?.entries??[],sources=entries.filter(e=>e.kind==='source');
   const filtered=entries.filter(e=>!['version','capture'].includes(e.kind)&&e.title.toLowerCase().includes(search.toLowerCase())).slice().reverse();
   
-  return <div className={'academic feature-dashboard '+(dark?'night':'')}><HoverGrid dark={dark}/><header><Link className="brand" to="/"><img src="/prism.svg" alt=""/>prism.</Link><Link to="/workspace">Workspace</Link><button onClick={()=>setPalette(!palette)} title="Find a notebook (Ctrl/Cmd + K)">Find ⌘K</button><button onClick={()=>{setDark(!dark);localStorage.setItem('prism.theme',dark?'light':'dark')}}>{dark?'Light':'Dark'} theme</button>{account&&<button onClick={()=>run(async()=>{await api('/logout','POST');navigate('/login')})}>Sign out</button>}</header>
-    {palette&&<section className="finder" aria-label="Notebook finder"><label>Find notebook<input autoFocus type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>{books.filter(b=>b.title.toLowerCase().includes(search.toLowerCase())).map(b=><Link key={b.id} to={'/workspace?book='+b.id} onClick={()=>{setPalette(false);setSearch('')}}>{b.title}</Link>)}<button onClick={()=>setPalette(false)}>Close</button></section>}
+  return <div className={'academic feature-dashboard '+(dark?'night':'')}><DeskBackdrop/><header><Link className="brand" to="/"><img src="/prism.svg" alt=""/>prism.</Link><button onClick={()=>setPalette(true)} title="Switch notebook (Ctrl/Cmd + K)">Switch notebook</button><button onClick={()=>{setDark(!dark);localStorage.setItem('prism.theme',dark?'light':'dark')}}>{dark?'Light':'Dark'} theme</button>{account&&<button onClick={()=>run(async()=>{await api('/logout','POST');navigate('/login')})}>Sign out</button>}</header>
+    {account&&(!id||palette)&&<NotebookPicker books={books} selected={requested} busy={busy} error={error} onSelect={selectBook}
+      onCreate={(title,demo)=>run(()=>newBook(title,demo))} onDefault={()=>run(async()=>selectBook((await api('/notebooks/default','POST')).id))}
+      onCancel={()=>id?setPalette(false):navigate('/')}/>}
     <div className="desk unified">
     <main aria-busy={busy}>{error&&<p className="notice" role="alert">{error}</p>}{job?.book===id&&job&&<p role="status">Smart Canvas · {job.state} <button onClick={()=>run(()=>api(base+'/jobs/'+job.id,'DELETE'))}>Cancel</button></p>}{busy&&<p role="status">Processing…</p>}
-    <div className="desk-title"><h1>Study dashboard.</h1></div>
-    {account&&<div className="feature-layout"><FeaturePanel active={active} onSelect={openFeature}/><div className="dashboard-stream">
-    <div className="desk-context"><label>Active notebook<select disabled={busy} value={id??''} onChange={e=>selectBook(e.target.value)}>{books.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
-    <details><summary>Manage notebooks</summary><form className="inline" onSubmit={e=>{e.preventDefault();const title=new FormData(e.currentTarget).get('title');run(()=>newBook(title))}}><label>Notebook name<input name="title" required maxLength="120"/></label><button className="action" disabled={busy}>Create notebook</button></form><button disabled={busy} onClick={()=>run(()=>newBook('',true))}>Create DSA demo notebook</button></details></div>
+    {id&&<div className="desk-title"><h1>Study dashboard.</h1><p>{book?.title}</p></div>}
+    {account&&id&&<div className="feature-layout"><FeaturePanel active={active} onSelect={openFeature}/><div className="dashboard-stream">
     {book && book.id===id?<React.Fragment key={id}>
     <form hidden={active!=='aid'} className="desk-panel" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>mode==='canvas'?queueCanvas(f.get('prompt')):api(base+'/tools','POST',{tool:mode,prompt:coding?code:f.get('prompt'),days:Number(f.get('days')||7),grounded:f.get('grounded')==='on',language,stdin:f.get('stdin')||''}))}}><h2>AI study aid</h2><label>Tool<select value={mode} onChange={e=>setMode(e.target.value)}>{Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>{coding?<Suspense fallback={<p>Loading code editor…</p>}><CodeEditor value={code} onChange={setCode} language={mode==='diagnostics'?'Python':language}/></Suspense>:<label>{mode==='dataset'?'CSV with column headers':['execute','diagnostics'].includes(mode)?'Source code':'Question or topic'}<textarea required name="prompt" maxLength="24000" rows="4"/></label>}{mode==='roadmap'&&<label>Study days<input type="number" min="1" max="30" defaultValue="7" name="days"/></label>}{mode==='execute'&&<><label>Standard input<textarea name="stdin" maxLength="4000"/></label><label>Language<select value={language} onChange={e=>setLanguage(e.target.value)}>{['Python','C++','C','Java','JavaScript'].map(s=><option key={s}>{s}</option>)}</select></label></>}{mode==='tutor'&&<label><input type="checkbox" defaultChecked name="grounded"/> Ground answer in notebook sources</label>}<button className="action" disabled={busy||(mode==='canvas'&&job?.book===id)}>{modes[mode]}</button></form>
     <div hidden={active!=='sources'} className="desk-panel"><h2>Import sources</h2><form className="inline" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run(()=>api(base+'/sources','POST',f))}}><label>Document · up to 5 MB<input name="file" type="file" accept=".pdf,.txt,.md,.csv,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.mp3,.wav" required/></label><button disabled={busy} className="action">Add source</button></form><p><small>Image text is read locally. Audio files are sent to the configured Gemini provider for transcription.</small></p><details><summary>Other import options</summary><form className="inline" onSubmit={e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));run(()=>api(base+'/github','POST',body))}}><label>Public GitHub repository<input name="repo" placeholder="owner/repository" required/></label><label>File path<input name="path" placeholder="src/example.py" required/></label><button className="secondary">Import file</button></form>
