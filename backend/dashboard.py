@@ -4,16 +4,28 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import insert, select, update
+from .activity import activity_summary, local_zone
 from .auth import current
-from .db import books, database, items, study, assignments, classrooms, members, jobs, notes
+from .db import users, books, database, items, study, assignments, classrooms, members, jobs, notes
 from .learning import initialize, read_state, save
 from .notebooks import entry, notebook
 
 router = APIRouter(prefix="/api")
 
 
+class FocusGoal(BaseModel):
+    minutes: int = Field(ge=5, le=480)
+
+
+@router.put("/dashboard/goal")
+def set_goal(body: FocusGoal, user=Depends(current), db=Depends(database)):
+    db.execute(update(users).where(users.c.id == user["id"]).values(focus_goal=body.minutes))
+    db.commit()
+    return {"minutes": body.minutes}
+
+
 @router.get("/dashboard")
-def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0, ge=0)):
+def dashboard(user=Depends(current), db=Depends(database), zone=Depends(local_zone), offset: int = Query(0, ge=0)):
     owner = books.c.owner == user["id"]
     rows = db.execute(select(books.c.id, books.c.title, study.c.data, study.c.revision, study.c.updated)
         .outerjoin(study).where(owner).order_by(study.c.updated.desc().nulls_last(), books.c.title)).mappings()
@@ -21,6 +33,7 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
     now = int(time.time())
     metrics = dict(assessed=0, correct=0, checks=0, reviewed=0, seconds=0)
     states = {}
+    attempts = []
     for row in rows:
         data = row["data"] or {}
         book = row["id"]
@@ -67,6 +80,7 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
                                       feature="roadmap", key=row["id"], minutes=(state.get("path") or {}).get("preferences",{}).get("minutes",25)))
                     break
         if row["kind"] == "attempt":
+            attempts.append(row["created"])
             metrics["correct"] += int(content["correct"])
             metrics["checks"] += 1
         if content.get("open") or any(due <= now for due in content.get("due", {}).values()):
@@ -81,7 +95,9 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
         .order_by(assignments.c.due.desc()).limit(30)).mappings().all()
     alerts = db.execute(select(jobs.c.book, jobs.c.state, jobs.c.error).where(jobs.c.book.in_(active),
         jobs.c.state.in_(["failed","queued","running"])).order_by(jobs.c.updated.desc()).limit(5)).mappings().all()
-    return dict(books=library, resources=resources, queue=queue, metrics=metrics, recent=recent, assignments=shared, alerts=alerts,
+    activity = activity_summary(db, user["id"], zone, now, states, attempts)
+    activity["goal"] = user["focus_goal"]
+    return dict(activity=activity, books=library, resources=resources, queue=queue, metrics=metrics, recent=recent, assignments=shared, alerts=alerts,
                 weekly=[t for t in weekly if t >= now - 604800])
 
 

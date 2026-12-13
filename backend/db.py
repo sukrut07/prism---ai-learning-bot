@@ -1,5 +1,5 @@
 import os
-from sqlalchemy import (BigInteger, Column, ForeignKey, Index, Integer, JSON, MetaData,
+from sqlalchemy import (BigInteger, Column, Date, ForeignKey, Index, Integer, JSON, MetaData,
                         String, Table, Text, create_engine, event)
 from sqlalchemy.orm import Session
 
@@ -14,7 +14,11 @@ if engine.dialect.name == "sqlite":
 
 meta = MetaData()
 users = Table("users", meta, Column("id", String(40), primary_key=True),
-              Column("name", String(80), unique=True, nullable=False), Column("password", Text, nullable=False))
+              Column("name", String(80), unique=True, nullable=False), Column("password", Text, nullable=False),
+              Column("focus_goal", Integer, nullable=False, server_default="50"))
+visits = Table("study_visits", meta,
+               Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+               Column("day", Date, primary_key=True))
 sessions = Table("sessions", meta, Column("token", String(64), primary_key=True),
                  Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
                  Column("expires", Integer, nullable=False))

@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import IntegrityError
+from .activity import local_zone, record_visit
 from .db import database, users, sessions
 
 router = APIRouter(prefix="/api")
@@ -24,14 +25,15 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 def current(request: Request, db=Depends(database)):
-    person = db.execute(select(users.c.id, users.c.name).join(sessions).where(
+    person = db.execute(select(users.c.id, users.c.name, users.c.focus_goal).join(sessions).where(
         sessions.c.token == digest(request.cookies.get(cookie, "")),
         sessions.c.expires > time.time())).mappings().first()
     if not person:
         raise HTTPException(401, "Sign in to open your workspace.")
     return person
 
-def issue(db, uid, response):
+def issue(db, uid, response, zone):
+    record_visit(db, uid, zone)
     token = secrets.token_urlsafe(48)
     ttl = 60 * 60 * 24 * 7
     db.execute(insert(sessions).values(token=digest(token), user_id=uid, expires=int(time.time()) + ttl))
@@ -40,19 +42,19 @@ def issue(db, uid, response):
                         samesite="strict", max_age=ttl, path="/api")
 
 @router.post("/register", status_code=201)
-def register(body: Account, response: Response, db=Depends(database)):
+def register(body: Account, response: Response, db=Depends(database), zone=Depends(local_zone)):
     uid = uuid4().hex
     name = body.name.lower()
     try:
         db.execute(insert(users).values(id=uid, name=name, password=hasher.hash(body.password)))
-        issue(db, uid, response)
+        issue(db, uid, response, zone)
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "Choose another username.")
     return {"name": name}
 
 @router.post("/login")
-def login(body: Account, response: Response, db=Depends(database)):
+def login(body: Account, response: Response, db=Depends(database), zone=Depends(local_zone)):
     user = db.execute(select(users).where(users.c.name == body.name.lower())).mappings().first()
     try:
         hasher.verify(user["password"] if user else dummy, body.password)
@@ -60,11 +62,13 @@ def login(body: Account, response: Response, db=Depends(database)):
         raise HTTPException(401, "Incorrect username or password.")
     if not user:
         raise HTTPException(401, "Incorrect username or password.")
-    issue(db, user["id"], response)
+    issue(db, user["id"], response, zone)
     return {"name": user["name"]}
 
 @router.get("/me")
-def me(user=Depends(current)):
+def me(user=Depends(current), db=Depends(database), zone=Depends(local_zone)):
+    record_visit(db, user["id"], zone)
+    db.commit()
     return {"name": user["name"]}
 
 @router.post("/logout")

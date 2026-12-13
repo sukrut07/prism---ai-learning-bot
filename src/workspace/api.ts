@@ -9,7 +9,10 @@ export async function api<T = unknown>(path: string, method = 'GET', data?: unkn
   const form = data instanceof FormData;
   const response = await fetch('/api' + path, {
     method, credentials: 'same-origin',
-    headers: data && !form ? {'Content-Type': 'application/json'} : {},
+    headers: {
+      'X-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      ...(data && !form ? {'Content-Type': 'application/json'} : {}),
+    },
     body: form ? data : JSON.stringify(data)
   });
   if (!response.ok) {
