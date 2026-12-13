@@ -18,6 +18,12 @@ The first offline test exposed an unavailable /app.html precache route. The rout
 
 The large lazy bundle and Starlette deprecation warnings remain. Public crawling, hosting, load behaviour, external providers and a Hack2Skill assessment were outside this local run.
 
+### Illustrated documentation and discovery guides
+
+The expanded guides passed the same 22 backend, 6 unit, 8 development browser and 10 compiled browser checks on 13 December 2026. The browser suites overlap. Lint, configured type checks and the production build passed. Tests check that the index and crawler guide link to the extended plain-text document, that all three reference the public sample, and that no unresolved origin placeholders remain.
+
+The README example was checked against the simulation code. Changing the B–C edge from 2 to 6 changed the shortest distance from A to B from 3 to 4. The screenshots show the local public application. A local link check covered repository paths, image files, heading anchors and generated discovery locations. It did not measure external ranking or live indexing.
+
 ## Earlier releases
 
 The rerun passed eight backend tests, two frontend unit tests and one browser workflow. Lint, the incremental TypeScript check and the production build passed. The browser workflow covered registration, PDF demo creation, upload, passage citations, slide editing, download, grading, refresh and mobile width. Backend tests reopened native PPTX and DOCX exports and checked conflicting revisions, unauthorized access, invalid files, worker failure, cancellation and capture replay.

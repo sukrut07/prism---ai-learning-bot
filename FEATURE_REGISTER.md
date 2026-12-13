@@ -22,3 +22,5 @@ See [implementation status](IMPLEMENTATION_STATUS.md) for limits.
 ## Discovery and reliability
 
 The landing page and read-only sample have static HTML previews, canonical links, Open Graph and structured metadata. Private routes request no indexing. The [discovery files](seo/README.md) publish at the site root. The production browser suite verifies the generated files and offline recall on a temporary database. Live indexing and search visibility depend on public deployment.
+
+The [short index](seo/llms.txt) and [extended project guide](seo/llms-full.txt) publish as plain text. They explain the public demonstration, course progression, available integrations and evidence limits. The [crawler guide](seo/robot.md) describes the public scope. The [illustrated walkthrough](README.md#try-a-lesson) uses the default graph and one changed edge.

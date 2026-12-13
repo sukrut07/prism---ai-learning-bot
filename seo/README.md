@@ -1,22 +1,77 @@
-# Public discovery
+# PRISM discovery and indexing
 
-The Vite plugin publishes the files in this folder at the site root. Only the landing page and the read-only Graph Algorithms preview are public search results by design.
+PRISM has two public learning pages. A visitor can explore the optics demonstration on the home page and open the Graph Algorithms notebook without an account. The public guides explain these experiences and link to the code, test evidence and implementation limits.
 
-| URL | Source | Purpose |
+[Project overview](../README.md) · [Deployment](../DEPLOYMENT.md) · [Test instructions](../TESTING.md)
+
+## Choose the right file
+
+| Published path | Maintained in | Purpose |
 | --- | --- | --- |
-| /robots.txt | [robots.txt](robots.txt) | Crawler access rules and sitemap URL |
-| /llms.txt | [llms.txt](llms.txt) | Public pages, setup, evidence and feature limitations |
-| /robot.md | [robot.md](robot.md) | Human-readable guide to crawler policy |
-| /sitemap.xml | [plugin.ts](plugin.ts) | Public canonical URLs generated from the page registry |
-| /manifest.webmanifest | [Vite config](../vite.config.ts) | App identity and install icons |
+| `/robots.txt` | [robots.txt](robots.txt) | Crawler directives and an absolute sitemap reference. The lines beginning with `#` are comments. |
+| `/robot.md` | [robot.md](robot.md) | A human-readable guide to public content, rendering, privacy and verification. |
+| `/llms.txt` | [llms.txt](llms.txt) | Short index of the demo, teaching approach, implementation details and test evidence. |
+| `/llms-full.txt` | [llms-full.txt](llms-full.txt) | Self-contained guide to lesson progression, supported tools, local behaviour, integrations and limitations. |
+| `/sitemap.xml` | [Vite plugin](plugin.ts) | Absolute canonical URLs generated from the public page registry. |
+| `/manifest.webmanifest` | [Vite configuration](../vite.config.ts) | App identity, theme, installation mode and icons. |
 
-[Page metadata](../src/seo/metadata.ts) supplies titles, descriptions, canonical URLs, Open Graph, a summary card and JSON-LD for both the initial HTML and client navigation. The server routes are defined in [frontend.py](../backend/frontend.py). Adding an indexable page requires a corresponding public route, HTML output and browser test.
+The source files live together here. Vite publishes the templates at the **site root**, replacing `{{origin}}` with the configured origin. Do not copy templates directly to a web server. The raw repository versions deliberately retain the placeholder.
 
-## Release checklist
+## What a visitor or crawler receives
 
-1. Set `PUBLIC_SITE_URL` to the actual HTTPS origin before building. Omit paths, credentials, query strings and fragments. Unset values use loopback during local development and testing.
-2. Run `npm run build` and `npm run e2e:built` using the same environment. The latter runs locally, including when canonical URLs refer to another host.
-3. Serve the generated site with FastAPI. Verify that each URL above responds with its own file and the sitemap links point to the deployed host. Inspect the canonical links in the source of both public pages.
-4. Check that `/workspace` returns the private HTML shell with a noindex directive and an unknown path returns HTTP 404. The API verifies sessions and notebook ownership independently of crawler settings.
+| Request | Expected response |
+| --- | --- |
+| `/` | HTML with a summary, a link to the sample, page metadata and WebApplication JSON-LD. React adds the interactive optics scene. |
+| `/sample` | HTML with the Graph Algorithms heading, description, link home and LearningResource JSON-LD. React requests the read-only lesson data. |
+| `/index.html`, `/sample/` or `/sample/index.html` | FastAPI redirects to the canonical path with HTTP 308 and preserves the request query. |
+| `/login`, `/workspace`, notebook, capture and local recall routes | The application shell requests `noindex, nofollow`. FastAPI also sets the X-Robots-Tag response header. |
+| API endpoints | Crawler rules exclude the API path prefix. The API separately validates access to private resources. |
+| Unknown page or missing asset | FastAPI returns HTTP 404. The service worker limits navigation fallback to the three local recall routes. |
 
-Never include account names, document contents, notebook IDs or bearer links in discovery files. Keep assessment answers and private runner cases on the server.
+The [page registry](../src/seo/metadata.ts) supplies titles, descriptions, canonical URLs, Open Graph fields, a summary card and structured data. The [entry point](../src/main.jsx) updates the metadata on client navigation. Canonical links use fixed public paths, so referral parameters and active notebook IDs stay out of published URLs.
+
+## Build and inspect locally
+
+Start with the [project setup](../README.md#run-locally). For normal development, Vite serves the discovery files on port 5173. After editing a text template, restart Vite to refresh the in-memory copies.
+
+For the compiled site, run the following from the repository root. The final command starts the API and serves the generated HTML from `dist`.
+
+```sh
+export PUBLIC_SITE_URL=http://127.0.0.1:8000
+npm run build
+npm run e2e:built
+.venv/bin/python -m uvicorn backend.main:app --port 8000
+```
+
+In another terminal, inspect the public files and response headers.
+
+```sh
+site=http://127.0.0.1:8000
+curl -fsS "$site/robots.txt"
+curl -fsS "$site/sitemap.xml"
+curl -fsS "$site/llms.txt"
+curl -fsS "$site/llms-full.txt"
+curl -fsS "$site/robot.md"
+curl -sSI "$site/sample"
+curl -sSI "$site/workspace"
+curl -sSI "$site/unknown-page"
+```
+
+Expect exactly two sitemap locations, plain text for the crawler index and extended guide, Markdown for the policy guide and XML for the sitemap. A private HTML response should include the noindex header. The last command should report a 404.
+
+## Publish a release
+
+1. Supply the real HTTPS origin as `PUBLIC_SITE_URL` before the build. Leave out credentials, paths, query strings and fragments. An unset value defaults to loopback. Rebuild whenever the public domain changes.
+2. Keep `FRONTEND_URL` configured independently for browser requests to the API. Configure TLS and secure cookies as described in [deployment](../DEPLOYMENT.md).
+3. Deploy the compiled files with [FastAPI](../backend/frontend.py) or reproduce its page rewrites and HTTP status codes on the production host. Serve `/robots.txt` and the documentation directly.
+4. Repeat the inspection commands against the deployed origin. Confirm that canonical links, the social image and sitemap all use the public host. Check both page sources with JavaScript disabled.
+5. Review the [discovery browser tests](../tests/discovery.spec.ts) and [route tests](../backend/tests/test_frontend.py) before publishing new public paths.
+
+## Maintain the guides
+
+- **A feature changes.** Update the [feature register](../FEATURE_REGISTER.md) and relevant guide sections. Identify optional providers and features that require a signed-in session.
+- **A new page becomes public.** Update the metadata registry, public path lookup, generated HTML, server mapping and sitemap assertions together. Verify its unauthenticated response contains only public material.
+- **A test result changes.** Record the tested environment and limitations in the [verification report](../EVALUATION_REPORT.md). The [workflow history](https://github.com/sukrut07/prism---ai-learning-bot/actions/workflows/verify.yml) tracks results by commit.
+- **A document is added.** Link to its source and confirm the link resolves. Keep account names, private notebook URLs, bearer tokens, uploaded content, grading keys and private program cases out of every discovery file.
+
+Publication helps readers find and evaluate the project. Search inclusion, rankings and external judging remain decisions of the respective services.
