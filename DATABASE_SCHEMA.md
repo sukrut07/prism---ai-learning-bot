@@ -9,3 +9,9 @@ Revision 003_dashboard_notes adds account-owned titles, text and revision counte
 Revision 004_classrooms adds owner-managed PRISM classrooms and a membership table with unique classroom/user pairs. Meeting links are available to classroom members. Notebook and note ownership are independent of classroom membership.
 
 Revision 005_learning adds study_state with a cascading notebook key, JSON data, optimistic revision and millisecond update time. Existing books start at revision zero. It also adds nullable book and tags fields to dashboard_notes and an assignments table with cascading classroom ownership. The notes API checks notebook ownership before linking. Revision 006_entry_time widens PostgreSQL entries.created to BIGINT for epoch milliseconds. SQLite already supports this range. Avoid downgrading timestamp width while millisecond values are present.
+
+## Daily activity
+
+Revision `007_daily` adds `users.focus_goal` in minutes with a default of 50. The composite primary key of `study_visits` is the account ID and local calendar date. Deleting a user cascades to visits. No earlier sign-in dates are inferred. Downgrading drops the visit history and goal column.
+
+Notebook tasks in `study_state` gain `completedAt` in Unix seconds on completion. Reopening a task removes that timestamp. Old completed tasks retain their status without an invented completion date.

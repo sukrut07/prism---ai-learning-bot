@@ -1,5 +1,11 @@
 # Local evaluation
 
+## Daily planning and productivity · 14 December 2026
+
+Lint, configured TypeScript checks, the production build, 24 backend tests and 8 frontend tests passed. Chrome passed 13 development workflows and 15 compiled workflows including the same 13 scenarios. The [productivity tests](tests/productivity.spec.ts) cover task editing, rescheduling and deletion, badge changes, goal persistence, duplicate visits, chart selection, stopwatch history, dark mode and keyboard use at a 390-pixel viewport. A regression test verifies that selecting a chart bar opens the correct week.
+
+Migration 007_daily was exercised through upgrade, downgrade and upgrade on a temporary SQLite copy. PostgreSQL and physical phones were outside this run. Existing large-bundle and deprecation warnings remain.
+
 ## Landing menu · 14 December 2026
 
 Lint, configured type checks, the production build, 22 backend tests and 6 frontend unit tests passed. Chrome passed 11 development workflows and 13 compiled workflows, including the 11 shared scenarios. The [menu tests](tests/menu.spec.ts) cover theme and grid persistence, switching themes from the sample, quick find, Escape dismissal, keyboard navigation and access to local progress at 320 CSS pixels. Additional layout checks sampled widths from 320 to 1,340 CSS pixels. These are desktop Chrome viewport checks. Physical phone and Safari testing remain outstanding.

@@ -9,6 +9,14 @@
 | Partially implemented | Roadmaps have editable daily tasks. CodeLab has a single-file Monaco editor, Python AST checks and runner support. PowerPoint has editable source-derived slides and source-based text editing. Slides, media and diagrams use limited layouts. Live-provider validation requires a configured environment |
 | Planned | Semantic/vector retrieval, streamed tutoring, full academic profile and onboarding, rich canvas layout and chart editing, calibrated or trained ML models, broader exam subjects, full science simulation library, Google Drive/Calendar and private GitHub OAuth, general cross-device offline reconciliation, production deployment and operational load tests |
 
+## Daily planning and productivity
+
+The signed-in Study Desk shares tasks with personal notebooks. Browse weeks, jump to overdue work, add study tasks, assignments or exams, edit dates and titles, complete, reopen or delete tasks. A daily progress bar tracks the selected date. The focus ring uses saved timer sessions and an account goal of 5–480 minutes.
+
+Recharts displays activity, focus and task history with prior-period comparisons. Each review, attempt, saved session and dated completion counts as one action. The heatmap distinguishes sign-in days from study actions. Sample and archived notebooks are excluded. Charts leave older completions without a recorded time undated.
+
+The current and best streaks count distinct local visit dates starting with the first recorded visit. The six badge thresholds are one visit, three consecutive days, three completed tasks, five reviewed lessons, 60 focus minutes and ten correct checks. Badges reflect current evidence, so reopening tasks can lock a badge again. The interface supports both themes, keyboard navigation and reduced motion.
+
 ## Study Desk and Academy
 
 The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Notebook navigation uses collapsible groups on the left.

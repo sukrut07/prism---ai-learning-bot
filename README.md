@@ -4,7 +4,7 @@
 
 **An interactive academic notebook that helps you decide what to study next.** Trace an algorithm, change its inputs, test your understanding and revisit the prerequisite behind a mistake. Keep your sources, notes and presentations alongside the lesson.
 
-[Try a lesson](#try-a-lesson) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
+[Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
 
 ![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
 
@@ -43,6 +43,16 @@ Open the [Study Desk](http://127.0.0.1:5173/workspace), create an account, choos
 Two consecutive correct independent checks satisfy the lesson criterion. A missed Dijkstra check can send you to **Weighted paths** or **Priority queues and min-heaps**. Passing that prerequisite leads back to a different question in the original lesson. Refresh to verify that saved progress resumes.
 
 See the [Academy walkthrough](docs/DEMO_NOTEBOOK_GUIDE.md) for the eight-slide deck, programming exercises and revision schedule.
+
+## Plan your day
+
+Open the signed-in [Study Desk](http://127.0.0.1:5173/workspace). Pick a day, select **Add task** and choose a notebook. Try adding “Trace Dijkstra’s algorithm from vertex B” as a study task. Check it off and switch the chart to **Tasks**. The planner shows work by due date, while the chart credits the day you finished it.
+
+![Study Desk showing a week of tasks, productivity chart, daily focus goal, study heatmap and badge progress](docs/images/daily.png)
+
+- **Explore your history.** Compare activity, focus time or completed tasks across 7, 14 or 30 days. Select a bar, a focus point or a square on the 13-week heatmap to revisit that date. Arrow keys move between heatmap days and Enter opens the selected plan.
+- **Set a focus goal.** Edit the 50-minute target, then open the timer. Saved focus and stopwatch sessions fill the ring. Breaks do not count.
+- **Build a streak.** Opening the workspace while signed in counts once per local calendar day. A return visit with an active session counts too. Select any of the six badges to see the next milestone or review progress.
 
 ## Explore the tools
 

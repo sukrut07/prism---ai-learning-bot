@@ -38,3 +38,11 @@ All paths below use /api. Only the template preview is public in this group.
 | GET /notes or PUT /notes/{id} | Account-owned notes with optional notebook, tags and revision |
 
 Learning actions are enumerated by backend.learning.Action. For an independent check send action check, the current revision, concept ID and integer answer. The server selects the question and records evidence. Reset is restricted to samples.
+
+## Study Desk activity
+
+Authenticated requests use the browser’s IANA time zone in `X-Time-Zone`. The server uses UTC when the zone is missing or unknown. Registration, login and authenticated session checks record at most one visit per account and local date.
+
+- `GET /api/dashboard` returns `activity` with `today`, `goal` in minutes, `streak` (current and best), visit dates, personal tasks and a sparse `days` map covering today and the previous 90 days. Daily fields are `reviews`, `attempts`, `sessions`, `seconds` and `completed`. Missing days have zero counts.
+- `PUT /api/dashboard/goal` accepts and returns `{"minutes": 50}`. Values must be integers from 5 through 480.
+- `PATCH /api/notebooks/{book}/learning` requires the current notebook learning revision. For `task`, send the ISO due date as `key`, the title as `value` and `Study`, `Assignment` or `Exam` as `tab`. For `edit-task`, use the task ID as `key` and supply the date in `due`. The `done` action toggles completion and `delete-task` removes the task, each by ID in `key`.
