@@ -30,7 +30,8 @@ export default defineConfig(({ command, mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-          maximumFileSizeToCacheInBytes: 6000000,
+          // The editor requires a live notebook. Keep its assets out of offline recall.
+          globIgnores: ['assets/CodeEditor-*', 'assets/editor.worker-*'],
           navigateFallback: '/app.html',
           navigateFallbackAllowlist: [/^\/local\/(library|practice|progress)\/?(\?|$)/],
         },
