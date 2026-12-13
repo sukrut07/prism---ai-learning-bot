@@ -1,25 +1,161 @@
-# PRISM academic workspace
+# PRISM · Learn what matters
 
-PRISM combines an interactive optics landing page with private academic notebooks. Import a document, look up a passage, edit a presentation based on the source, export it, then practice weighted graph questions in the same notebook.
+[![Verify PRISM](https://github.com/sukrut07/prism---ai-learning-bot/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/sukrut07/prism---ai-learning-bot/actions/workflows/verify.yml)
 
-## Verify the project
+**An interactive academic notebook that helps you decide what to study next.** Trace an algorithm, change its inputs, test your understanding and revisit the prerequisite behind a mistake. Keep your sources, notes and presentations alongside the lesson.
 
-[Verification results](EVALUATION_REPORT.md) · [Automated checks](.github/workflows/verify.yml) · [Test instructions](TESTING.md) · [Search and crawler files](seo/README.md)
+[Try a lesson](#try-a-lesson) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
 
-For a key-free walkthrough, open the sample, choose Dijkstra’s algorithm and step through the simulation. Sign in and make a private copy to save progress. See the [feature register](FEATURE_REGISTER.md) for tools that require external services.
+![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
+
+## Why PRISM stands out
+
+A student can finish reading Dijkstra’s algorithm and still struggle to explain why a longer route takes less time. PRISM gives the student a graph to experiment with and a separate question to check their reasoning. If the check reveals a gap, PRISM can point back to weighted paths or priority queues and then return to the original lesson.
+
+Three design choices make this useful.
+
+- **The lesson is an experiment.** Change a weight and replay the algorithm. At each step, inspect the queue, visited vertices, distances and the operation that changed them.
+- **Progress has a meaning.** Reviewing a lesson records reading activity. Independent checks determine whether the lesson criterion is met. A learner can explore the sample freely without changing personal statistics.
+- **The core demonstration works without provider keys.** Both authored courses, graph simulations, grading, local passage search and document exports run with the application. Gemini, live video search and remote code execution can be configured separately.
+
+## Try a lesson
+
+After [local setup](#run-locally), open the [public Graph Algorithms notebook](http://127.0.0.1:5173/sample). No account is needed. Choose **Dijkstra’s algorithm** in the tree or search for it in **List view**.
+
+![Seven lessons in the Graph Algorithms prerequisite tree with Dijkstra’s algorithm selected](docs/images/learning-tree.png)
+
+### Can two edges cost less than one?
+
+1. Open **Simulation**. The direct edge from A to B costs 4. Predict whether going through C will improve the distance.
+2. Select **Next step** three times. At step 4, the queue holds C with cost 1 and B with cost 4.
+3. Continue until the algorithm checks C → B. Going through C costs 1 + 2, so the tentative distance to B drops to 3.
+4. Expand **Edit undirected graph**. Change `B C 2` to `B C 6` and replay. The route through C now costs 7. Watch B keep the direct cost of 4.
+5. Switch to **BFS** and compare the trace. BFS counts edges here, while Dijkstra adds their weights.
+
+<img src="docs/images/dijkstra.png" alt="Dijkstra simulation at step four showing a direct route to B and a cheaper first step to C" width="580">
+
+### Turn the preview into a study plan
+
+Open the [Study Desk](http://127.0.0.1:5173/workspace), create an account, choose **Explore sample notebook**, then select **Make private copy**. The copy starts with its own history. In a lesson, select text to make a note, use **Practice** for a guided question, then try **Check** independently.
+
+Two consecutive correct independent checks satisfy the lesson criterion. A missed Dijkstra check can send you to **Weighted paths** or **Priority queues and min-heaps**. Passing that prerequisite leads back to a different question in the original lesson. Refresh to verify that saved progress resumes.
+
+See the [Academy walkthrough](docs/DEMO_NOTEBOOK_GUIDE.md) for the eight-slide deck, programming exercises and revision schedule.
+
+## Explore the tools
+
+| What you want to do | Where to start | What you can do |
+| --- | --- | --- |
+| Plan an exam week | Study Desk and Smart Start | Enter a topic, goal, days and time budget. Replan unfinished days while preserving completed tasks. |
+| Find a claim in lecture notes | Import sources and AI study aid | Import a document, search for a term and follow a passage locator back to its context. Local search matches text. |
+| Keep an idea from a lesson | Notetaker | Save selected text, add a title and tags, search notes and reopen them for editing. |
+| Explain a topic to classmates | Creation studio | Start with a source, revise slide headings and content, then download a presentation or document. Export options depend on the artifact. |
+| Study in short sessions | Study timer | Run a focus interval, short or long break, custom countdown or stopwatch. Running clocks stay in the browser. |
+| Study together | Classrooms & Meet | Create a class, share assignments and attach a Google Meet link. The host manages the meeting URL. |
+| Practise away from the network | [Local recall](http://127.0.0.1:5173/local/library) | Make a study set, reveal answers and rate recall. Offline use requires the compiled app to finish caching on a first online visit. |
+| Explore light | [Landing page](http://127.0.0.1:5173/) | Rotate a prism, sphere, block or lens. Switch between white light and red or blue laser light. The illustration is qualitative. |
+
+### Two authored courses
+
+| Course | Contents | Experiment |
+| --- | --- | --- |
+| Graph Algorithms | Seven lessons covering graph structure, representations, weighted paths, BFS and DFS, min-heaps, Dijkstra and Prim | Change a graph, step through a traversal, or disconnect a vertex and inspect Prim’s result. The course also includes two coding exercises, an eight-slide deck and 20 cards. |
+| Machine Learning Fundamentals | Four lessons on linear regression, loss, gradient descent and neural networks | Adjust weight and bias for five observations. Inspect mean squared error, apply a gradient step and try ReLU. Open this course from the signed-in Study Desk. |
+
+Smart Start also builds plans for other topics. These plans use an outline and time allocation. Authored courses have their own simulations, questions and grading rules. [Content authoring guide](docs/CONTENT_AUTHORING.md)
+
+### Where AI fits
+
+**Source lookup** finds relevant passages using lexical retrieval. Check the cited passage before reusing a claim. **Smart Canvas** can ask Gemini to plan up to five approved tool calls. The server validates the arguments, records job status and preserves successful results when another tool fails. The [tool registry](TOOL_REGISTRY.md) describes the available actions.
+
+**Learning GPS** uses graded attempts and prerequisite rules. Its Bayesian Knowledge Tracing estimates use fixed demonstration parameters. The project has no measured predictive accuracy or student training dataset. See the [model card](ML_MODEL_CARD.md) and [dataset card](DATASET_CARD.md).
 
 ## Run locally
 
-Use Node 24 and Python 3.11. From the repository root:
+Use **Node 24**, **Python 3.11** and Git. The commands below assume a macOS or Linux shell. If you already have a checkout, start at `npm ci` in the repository root.
 
 ```sh
+git clone https://github.com/sukrut07/prism---ai-learning-bot.git
+cd prism---ai-learning-bot
 npm ci
 python3.11 -m venv .venv
-.venv/bin/pip install -r backend/requirements.txt
+.venv/bin/python -m pip install -r backend/requirements.txt
 .venv/bin/python -m alembic upgrade head
 .venv/bin/python -m uvicorn backend.main:app --port 8765
 ```
 
-In separate terminals, run `npm run dev` and `.venv/bin/python -m backend.worker`. Open the [read-only preview](http://127.0.0.1:5173/sample) or sign in to the [Study Desk](http://127.0.0.1:5173/workspace). Select **Explore sample notebook** for Graph Algorithms or **Machine Learning Fundamentals** for the second course. Use **Make private copy** to record activity in your own metrics. See the [Academy walkthrough](docs/DEMO_NOTEBOOK_GUIDE.md).
+Leave the API running. In a second terminal at the same repository root, run `npm run dev`. Open [PRISM](http://127.0.0.1:5173/) or check [API health](http://127.0.0.1:8765/api/health). By default the API stores local data in SQLite.
 
-Configure provider credentials in the API and worker environments to use Gemini, YouTube or Judge0. The browser never needs their keys. See [deployment](DEPLOYMENT.md), [feature status](FEATURE_REGISTER.md), [test commands](TESTING.md) and [security limitations](SECURITY.md).
+For background Canvas jobs, run `.venv/bin/python -m backend.worker` in a third terminal with the same database and provider configuration as the API.
+
+<details>
+<summary><strong>Optional services and configuration</strong></summary>
+
+Use [.env.example](.env.example) as a reference. Supply server settings through the environment of the API and worker processes. Compose reads the project `.env` file. Keep credentials out of browser code and Git.
+
+| Capability | Requirements |
+| --- | --- |
+| Gemini explanations, planning and generation | `GEMINI_API_KEY` and `GEMINI_MODEL` |
+| Live YouTube discovery | `YOUTUBE_API_KEY`. Curated playback also needs network access. |
+| Program execution | Separately isolated Judge0 service with `CODE_RUNNER_URL` and optional `CODE_RUNNER_TOKEN`. The editor can open without execution. |
+| Scanned documents and narrated media | Tesseract for OCR. FFmpeg and a supported speech engine for narration. |
+| Production hosting | Set `PUBLIC_SITE_URL` before the frontend build and configure `FRONTEND_URL`, `DATABASE_URL` and secure cookies on the server. |
+
+Read [deployment instructions](DEPLOYMENT.md) and [security limitations](SECURITY.md) before exposing the API publicly.
+
+</details>
+
+<details>
+<summary><strong>Troubleshooting</strong></summary>
+
+- **The preview heading appears without the course.** Check API health on port 8765. The static page contains a summary. React loads the interactive course from the API.
+- **Sign-in returns an origin error.** Use the documented frontend address or add the exact development origin to `FRONTEND_URL` and restart the API.
+- **A Canvas job stays queued.** Start the worker from the repository root and check that both processes use the same database.
+- **Offline recall does not load.** Test the production build on localhost or HTTPS after the service worker is ready. Vite development mode is for online work.
+- **A sitemap points to localhost.** Set the actual public origin and rebuild. See [site discovery](seo/README.md).
+
+</details>
+
+## Verify the project
+
+The [GitHub Actions workflow](.github/workflows/verify.yml) runs on pushes to main and pull requests. The badge above links to current results. For a local check with Chrome installed, run the following after installing dependencies.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+.venv/bin/python -m pytest -q backend/tests
+npm run build
+npm run e2e:built
+```
+
+The compiled browser suite starts FastAPI on port 8791 with fresh SQLite migrations and live providers disabled. It exercises a real browser through account creation, source retrieval, editable exports, assessment recovery, notes, timers, mobile navigation and offline recall.
+
+| Evidence | What to inspect |
+| --- | --- |
+| [Verification report](EVALUATION_REPORT.md) and [test commands](TESTING.md) | Recorded results, scope of the checks and remaining warnings |
+| [Backend tests](backend/tests/test_workspace.py) | Cross-account access, stale edits, private copies, provider failures and recovery |
+| [Browser scenarios](tests/) | Reproducible workflows for lessons, notebooks and discovery |
+| [Feature register](FEATURE_REGISTER.md) | Implemented tools, external dependencies, experimental estimates and planned work |
+
+## Developer guide
+
+```mermaid
+flowchart LR
+    Browser[React and Vite] -->|Authenticated requests| API[FastAPI]
+    Browser -->|Local recall| Local[Browser storage]
+    API --> DB[(SQLite or PostgreSQL)]
+    Worker[Canvas worker] -->|Claim jobs and save results| DB
+    Worker --> Gemini[Gemini]
+    API --> Providers[Optional providers]
+    API --> Runner[Isolated Judge0 service]
+```
+
+| Area | Entry points |
+| --- | --- |
+| Routing and interface | [React entry](src/main.jsx), [notebook layout](src/layouts/NotebookPage.jsx), [frontend conventions](docs/FRONTEND_CONVENTIONS.md) |
+| Learning and simulations | [Academy](src/features/academy/), [simulation code](src/simulations/), [learning path schema](docs/LEARNING_PATH_SCHEMA.md) |
+| API and persistence | [API guide](API_DOCUMENTATION.md), [database schema](DATABASE_SCHEMA.md), [backend conventions](docs/BACKEND_CONVENTIONS.md) |
+| Operations | [Architecture](ARCHITECTURE.md), [deployment](DEPLOYMENT.md), [crawler files](seo/README.md), [security](SECURITY.md) |
+
+When contributing a lesson, validate both curricula, test the read-only preview and make a private copy. Keep grading answers and private runner cases on the server. For changes to user-visible behaviour, update the feature register and verification report alongside the tests.
