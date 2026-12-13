@@ -1,12 +1,13 @@
-import React, {lazy, Suspense} from 'react';
+import React, {lazy, Suspense, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation} from 'react-router-dom';
+import {BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation} from 'react-router-dom';
 import '@fontsource-variable/unbounded/index.css';
 import '@fontsource-variable/dm-sans/index.css';
 import './style.css';
 import './workspace/workspace.css';
 import Hero from './Hero';
-import { ThemeProvider, ThemeSwitch } from './shared/Theme';
+import LandingHeader from './LandingHeader';
+import { ThemeProvider } from './shared/Theme';
 import { PageHead } from './seo/metadata';
 
 const Sample = lazy(() => import('./features/academy/Sample'));
@@ -29,18 +30,20 @@ if (location.pathname === '/' && Object.hasOwn(old, section)) {
 
 function Landing() {
   const navigate = useNavigate();
+  const [grid, setGrid] = useState(() => {
+    try { return localStorage.getItem('prism.homeGrid') !== 'hidden'; }
+    catch { return true; }
+  });
+  function toggleGrid() {
+    setGrid(!grid);
+    try { localStorage.setItem('prism.homeGrid', grid ? 'hidden' : 'visible'); }
+    catch { /* The preference still applies until navigation. */ }
+  }
+
   return (
     <div className="landing">
-      <header>
-        <Link to="/" className="brand"><img src="/prism.svg" alt="" />prism.</Link>
-        <nav>
-          <Link to="/sample">Explore sample notebook</Link>
-          <Link to="/workspace">Workspace</Link>
-          <Link to="/local/library">Local recall</Link>
-        </nav>
-        <ThemeSwitch />
-      </header>
-      <main><Hero start={() => navigate('/workspace')} /></main>
+      <LandingHeader grid={grid} toggleGrid={toggleGrid} />
+      <main><Hero grid={grid} start={() => navigate('/workspace')} /></main>
       <footer><b>prism.</b><span>Learn what matters.</span></footer>
     </div>
   );

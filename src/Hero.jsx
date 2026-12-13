@@ -84,9 +84,9 @@ export function HoverGrid({dark=false}) {
   return <div className="grid-bg" aria-hidden="true"><ShapeGrid shape="square" direction="none" lineColor={dark?"rgba(220,210,244,.18)":"rgba(42,39,52,.18)"} cellSize={40} speed={0} rainbow fillOpacity={0.55} fade={0.25} clickCascade={false} intro={false} paused={reduced}/></div>;
 }
 
-export default function Hero({start}) {
+export default function Hero({start, grid = true}) {
   const { dark } = useTheme();
-  return <section className="hero"><HoverGrid dark={dark}/>
+  return <section className="hero">{grid && <HoverGrid dark={dark}/>}
     <div className="intro"><div className="eyebrow"><i/> LEARNING WORKSPACE</div><h1>Learning<br/>in <em>focus.</em></h1><p>Turn your notes into recall practice. Find the concepts that need a second look.</p><button className="action" onClick={start}>Start a session <span>↗</span></button> <a className="workspace-link" href="/workspace">Open workspace →</a></div>
     <PrismPlate/></section>;
 }
