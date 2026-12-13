@@ -1,5 +1,25 @@
 # Local evaluation
 
+## Discovery and reliability · 13 December 2026
+
+[Reproduce these checks](TESTING.md) · [Workflow](.github/workflows/verify.yml) · [Implementation limits](FEATURE_REGISTER.md)
+
+| Check | Local result |
+| --- | --- |
+| Clean npm installation | 460 packages installed, zero known vulnerabilities reported by npm |
+| Python dependency compatibility | 43 packages checked with uv, no conflicts |
+| Backend tests | 22 passed, including private copy, ownership boundaries, crawler responses, redirects and 404s |
+| Frontend unit tests | 6 passed |
+| Lint, configured TypeScript checks and production build | Passed |
+| Compiled Chrome suite with fresh SQLite migrations | 10 passed, including JavaScript-free previews, sitemap, metadata transitions and offline recall |
+| Development Chrome suite | 8 passed on rerun after restarting Vite following dependency installation. These workflows also run against the compiled site |
+
+The first offline test exposed an unavailable /app.html precache route. The route now serves the private shell and the regression test passes. Workbox reported a reduction from 4,124 KiB to 1,601 KiB of precached files after excluding the online editor. This measures cache contents only.
+
+The large lazy bundle and Starlette deprecation warnings remain. Public crawling, hosting, load behaviour, external providers and a Hack2Skill assessment were outside this local run.
+
+## Earlier releases
+
 The rerun passed eight backend tests, two frontend unit tests and one browser workflow. Lint, the incremental TypeScript check and the production build passed. The browser workflow covered registration, PDF demo creation, upload, passage citations, slide editing, download, grading, refresh and mobile width. Backend tests reopened native PPTX and DOCX exports and checked conflicting revisions, unauthorized access, invalid files, worker failure, cancellation and capture replay.
 
 Local smoke checks rendered short WAV and MP4 files and extracted text from an image with Tesseract. Hosted APIs, PostgreSQL container startup, distributed load, runner isolation and ML predictive quality were not evaluated. The build reports large lazy-loaded editor and graphics chunks. The backend test client emits a dependency deprecation warning.

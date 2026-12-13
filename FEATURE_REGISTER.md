@@ -18,3 +18,7 @@ Graph Algorithms includes seven lessons, a prerequisite DAG, editable algorithm 
 Notes support tags, search and selected passages. Hosts can post assignments and share a Meet URL. Timer modes include focus, breaks, countdown and stopwatch. Focus and stopwatch intervals are recorded on pause or completion. The dashboard excludes sample and archived notebooks from aggregate activity.
 
 See [implementation status](IMPLEMENTATION_STATUS.md) for limits.
+
+## Discovery and reliability
+
+The landing page and read-only sample have static HTML previews, canonical links, Open Graph and structured metadata. Private routes request no indexing. The [discovery files](seo/README.md) publish at the site root. The production browser suite verifies the generated files and offline recall on a temporary database. Live indexing and search visibility depend on public deployment.

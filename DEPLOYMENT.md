@@ -6,10 +6,16 @@ Follow README.md for the tested local path. Use Python 3.11, the backend require
 
 For Compose, copy .env.example to .env, set a random URL-safe POSTGRES_PASSWORD and set FRONTEND_URL to the exact external origin. Run `docker compose up --build`. The web process migrates the database before startup. The worker waits for web health. The default bind is localhost:8000. Put TLS and request-size limits in front of it for remote use, and set COOKIE_SECURE=1. Docker was unavailable in the verification environment.
 
+## Public site URL
+
+Set `PUBLIC_SITE_URL` before building to the HTTPS origin that will serve PRISM. Compose reads it from the project environment or .env. For a direct Docker build pass `--build-arg PUBLIC_SITE_URL` with the variable exported. Rebuild after changing domains. Local defaults are http://127.0.0.1:8000 for the built site and http://127.0.0.1:5173 for Vite. Keep `FRONTEND_URL` configured separately for API origin checks.
+
+The [crawler guide](seo/README.md) lists root resources and release checks. Alternative hosts must route /sample to sample/index.html, private application paths to app.html, and / to index.html. Serve crawler files directly. Return 404 for unknown paths.
+
 ## Hosting and provider references
 
 - The Dockerfile provides one web image for the SPA and API and a second process command, `python -m backend.worker`, for jobs. Use the platform secret manager for credentials. [Render FastAPI guide](https://render.com/docs/deploy-fastapi)
-- A static frontend deployment needs SPA fallback and an explicit same-origin /api proxy to the deployed backend. [Vercel Vite guide](https://vercel.com/docs/frameworks/frontend/vite)
+- A static frontend deployment needs explicit page rewrites and an explicit same-origin /api proxy to the deployed backend. [Vercel Vite guide](https://vercel.com/docs/frameworks/frontend/vite)
 - DATABASE_URL accepts a SQLAlchemy PostgreSQL URL with the psycopg driver. Managed Supabase PostgreSQL is an option. Supabase Auth and Storage are separate future integrations. [Supabase database connections](https://supabase.com/docs/guides/database/connecting-to-postgres)
 - Configure GEMINI_API_KEY and GEMINI_MODEL on both API and worker. Choose a model available to your project. [Gemini API](https://ai.google.dev/api/generate-content)
 - Configure YOUTUBE_API_KEY with YouTube Data API v3 enabled. [YouTube search](https://developers.google.com/youtube/v3/docs/search/list)

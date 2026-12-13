@@ -2,6 +2,12 @@
 
 PRISM combines an interactive optics landing page with private academic notebooks. Import a document, look up a passage, edit a presentation based on the source, export it, then practice weighted graph questions in the same notebook.
 
+## Verify the project
+
+[Verification results](EVALUATION_REPORT.md) · [Automated checks](.github/workflows/verify.yml) · [Test instructions](TESTING.md) · [Search and crawler files](seo/README.md)
+
+For a key-free walkthrough, open the sample, choose Dijkstra’s algorithm and step through the simulation. Sign in and make a private copy to save progress. See the [feature register](FEATURE_REGISTER.md) for tools that require external services.
+
 ## Run locally
 
 Use Node 24 and Python 3.11. From the repository root:
