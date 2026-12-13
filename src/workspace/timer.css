@@ -17,7 +17,8 @@
 }
 .study-clock :is(h2, h3) { margin: 0; letter-spacing: -.035em; }
 .clock-settings { justify-content: space-between; gap: 18px; }
-.clock-fields { align-items: flex-end; max-width: 100%; gap: 12px; }
+.clock-fields { align-items: flex-end; width: 190px; max-width: 100%; gap: 12px; }
+.clock-fields:has(input) { width: 300px; }
 .clock-fields label { font-size: 14px; }
 .clock-fields label:first-child { flex: 1; min-width: min(154px, 100%); }
 .academic .clock-fields :is(input[type=number], select) {
@@ -57,6 +58,6 @@
 .clock-history p { margin: 12px 0 0; font-size: 15px; }
 .clock-history p + p { border-top: 1px solid; padding-top: 12px; }
 @container (max-width: 560px) {
-  .clock-fields { width: 100%; }
+  .clock-settings .clock-fields { width: 100%; }
   .clock-controls button { min-width: 0; padding-inline: 12px; }
 }

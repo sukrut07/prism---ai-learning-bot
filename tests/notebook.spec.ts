@@ -63,6 +63,17 @@ test('dashboard timer, roadmap and classroom work inline',async({page})=>{
   await page.getByRole('button',{name:'Create roadmap'}).click();
   await expect(page.getByRole('heading',{name:'Graph theory'})).toBeVisible();
   await openFeature(page,'Study timer');
+  await page.getByLabel('Timer mode').selectOption('Countdown');
+  await expect(page.getByRole('timer')).toHaveText('10:00');
+  const mode = await page.getByLabel('Timer mode').boundingBox();
+  const minutes = await page.getByLabel('Minutes', { exact: true }).boundingBox();
+  expect(minutes!.y).toEqual(mode!.y);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const reset = await page.getByRole('button', { name: 'Reset', exact: true }).boundingBox();
+  const history = await page.getByRole('heading', { name: 'Focus history' }).boundingBox();
+  expect(history!.y).toBeGreaterThan(reset!.y + reset!.height + 12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByLabel('Timer mode').selectOption('Stopwatch');
   await page.getByRole('button',{name:'Start',exact:true}).click();
   await expect(page.getByRole('timer')).not.toHaveText('00:00');
