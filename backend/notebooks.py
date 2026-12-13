@@ -64,3 +64,15 @@ def migrate(book: str, body: LegacySet, owned=Depends(notebook), db=Depends(data
         if not db.scalar(select(items.c.id).where(items.c.id == key, items.c.book == book)):
             raise
     return {"id": key}
+
+@router.post("/default")
+def default_book(user=Depends(current), db=Depends(database)):
+    key = hashlib.sha256(("dashboard:"+user["id"]).encode()).hexdigest()[:32]
+    try:
+        db.execute(insert(books).values(id=key,owner=user["id"],title="Study desk"))
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if not db.scalar(select(books.c.id).where(books.c.id==key,books.c.owner==user["id"])):
+            raise
+    return {"id":key}

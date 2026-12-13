@@ -44,3 +44,12 @@ notes = Table("dashboard_notes", meta,
               Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
               Column("title", String(120), nullable=False), Column("body", Text, nullable=False),
               Column("revision", Integer, nullable=False))
+
+classrooms = Table("classrooms", meta,
+    Column("id", String(40), primary_key=True),
+    Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("name", String(100), nullable=False), Column("meet", String(100), nullable=False),
+    Column("invite", String(32), nullable=False, unique=True))
+members = Table("class_members", meta,
+    Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), primary_key=True),
+    Column("person", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True))

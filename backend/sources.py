@@ -91,3 +91,14 @@ def retrieve(db, book, query):
             if score:
                 candidates.append((score, dict(source=source["id"], index=i, title=source["title"], **passage)))
     return [v for _, v in sorted(candidates, key=lambda p: -p[0])[:5]]
+
+@router.get("/sources/{source}/pdf")
+def source_pdf(book:str, source:str, owned=Depends(notebook), db=Depends(database)):
+    from fastapi.responses import Response
+    from .media import pdf
+    row=db.execute(select(items).where(items.c.book==book,items.c.id==source,items.c.kind=="source")).mappings().first()
+    if not row:
+        raise HTTPException(404,"Source not found.")
+    sections=[{"heading":p["location"],"text":p["text"]} for p in row["content"]["passages"]]
+    return Response(pdf(row["title"],sections),media_type="application/pdf",headers={
+        "Content-Disposition":f'attachment; filename="study-{source}.pdf"'})
