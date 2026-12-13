@@ -63,6 +63,7 @@ function TaskEditor({ task, books, date, close, mutate, busy }) {
 export default function DailyPlanner({ activity, date, select, books, client }) {
   const [editor, setEditor] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [pendingToggle, setPendingToggle] = useState(null);
   const [error, setError] = useState('');
   const { today, tasks } = activity;
   const week = monday(date);
@@ -75,6 +76,9 @@ export default function DailyPlanner({ activity, date, select, books, client }) 
 
   async function mutate(book, action) {
     setBusy(true);
+    if (action.action === 'done') {
+      setPendingToggle({ id: action.key, done: !tasks.find(t => t.id === action.key).done });
+    }
     setError('');
     try {
       const id = book || (await api('/notebooks/default', 'POST')).id;
@@ -85,6 +89,7 @@ export default function DailyPlanner({ activity, date, select, books, client }) 
       client.setQueryData(['learning', id], result);
     } finally {
       await client.invalidateQueries({ queryKey: ['dashboard'] });
+      setPendingToggle(null);
       setBusy(false);
     }
   }
@@ -93,10 +98,11 @@ export default function DailyPlanner({ activity, date, select, books, client }) 
     <section className="desk-panel day-planner" aria-label="Daily planner">
       <div className="meter-heading">
         <h2><CalendarDays size={21} /> Daily planner</h2>
-        <button className="action" onClick={() => setEditor({})}><Plus size={16} /> Add task</button>
+        <button className="action" disabled={busy} onClick={() => setEditor({})}><Plus size={16} /> Add task</button>
       </div>
       <div className="meter-heading date-controls">
-        <strong>{label(date, { weekday: 'long', month: 'short', day: 'numeric' })}</strong>
+        <strong>{label(date, { weekday: 'long', month: 'short', day: 'numeric',
+          year: date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' })}</strong>
         <div>
           <button aria-label="Previous week" disabled={previous < '1900-01-01'} onClick={() => select(previous)}><ChevronLeft size={16}/></button>
           <button onClick={() => select(today)}>Today</button>
@@ -124,11 +130,11 @@ export default function DailyPlanner({ activity, date, select, books, client }) 
         {scheduled.map(task => (
           <div key={task.id} className="daily-task">
             <label>
-              <input type="checkbox" disabled={busy} checked={!!task.done}
+              <input type="checkbox" disabled={busy} checked={pendingToggle?.id === task.id ? pendingToggle.done : !!task.done}
                 onChange={() => mutate(task.book, { action: 'done', key: task.id }).catch(e => setError(e.message))} />
               <span><b>{task.title}</b><small>{task.kind} · {books.find(b => b.id === task.book)?.title}</small></span>
             </label>
-            <button aria-label={'Edit ' + task.title} onClick={() => setEditor({ task })}><Pencil size={15} /></button>
+            <button disabled={busy} aria-label={'Edit ' + task.title} onClick={() => setEditor({ task })}><Pencil size={15} /></button>
           </div>
         ))}
       </div>

@@ -1,5 +1,5 @@
-import React, { lazy, Suspense, useState } from 'react';
-import { Award, BookOpen, CheckCheck, Flame, Footprints, Grid2X2, Medal, Pencil, Rocket, Target, Timer, Trophy } from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Award, BookOpen, CheckCheck, Flame, Footprints, Grid2X2, LockKeyhole, Medal, Pencil, Rocket, Target, Timer, Trophy } from 'lucide-react';
 import { api } from '../../workspace/api';
 import DailyPlanner from './DailyPlanner';
 import { duration, label, monday, series, shift } from './calendar';
@@ -7,13 +7,19 @@ import './productivity.css';
 
 const ActivityChart = lazy(() => import('./ActivityChart'));
 
-export function Streak({ streak }) {
+export function Streak({ activity: { streak, today, visits } }) {
   return (
     <div className="visit-streak" title="Sign in or open your signed-in workspace each day">
       <Flame size={23} fill="#ff995e" strokeWidth={1.7} />
       <span>{streak.current} day{streak.current === 1 ? '' : 's'} signed in
         <small>Best streak · {streak.best}d</small>
       </span>
+      <div className="visit-dots" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) => {
+          const day = shift(today, i - 6);
+          return <i key={day} className={visits.includes(day) ? 'lit' : ''} title={label(day)} />;
+        })}
+      </div>
     </div>
   );
 }
@@ -71,21 +77,29 @@ function Heatmap({ days, date, select }) {
   const visible = days.filter(d => d.day >= first);
   const detail = preview || visible.find(d => d.day === date) || days.at(-1);
   const level = d => d.actions >= 6 ? 4 : d.actions >= 3 ? 3 : d.actions ? 2 : d.visited ? 1 : 0;
-  const summary = d => label(d.day) + ' · ' + d.actions + ' actions · ' + duration(d.seconds) + ' focus' +
+  const tabDay = visible.some(d => d.day === date) ? date : today;
+  function move(event, index) {
+    const steps = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
+    if (!Object.hasOwn(steps, event.key)) return;
+    event.preventDefault();
+    event.currentTarget.parentElement.children[index + steps[event.key]]?.focus();
+  }
+  const summary = d => label(d.day) + ' · ' + d.actions + (d.actions === 1 ? ' action · ' : ' actions · ') + duration(d.seconds) + ' focus' +
     (d.visited ? ' · Signed in' : '');
   return (
     <section className="desk-panel heatmap">
       <div className="meter-heading">
         <h2><Grid2X2 size={19} /> Study heatmap</h2>
-        <small>13 weeks</small>
+        <small title="13 calendar weeks">{label(first)} – {label(today)}</small>
       </div>
       <div className="heat-layout">
         <div className="weekday-labels" aria-hidden="true">
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}
         </div>
         <div className="heat-cells" onMouseLeave={() => setPreview(null)}>
-          {visible.map(d => (
+          {visible.map((d, index) => (
             <button key={d.day} aria-label={summary(d)} title={summary(d)} aria-pressed={date === d.day}
+              tabIndex={tabDay === d.day ? 0 : -1} onKeyDown={e => move(e, index)}
               data-level={level(d)} onClick={() => select(d.day)}
               onMouseEnter={() => setPreview(d)} onFocus={() => setPreview(d)} onBlur={() => setPreview(null)} />
           ))}
@@ -112,7 +126,14 @@ function Badges({ activity, metrics }) {
     ['Sharp mind', Trophy, metrics.correct, 10, 'correct checks', '#ffb9e4'],
   ];
   const [name, , count, target, unit] = badges[chosen];
-  const unlocked = badges.filter(([, , n, goal]) => n >= goal).length;
+  const earned = badges.map(([, , n, goal]) => n >= goal);
+  const unlocked = earned.filter(Boolean).length;
+  const previous = useRef(earned);
+  useEffect(() => {
+    const earnedNow = earned.findIndex((yes, i) => yes && !previous.current[i]);
+    if (earnedNow !== -1) setChosen(earnedNow);
+    previous.current = earned;
+  }, [earned]);
   return (
     <section className="desk-panel badges">
       <div className="meter-heading"><h2><Award size={20} /> Badges</h2><small>{unlocked} / {badges.length} earned</small></div>
@@ -120,8 +141,9 @@ function Badges({ activity, metrics }) {
         {badges.map(([title, Icon, n, goal, , color], i) => (
           <button key={title} aria-label={title + (n >= goal ? ' earned' : ' locked')}
             title={title} aria-pressed={chosen === i} onClick={() => setChosen(i)}
-            style={{ '--medal': n >= goal ? color : 'var(--track)' }}>
+            data-earned={n >= goal} style={{ '--medal': color }}>
             <Icon size={25} strokeWidth={1.8} />
+            {n < goal && <LockKeyhole size={16} className="badge-lock" />}
           </button>
         ))}
       </div>
@@ -137,14 +159,21 @@ function Badges({ activity, metrics }) {
 export default function Productivity({ activity, metrics, books, ...props }) {
   const [date, select] = useState(activity.today);
   const days = series(activity, 91);
+  function inspect(day) {
+    select(day);
+    const planner = document.querySelector('.day-planner');
+    if (planner.getBoundingClientRect().bottom < 160) {
+      planner.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+  }
   return (
     <div className="productivity">
       <DailyPlanner {...{ date, select, activity, books, client: props.client }} />
       <Suspense fallback={<div className="desk-panel">Loading chart…</div>}>
-        <ActivityChart days={days} select={select} />
+        <ActivityChart days={days} select={inspect} />
       </Suspense>
       <FocusGoal activity={activity} {...props} />
-      <Heatmap {...{ days, date, select }} />
+      <Heatmap days={days} date={date} select={inspect} />
       <Badges activity={activity} metrics={metrics} />
     </div>
   );

@@ -7,6 +7,10 @@
 }
 .smart-jump { color: inherit; font-weight: 700; text-underline-offset: 4px; }
 .visit-streak { font-size: 14px; font-weight: 800; line-height: 1.25; }
+.visit-dots { display: flex; gap: 4px; }
+.visit-dots i { width: 10px; height: 18px; border-radius: 4px; background: var(--surface); border: 1px solid; }
+.visit-dots i.lit { background: #ff995e; }
+@media(max-width: 1040px) { .visit-dots { display: none; } }
 .visit-streak small { display: block; font-weight: 500; }
 #smart-start { scroll-margin-top: 24px; }
 .productivity {
@@ -64,7 +68,6 @@
 .day-tasks {
   display: grid;
   flex: 1;
-  align-content: center;
   min-height: 92px;
   max-height: 212px;
   overflow: auto;
@@ -161,7 +164,21 @@
   width: 52px; height: 52px; background: var(--medal); border: 1.5px solid;
   border-radius: 50%; box-shadow: 2px 3px; color: var(--muted);
 }
-.productivity .badge-grid button[aria-label$="earned"] { color: #19191b; }
+.productivity .badge-grid button[data-earned=true] { color: #19191b; }
+.productivity .badge-grid button[data-earned=false] {
+  position: relative;
+  background: color-mix(in srgb, var(--medal) 35%, var(--surface));
+  border-style: dashed;
+}
+.badge-lock {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  border-radius: 50%;
+  padding: 2px;
+  color: var(--paper);
+  background: var(--ink);
+}
 .productivity .badge-grid button:hover { background: var(--medal); transform: rotate(-10deg) scale(1.08); }
 .badge-grid button[aria-pressed=true] { outline: 2px dashed var(--ink); outline-offset: 4px; }
 .badge-info { display: grid; gap: 5px; }
@@ -170,7 +187,7 @@
   .productivity .desk-panel:nth-child(2) { animation-delay: .06s; }
   .productivity .desk-panel:nth-child(n+3) { animation-delay: .11s; }
   .focus-dial circle:last-child { animation: dial-in .8s ease-out; transition: stroke-dashoffset .5s; }
-  .daily-task input:checked, .visit-streak svg { animation: earned .38s ease-out; }
+  .badge-grid button[data-earned=true], .daily-task input:checked, .visit-streak svg { animation: earned .38s ease-out; }
   @keyframes earned { 50% { transform: scale(1.24) rotate(8deg); } }
   @keyframes dial-in { from { stroke-dashoffset: 100; } }
   @keyframes desk-rise { from { opacity: 0; transform: translateY(8px); } }

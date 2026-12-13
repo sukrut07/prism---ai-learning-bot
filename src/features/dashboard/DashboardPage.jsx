@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, BookOpen, Network, Paperclip, Pin, Plus, Sparkles } from 'lucide-react';
+import { series } from './calendar';
 import Productivity, { Streak } from './Productivity';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../workspace/api';
@@ -156,7 +157,7 @@ export default function DashboardPage({ open, run, busy, picker, account, client
       </p>
     );
   if (!data) return <p>Loading study desk…</p>;
-  const { books, metrics, queue, weekly, recent, assignments, alerts } = data;
+  const { books, metrics, queue, recent, assignments, alerts } = data;
   const visible = books.filter((b) => !b.archive);
   const latest = visible.find((b) => b.updated);
   function resume(b) {
@@ -174,7 +175,7 @@ export default function DashboardPage({ open, run, busy, picker, account, client
     <div className="overview">
       <div className="section-head desk-head">
         <h1>Study desk.</h1>
-        <Streak streak={data.activity.streak} />
+        <Streak activity={data.activity} />
         <a className="smart-jump" href="#smart-start"><Sparkles size={17} /> Smart Start ↓</a>
         <button className="secondary" onClick={picker}>
           <Plus size={18} /> Notebook
@@ -216,7 +217,7 @@ export default function DashboardPage({ open, run, busy, picker, account, client
           ],
           [metrics.reviewed, 'Lessons reviewed'],
           [Math.floor(metrics.seconds / 60) + 'm', 'Focus time'],
-          [weekly.length, 'Activities · last 7 days'],
+          [series(data.activity, 7).reduce((total, day) => total + day.actions, 0), 'Activities · last 7 days'],
         ].map(([v, label]) => (
           <div key={label}>
             <b>{v}</b>
