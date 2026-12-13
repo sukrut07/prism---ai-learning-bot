@@ -1,5 +1,11 @@
 # Local evaluation
 
+## Notebook picker · 14 December 2026
+
+The [picker test](tests/notebook.spec.ts) creates a private notebook without expanding Manage notebooks, checks search restoration and whitespace validation, then verifies the saved notebook and the create button after reloading at 390 CSS pixels. Dark mode was also checked at desktop and 375-pixel phone widths in Chrome.
+
+Lint, type checks, the build, 24 backend tests and 8 frontend tests passed. Chrome passed 14 development workflows and 16 compiled workflows including the same 14 scenarios.
+
 ## Daily planning and productivity · 14 December 2026
 
 Lint, configured TypeScript checks, the production build, 24 backend tests and 8 frontend tests passed. Chrome passed 13 development workflows and 15 compiled workflows including the same 13 scenarios. The [productivity tests](tests/productivity.spec.ts) cover task editing, rescheduling and deletion, badge changes, goal persistence, duplicate visits, chart selection, stopwatch history, dark mode and keyboard use at a 390-pixel viewport. A regression test verifies that selecting a chart bar opens the correct week.

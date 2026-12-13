@@ -77,3 +77,41 @@ test('dashboard timer, roadmap and classroom work inline',async({page})=>{
   await expect(page.getByRole('link',{name:'Join Google Meet'})).toHaveAttribute('href','https://meet.google.com/abc-defg-hij');
   expect(new URL(page.url()).pathname).toBe('/workspace');
 });
+
+test('create a notebook directly from the picker and find it again', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Username').fill('book_' + randomUUID().slice(0, 8));
+  await page.getByLabel('Password').fill('test-prism-password');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await page.getByRole('button', { name: 'Notebook', exact: true }).click();
+
+  const picker = page.getByRole('dialog');
+  const create = picker.getByRole('button', { name: 'Create notebook', exact: true });
+  const search = picker.getByRole('searchbox');
+  await expect(create).toBeVisible();
+  await search.fill('Discrete mathematics');
+  await create.click();
+  const title = picker.getByLabel('Notebook name');
+  await expect(title).toBeFocused();
+  await expect(title).toHaveValue('Discrete mathematics');
+  await page.keyboard.press('Escape');
+  await expect(search).toHaveValue('Discrete mathematics');
+  await create.click();
+  await title.fill('   ');
+  await create.click();
+  await expect(title).toBeVisible();
+  await title.fill('  Graph theory  ');
+  await create.click();
+  await expect(picker).toBeHidden();
+  await expect(page.locator('.desk-title h1')).toHaveText('Graph theory');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.getByRole('button', { name: /Switch notebook/ }).click();
+  await expect(picker.getByRole('button', { name: 'Graph theory' })).toBeVisible();
+  await expect(create).toBeInViewport();
+  await create.click();
+  await picker.getByRole('button', { name: 'Cancel' }).click();
+  await expect(search).toBeFocused();
+});
