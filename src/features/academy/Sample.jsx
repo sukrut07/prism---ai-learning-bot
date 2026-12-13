@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { api } from '../../workspace/api';
 import DeskBackdrop from '../../workspace/DeskBackdrop';
+import { ThemeSwitch } from '../../shared/Theme';
 import Academy from './Academy';
 import '../../layouts/desk.css';
 
@@ -23,6 +24,7 @@ export default function Sample() {
           prism.
         </Link>
         <Link to="/workspace">Sign in to save progress ↗</Link>
+        <ThemeSwitch compact />
       </header>
       <div className="desk unified">
         <main>

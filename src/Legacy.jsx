@@ -5,6 +5,7 @@ import {useLocation, useNavigate} from 'react-router-dom';
 import '@fontsource-variable/unbounded/index.css';
 import '@fontsource-variable/dm-sans/index.css';
 import './style.css';
+import { ThemeSwitch } from './shared/Theme';
 import Hero from './Hero';
 
 function Brand() {
@@ -75,7 +76,7 @@ export default function Legacy({embedded=false}) {
   }
   function choose(id){setSelected(id);setRevealed(false);setQueue(null)}
   const selector=<label className="select-label">Study set <select value={deck.id} onChange={e=>choose(e.target.value)}>{data.sets.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>;
-  return <div className={page==='home'?'landing':undefined}>{embedded?<div className="buttons">{['library','practice','progress'].map(p=><button key={p} onClick={()=>setInlinePage(p)}>{p}</button>)}</div>:<header><Brand/><nav aria-label="Main navigation">{['workspace','library','progress'].map(p=><a key={p} href={p==='workspace'?'/workspace':'/local/'+p} aria-current={page===p?'page':undefined}>{p}</a>)}</nav><span className="profile" aria-label="Personal workspace">✳</span></header>}
+  return <div className={page==='home'?'landing':undefined}>{embedded?<div className="buttons">{['library','practice','progress'].map(p=><button key={p} onClick={()=>setInlinePage(p)}>{p}</button>)}</div>:<header className="recall-header"><Brand/><nav aria-label="Main navigation">{['workspace','library','progress'].map(p=><a key={p} href={p==='workspace'?'/workspace':'/local/'+p} aria-current={page===p?'page':undefined}>{p}</a>)}</nav><ThemeSwitch compact /></header>}
     <div>{storageError&&<p role="alert">Browser storage is unavailable. This session is saved in memory only.</p>}
     {page==='home'?<Hero start={()=>start()}/>:page==='workspace'?<><section className="tool-section"><div className="section-head"><h1>Study tools<span>.</span></h1><div className="rule"/></div><div className="tool-grid">{tools.map(t=><a href={'#'+t.page} key={t.name} style={{'--accent':t.color}} className="tool" onClick={t.page==='practice'?()=>start():undefined}><div className="tool-top"><div className="tile"><ToolIcon type={t.icon}/></div><span className="arrow">↗</span></div><h3>{t.name}</h3><p>{t.text}</p></a>)}</div></section></>:
     <>{!embedded&&<a className="back" href="/workspace">← Workspace</a>}<h1 className="page-title">{tools.find(t=>t.page===page).name}.</h1>

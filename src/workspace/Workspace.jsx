@@ -1,7 +1,8 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { Bell, Moon, Search, Sun } from 'lucide-react';
+import { Bell, Search } from 'lucide-react';
+import { ThemeSwitch } from '../shared/Theme';
 import { api } from './api';
 import { loadDashboard } from '../shared/study';
 import DeskBackdrop from './DeskBackdrop';
@@ -72,7 +73,6 @@ function Shell({ client }) {
   const [palette, setPalette] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [dark, setDark] = useState(() => localStorage.getItem('prism.theme') === 'dark');
   const { data: account, error: authError } = useQuery({ queryKey: ['me'], queryFn: () => api('/me') });
   const library = useQuery({
     queryKey: ['books'],
@@ -121,7 +121,7 @@ function Shell({ client }) {
   const personal = async (feature) => open((await api('/notebooks/default', 'POST')).id, feature);
   const props = { account, open, busy, run, client, picker: () => setPalette(true) };
   return (
-    <div className={'academic feature-dashboard ' + (dark ? 'night' : '')}>
+    <div className="academic feature-dashboard">
       <DeskBackdrop />
       <header>
         <Link className="brand" to="/">
@@ -143,15 +143,7 @@ function Shell({ client }) {
         <button onClick={props.picker}>
           <Search size={16} /> {id ? 'Switch notebook' : 'Find'} ⌘K
         </button>
-        <button
-          aria-label={dark ? 'Light theme' : 'Dark theme'}
-          onClick={() => {
-            setDark(!dark);
-            localStorage.setItem('prism.theme', dark ? 'light' : 'dark');
-          }}
-        >
-          {dark ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
+        <ThemeSwitch compact />
         {account && (
           <details className="profile-menu">
             <summary>{account.name}</summary>
