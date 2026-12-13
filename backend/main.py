@@ -3,6 +3,7 @@ import time
 from collections import defaultdict, deque
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from . import frontend
 from . import auth, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms
 
 app = FastAPI(title="PRISM academic workspace",version="3.0")
@@ -31,27 +32,17 @@ async def guard(request: Request, call_next):
     response=await call_next(request)
     response.headers["Cache-Control"]="no-store"
     response.headers["X-Content-Type-Options"]="nosniff"
+    if request.url.path not in ("/", "/sample") and (
+        request.url.path.startswith(("/api/", "/docs", "/redoc", "/openapi.json"))
+        or response.headers.get("content-type", "").startswith("text/html")
+        or response.status_code >= 400
+    ):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 @app.get("/api/health")
 def health():
     return {"status":"ok"}
 
-# Serve the built SPA and API under one origin in container deployments.
-from pathlib import Path
-from fastapi import HTTPException
-from fastapi.responses import FileResponse
-dist=Path(__file__).resolve().parents[1]/"dist"
-
-@app.get("/{path:path}",include_in_schema=False)
-def frontend(path:str):
-    if path.startswith("api/") or path=="api" or not dist.is_dir():
-        raise HTTPException(404,"Route not found.")
-    file=(dist/path).resolve()
-    if not file.is_relative_to(dist):
-        raise HTTPException(404,"Route not found.")
-    if file.is_file():
-        return FileResponse(file)
-    if "." in Path(path).name:
-        raise HTTPException(404,"Asset not found.")
-    return FileResponse(dist/"index.html")
+# Register the frontend fallback after all API routes.
+app.include_router(frontend.router)
