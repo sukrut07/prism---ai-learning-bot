@@ -9,7 +9,7 @@ from backend.main import app
 def site(monkeypatch, tmp_path):
     monkeypatch.setattr(frontend, "DIST", tmp_path)
     (tmp_path / "sample").mkdir()
-    for filename in ["index.html", "sample/index.html", "app.html", "llms.txt", "robot.md", "robots.txt", "sitemap.xml"]:
+    for filename in ["index.html", "sample/index.html", "app.html", "llms.txt", "llms-full.txt", "robot.md", "robots.txt", "sitemap.xml"]:
         (tmp_path / filename).write_text(filename, encoding="utf-8")
     with TestClient(app) as client:
         yield client
@@ -36,7 +36,7 @@ def test_private_shell_and_api_are_noindex(site):
 
 
 def test_crawler_resources_have_correct_mime_and_real_404s(site):
-    for name, mime in [("llms.txt", "text/plain"), ("robots.txt", "text/plain"),
+    for name, mime in [("llms.txt", "text/plain"), ("llms-full.txt", "text/plain"), ("robots.txt", "text/plain"),
                        ("robot.md", "text/markdown"), ("sitemap.xml", "application/xml")]:
         response = site.get("/" + name)
         assert response.text == name

@@ -16,7 +16,7 @@ export function siteOrigin(value: string) {
 
 function discoveryFiles(origin: string) {
   const files = new Map<string, string>();
-  for (const name of ['robots.txt', 'robot.md', 'llms.txt']) {
+  for (const name of ['robots.txt', 'robot.md', 'llms.txt', 'llms-full.txt']) {
     const template = readFileSync(new URL('./' + name, import.meta.url), 'utf8');
     files.set(name, template.replaceAll('{{origin}}', origin));
   }

@@ -1,16 +1,33 @@
-# PRISM
+# PRISM · Interactive academic notebooks
 
-> PRISM is an academic workspace for studying source documents, following structured lessons and practising recall. The public Graph Algorithms preview works without a sign-in or provider keys.
+> PRISM brings course documents, executable simulations, independent checks and revision planning into one study workspace. The public Graph Algorithms notebook lets a learner change an input and inspect each step without signing in.
 
-## Public pages
+The public preview is read-only. Account samples and private copies have distinct histories. Local recall runs in browser storage. Optional Gemini, YouTube and Judge0 integrations have separate setup requirements.
 
-- [PRISM]({{origin}}/): Learning workspace and interactive light dispersion demonstration.
-- [Graph Algorithms]({{origin}}/sample): Read-only sample notebook with seven lessons.
+## Public resources
 
-## Project documentation
+- [PRISM home]({{origin}}/): Explore light dispersion with interactive shapes and light sources.
+- [Graph Algorithms]({{origin}}/sample): Browse seven linked lessons, change edge weights and compare traversal methods.
+- [Extended project guide]({{origin}}/llms-full.txt): A self-contained account of the learning workflow, supported tools, data boundaries, architecture and verification.
+- [Crawler guide]({{origin}}/robot.md): Public scope, rendering behaviour, discovery files and exclusions.
 
-- [Getting started](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/README.md): Local setup and dependencies.
-- [Academy walkthrough](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/DEMO_NOTEBOOK_GUIDE.md): Public preview and private copy.
-- [Feature register](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/FEATURE_REGISTER.md): Available tools, experimental features and external services.
-- [Tests](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TESTING.md): Reproducible checks.
-- [Verification report](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/EVALUATION_REPORT.md): Results and limitations.
+## Teaching and assessment
+
+- [Illustrated project guide](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/README.md): Reproduce the shortest-path experiment and run PRISM locally.
+- [Academy walkthrough](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/DEMO_NOTEBOOK_GUIDE.md): Follow a lesson through practice, code, creation and independent assessment.
+- [Learning model](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ML_MODEL_CARD.md): Fixed Bayesian Knowledge Tracing parameters and the limits of the estimates.
+- [Data provenance](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/DATASET_CARD.md): Authored examples, generated exercises and synthetic test inputs.
+
+## Project evidence
+
+- [Feature register](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/FEATURE_REGISTER.md): Implemented features, experiments, provider requirements and future work.
+- [Verification report](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/EVALUATION_REPORT.md): Recorded test results, warnings and gaps in coverage.
+- [Browser and API checks](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TESTING.md): Instructions for reproducing the checks using Chrome and temporary SQLite.
+- [Continuous integration](https://github.com/sukrut07/prism---ai-learning-bot/actions/workflows/verify.yml): Results grouped by commit and workflow run.
+
+## Optional
+
+- [Architecture](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ARCHITECTURE.md): Application boundaries and saved state.
+- [Tool registry](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TOOL_REGISTRY.md): Available Canvas actions and server validation.
+- [Security](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/SECURITY.md): Access controls, external processing and deployment limitations.
+- [Deployment](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/DEPLOYMENT.md): Required services, public origin and environment variables.

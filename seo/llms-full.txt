@@ -1,0 +1,72 @@
+# PRISM · Academic workspace and interactive learning notebooks
+
+> PRISM connects a learner’s sources to an experiment, an independent check and a next step. Its public demonstration is a seven-lesson Graph Algorithms notebook. A signed-in learner can create a private copy and continue studying across sessions.
+
+[Home]({{origin}}/) · [Graph Algorithms]({{origin}}/sample) · [Project repository](https://github.com/sukrut07/prism---ai-learning-bot)
+
+## A concrete learning session
+
+A learner wants to understand how the cheapest route can involve more edges. In the Graph Algorithms preview, choose Dijkstra’s algorithm and open Simulation. A direct edge from A to B costs 4. A route through C costs 1 plus 2. The simulation first records 4 as a tentative distance, then improves it to 3. The queue, visited vertices, pseudocode operation and distances update as the learner advances.
+
+Change the B–C weight from 2 to 6. The direct edge now wins. Switching to breadth-first search shows how counting hops changes the question. The editable graph and repeatable trace let a learner test a prediction before reading an explanation.
+
+The public preview saves no learning activity. Signing in opens the Study Desk. The account sample is separate from personal statistics. Making a private copy creates a new history that can contribute to the learner’s own metrics.
+
+## Curriculum and progression
+
+Graph Algorithms includes graph fundamentals, representations, weighted paths, breadth-first and depth-first traversal, min-heaps, Dijkstra’s algorithm and Prim’s algorithm. A prerequisite tree and searchable list offer two ways to select a lesson. The course includes two programming exercises, a slide deck, comparison materials, revision cards and a schedule.
+
+Machine Learning Fundamentals is available from the signed-in Study Desk. Its four lessons cover linear regression, loss, gradient descent and neural networks. An interactive plot shows five observations. Learners can change the weight and bias, inspect predictions and mean squared error, take a gradient step and apply ReLU.
+
+Smart Start builds daily plans from a topic, goal and time budget. Replanning preserves completed days. A generated outline may have fewer interactive resources than an authored course.
+
+## How feedback works
+
+- Reading status records that a learner marked a lesson reviewed.
+- Guided practice gives feedback on a worked skill. It has its own attempt history.
+- Independent checks use server-side answer validation. Two consecutive correct checks on a concept meet the lesson criterion.
+- An incorrect Dijkstra check can lead to weighted paths or min-heaps. A successful prerequisite check offers a return to the original concept with another question.
+- The system schedules review separately from reading. Self-rated recall and independent answers represent different forms of evidence.
+
+Learning GPS uses fixed Bayesian Knowledge Tracing parameters for demonstration. The estimates have no published calibration study or measured predictive accuracy. The software uses authored teaching material and synthetic fixtures in tests. There is no student-model training pipeline.
+
+## Notebook tools
+
+### Sources and writing
+
+A learner can bring documents into a notebook, find matching passages and inspect source locators. Local retrieval uses text matching. Selected passages can become tagged notes. Saved notes can be searched, reopened and edited. The creation tools support editable drafts and exports including PowerPoint and Word documents. Import fidelity, OCR and export layout depend on the source and installed tools.
+
+### Planning and collaboration
+
+The Study Desk brings together recent materials, tasks, assessments, due items and focus sessions. Timers include focus, short break, long break, countdown and stopwatch. Running clocks stay in browser storage. Classroom hosts can create assignments and share a Google Meet URL. The meeting runs on Google Meet.
+
+### Simulation, code and AI
+
+Graph traversal and regression simulations run in the browser. The Monaco editor loads on demand for code examples and exercises. Executing submitted programs requires an isolated Judge0 service configured by the operator.
+
+Gemini can generate explanations and plan Smart Canvas actions when configured. The server validates the selected tools and their parameters. Background jobs record progress, cancellation and failure. When part of a multi-action plan succeeds, valid outputs can be preserved alongside feedback about the failed actions. Live video search requires YouTube API access. Embedded videos depend on the viewer’s network.
+
+### Local recall and optics
+
+Local recall supports study sets and flashcard review without an account. After the compiled application has cached its assets online, local recall can run offline. Personal notebook synchronization and live providers still require connectivity.
+
+On the home page a learner can rotate a prism, sphere, block, convex lens or concave lens and compare white, red and blue light. This is a qualitative illustration of light behaviour.
+
+## Architecture and data boundaries
+
+React Router connects public previews, local recall and account views. React Flow and Dagre draw the prerequisite tree. FastAPI validates requests. SQLAlchemy stores notebook entries and learning state, and Alembic applies schema migrations. SQLite is the default local database. The container configuration supports PostgreSQL.
+
+Access to notebook records depends on an authenticated session and ownership checks. Public lesson snapshots omit grading keys and private runner cases. The application keeps provider credentials on the server. Actions that use external services may send relevant material to those providers. Review the operator’s configuration before submitting private documents.
+
+## Reproducing the evidence
+
+The repository README provides a local setup using Node 24 and Python 3.11. The compiled browser suite runs against a temporary migrated SQLite database with live providers disabled. It covers public previews, notebook workflows, mobile navigation, assessment recovery, exports and offline recall. Backend tests also cover cross-account access, stale revisions and provider failures.
+
+The verification report records specific runs. Local tests do not measure hosted availability, learning gains, production load capacity or the quality of a live model response.
+
+- [Current feature register](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/FEATURE_REGISTER.md)
+- [Test commands](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TESTING.md)
+- [Verification report](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/EVALUATION_REPORT.md)
+- [Continuous integration runs](https://github.com/sukrut07/prism---ai-learning-bot/actions/workflows/verify.yml)
+- [Security and limitations](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/SECURITY.md)
+- [Public discovery policy]({{origin}}/robot.md)

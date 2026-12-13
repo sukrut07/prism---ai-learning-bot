@@ -25,11 +25,13 @@ test('crawler files agree with the public pages', async ({ request, page }) => {
     return Array.from(doc.querySelectorAll('urlset > url > loc'), el => el.textContent);
   }, xml);
   expect(locations).toEqual([sitemap.origin + '/', sitemap.origin + '/sample']);
-  for (const path of ['/llms.txt', '/robot.md']) {
+  for (const path of ['/llms.txt', '/llms-full.txt', '/robot.md']) {
     const response = await request.get(path);
     expect(response.headers()['content-type']).toMatch(/^text\/(plain|markdown)/);
-    expect(await response.text()).toContain(sitemap.origin + '/');
-    expect(await response.text()).not.toMatch(/{{|\/workspace|\/capture|\/notebooks\//);
+    const body = await response.text();
+    expect(body).toContain(sitemap.origin + '/sample');
+    expect(body).not.toMatch(/{{|\/workspace|\/capture|\/notebooks\//);
+    if (path !== '/llms-full.txt') expect(body).toContain(sitemap.origin + '/llms-full.txt');
   }
 });
 

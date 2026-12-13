@@ -1,5 +1,13 @@
+# PRISM public pages include / and /sample.
+# Application pages publish their own noindex metadata.
+# Keep public rendering assets available to crawlers.
 User-agent: *
 Allow: /
 Disallow: /api/
 
 Sitemap: {{origin}}/sitemap.xml
+
+# Public documentation
+# {{origin}}/robot.md
+# {{origin}}/llms.txt
+# {{origin}}/llms-full.txt
