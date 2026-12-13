@@ -1,12 +1,8 @@
 import {expect,test,type Page} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
-async function enterNotebook(page:Page, name='Study desk'){
-  const picker=page.getByRole('dialog',{name:'Open a notebook.'});
-  await expect(picker).toBeVisible();
-  const existing=picker.getByRole('button',{name:new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))});
-  if(await existing.count())await existing.click();
-  else await picker.getByRole('button',{name:'Open Study desk'}).click();
-  await expect(picker).toBeHidden();
+async function enterNotebook(page:Page){
+  await page.getByRole('button',{name:'Open Study desk',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Study desk',exact:true})).toBeVisible();
 }
 async function openFeature(page:Page, name:string){
   const toggle=page.getByRole('button',{name:/^Features/});
@@ -16,25 +12,27 @@ async function openFeature(page:Page, name:string){
 test('private notebook from source to export and assessment',async({page})=>{
   await page.goto('/workspace');await page.getByRole('button',{name:'Create an account'}).click();
   await page.getByLabel('Username').fill('test_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
-  await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByText('Manage notebooks').click();await page.getByText('Create DSA demo notebook').click();
-  await expect(page.locator('.desk-title p')).toHaveText('Data Structures & Algorithms (demo)');
+  await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByRole('button',{name:/Explore sample notebook/}).click();
+  await expect(page.locator('.desk-title h1')).toHaveText('Graph Algorithms');
   await expect(page.getByRole('navigation',{name:'Dashboard features'}).getByRole('button',{name:/lab|benchmark/i})).toHaveCount(0);
   await openFeature(page,'Import sources');
   await page.getByLabel('Document ·').setInputFiles({name:'lecture.txt',mimeType:'text/plain',buffer:Buffer.from('Refraction occurs when light enters a different medium.')});
   await page.getByRole('button',{name:'Add source'}).click();await expect(page.getByRole('heading',{name:'lecture.txt'})).toBeVisible();
 
   await openFeature(page,'AI study aid');
-  await page.getByLabel('Question or topic').fill('Dijkstra');await page.getByRole('button',{name:'Find source passages'}).click();
-  await page.getByRole('link',{name:/Page 2/}).click();await expect(page.getByText(/Dijkstra finds shortest paths/).last()).toBeVisible();
+  await page.getByLabel('Question or topic').fill('Dijkstra');await page.getByRole('button',{name:'Find source passages',exact:true}).click();
+  await page.getByRole('link',{name:/Page 2/}).first().click();await expect(page.getByText(/Dijkstra finds shortest paths/).last()).toBeVisible();
   await openFeature(page,'Creation studio');
+  await page.getByRole('combobox',{name:'Source',exact:true}).selectOption({label:'lecture.txt'});
   await page.getByRole('button',{name:'Create draft'}).click();
-  await page.getByText('Edit and export').click();await page.getByLabel('Heading 1',{exact:true}).fill('Graph paths');await page.getByRole('button',{name:'Save edits'}).click();
+  const draft=page.locator('.record').filter({hasText:'lecture.txt'});
+  await draft.getByText('Edit and export').click();await draft.getByLabel('Heading 1',{exact:true}).fill('Graph paths');await draft.getByRole('button',{name:'Save edits'}).click();
   await expect(page.getByRole('button',{name:'Create draft'})).toBeEnabled();
-  if(!await page.getByText('Download saved PPTX').isVisible())await page.getByText('Edit and export').click();
-  const download=page.waitForEvent('download');await page.getByText('Download saved PPTX').click();expect((await download).suggestedFilename()).toMatch(/\.pptx$/);
+  if(!await draft.getByText('Download saved PPTX').isVisible())await draft.getByText('Edit and export').click();
+  const download=page.waitForEvent('download');await draft.getByText('Download saved PPTX').click();expect((await download).suggestedFilename()).toMatch(/\.pptx$/);
   await openFeature(page,'Graph diagnostics');
   await page.getByRole('button',{name:'Generate question'}).click();await page.getByLabel('Distance',{exact:true}).fill('99');await page.getByRole('button',{name:'Check answer'}).click();await expect(page.getByText(/Review this concept/)).toBeVisible();
-  await page.setViewportSize({width:390,height:844});await page.reload();await enterNotebook(page,'Data Structures & Algorithms (demo)');await expect(page.getByText(/Review this concept/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  await page.setViewportSize({width:390,height:844});await page.reload();await expect(page.getByText(/Review this concept/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
 test('dashboard notes persist and can be reopened and edited',async({page})=>{
@@ -50,9 +48,9 @@ test('dashboard notes persist and can be reopened and edited',async({page})=>{
   await page.getByRole('button',{name:'Save note'}).click();await expect(page.getByText('Note saved.')).toBeVisible();
   await page.getByRole('button',{name:'New note'}).click();await title.fill('Lecture two');await body.fill('Second idea');
   await page.getByRole('button',{name:'Save note'}).click();await expect(page.getByText('Note saved.')).toBeVisible();
-  await page.reload();await enterNotebook(page);await page.getByLabel('Saved notes').selectOption({label:'Lecture one'});
+  await page.reload();await page.getByLabel('Saved notes').selectOption({label:'Lecture one'});
   await expect(body).toHaveValue('A first idea');await body.fill('Revised idea');await page.getByRole('button',{name:'Save note'}).click();
-  await expect(page.getByText('Note saved.')).toBeVisible();await page.reload();await enterNotebook(page);await expect(body).toHaveValue('Revised idea');
+  await expect(page.getByText('Note saved.')).toBeVisible();await page.reload();await expect(body).toHaveValue('Revised idea');
 });
 
 test('dashboard timer, roadmap and classroom work inline',async({page})=>{
@@ -68,7 +66,7 @@ test('dashboard timer, roadmap and classroom work inline',async({page})=>{
   await page.getByLabel('Timer mode').selectOption('Stopwatch');
   await page.getByRole('button',{name:'Start',exact:true}).click();
   await expect(page.getByRole('timer')).not.toHaveText('00:00');
-  await page.reload();await enterNotebook(page);await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  await page.reload();await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Pause',exact:true}).click();
   await openFeature(page,'Classrooms & Meet');
   await page.getByLabel('Classroom name').fill('Friday study');
