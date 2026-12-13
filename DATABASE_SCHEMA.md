@@ -7,3 +7,5 @@ Account passwords are Argon2 hashes. Only session-token digests are stored. Note
 Revision 003_dashboard_notes adds account-owned titles, text and revision counters for dashboard notes.
 
 Revision 004_classrooms adds owner-managed PRISM classrooms and a membership table with unique classroom/user pairs. Meeting links are available to classroom members. Notebook and note ownership are independent of classroom membership.
+
+Revision 005_learning adds study_state with a cascading notebook key, JSON data, optimistic revision and millisecond update time. Existing books start at revision zero. It also adds nullable book and tags fields to dashboard_notes and an assignments table with cascading classroom ownership. The notes API checks notebook ownership before linking. Revision 006_entry_time widens PostgreSQL entries.created to BIGINT for epoch milliseconds. SQLite already supports this range. Avoid downgrading timestamp width while millisecond values are present.

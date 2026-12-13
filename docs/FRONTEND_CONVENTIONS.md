@@ -1,0 +1,10 @@
+# Frontend ownership
+
+- `src/main.jsx` owns routing and preserves the public optics and local recall routes.
+- `src/workspace/Workspace.jsx` owns the signed-in shell, query client, theme, palette and route transitions. Keep private data in the account-scoped query client. Clear it on logout.
+- `src/features/dashboard` renders Smart Start, recent work, activity and queue actions. `src/layouts/NotebookPage.jsx` binds a notebook, active tool and Canvas job subscription.
+- `src/features/academy` renders the graph, lessons, resources, challenges and schedule. `src/simulations` owns local state transitions. Keep algorithm state deterministic and test it with Vitest.
+- `src/shared/study.ts` defines the dashboard and action contracts. `src/workspace/api.ts` centralizes cookie requests and API errors. Incrementally type new contracts and use query keys scoped by notebook.
+- `src/layouts/desk.css` builds on the original variables and reduced-motion styling. Verify list navigation, keyboard focus, light and dark themes and 390px width.
+
+For a new simulation, add an algorithm to the lesson schema and Simulator dispatch, then define the inputs, transition history, accessible labels and completion behavior. Avoid importing Monaco, React Flow or Three.js from the entry bundle.

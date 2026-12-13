@@ -13,3 +13,19 @@ The feature-panel release passed 11 backend tests, two frontend tests, three bro
 Notebook chooser release: the three browser workflows passed with explicit selection at entry and refresh. A separate Chrome check verified initial dashboard gating, desktop and mobile left alignment, parallax, reduced motion, and Escape dismissal when switching notebooks. Backend and unit suites, lint, type checks and production build passed.
 
 Dashboard lab removal passed the backend and frontend unit suites, all three browser workflows, lint, type checking and the production build. Browser coverage checks the feature list for lab and benchmark buttons.
+
+## PRISM 3.0 local verification · 13 December 2026
+
+Before implementation the build, lint and incremental type checks passed. The baseline had 11 backend tests, two Vitest tests and three browser workflows passing.
+
+| Command | Final result |
+|---|---|
+| `.venv/bin/python -m pytest -q backend/tests` | 19 passed. Starlette emitted a TestClient deprecation warning |
+| `npm run test` | 6 passed |
+| `npm run e2e` | 6 passed in local Chrome |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed for configured TypeScript files |
+| `npm run build` | Passed. Lazy Monaco and Three.js bundles exceed 500 kB. Vite ignored client directives in dependencies |
+| `.venv/bin/python -m alembic upgrade head` and `.venv/bin/python -m alembic current` | Existing SQLite reached 006_entry_time |
+
+A fresh temporary SQLite database also reached head and passed a FastAPI TestClient smoke check for the built SPA, health route, account registration and seven-lesson sample. Browser coverage verified the embedded player URL. Both YouTube oEmbed lookups returned metadata. OpenDSA failed TLS validation. Docker was unavailable. PostgreSQL, public hosting, streamed video playback, Gemini, live YouTube search and Judge0 require separate environment verification.

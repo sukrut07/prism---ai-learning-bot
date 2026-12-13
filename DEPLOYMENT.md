@@ -18,3 +18,7 @@ For Compose, copy .env.example to .env, set a random URL-safe POSTGRES_PASSWORD 
 - Google Drive and Calendar OAuth need project registration, consent, encrypted token storage and revocation. These integrations are planned. [Drive authorization](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Calendar authorization](https://developers.google.com/workspace/calendar/api/auth)
 
 The local worker uses SQL leases, so Redis credentials are unnecessary for this implementation. Embedding, object-storage and OAuth environment variables have no active consumers. No public deployment has been provisioned.
+
+## Upgrade to 3.0
+
+Back up the database and run `python -m alembic upgrade head` before starting web and worker processes. Verify `006_entry_time` with `python -m alembic current`. Include backend/templates in the deployed image. Check /api/health, /sample and /workspace, then register a test user and open the Academy. The sample requires no external API keys. YouTube playback uses the viewer’s network. Configure live providers separately using the variables above.

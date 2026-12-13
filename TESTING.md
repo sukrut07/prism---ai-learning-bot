@@ -12,3 +12,5 @@ npm run e2e
 ```
 
 Playwright uses an installed Chrome and expects the Vite frontend at 127.0.0.1:5173 and the API at 127.0.0.1:8765. Run it against a development or test database. The browser test creates a unique account and notebook. Pytest uses temporary databases. Provider fixtures validate success and failure handling independently of live accounts.
+
+The Academy browser suite exercises the public preview, login, lesson navigation, embedded video URL, simulation, practice, Monaco, slide download, recovery, mobile refresh, keyboard palette, calendar replanning and local recall. The backend suite verifies native slide contents, user isolation, stale revisions, provider fixtures, seed idempotence and manifest validation. Run both suites after editing [curriculum content](docs/CONTENT_AUTHORING.md).

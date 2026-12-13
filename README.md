@@ -14,6 +14,6 @@ python3.11 -m venv .venv
 .venv/bin/python -m uvicorn backend.main:app --port 8765
 ```
 
-In separate terminals, run `npm run dev` and `.venv/bin/python -m backend.worker`. Open [the workspace](http://127.0.0.1:5173/workspace), create an account and choose **Create DSA demo notebook**. In Tutor & research, choose **Find source passages** and enter “Dijkstra”. Open a passage, then use Creation studio to edit and export a slide deck.
+In separate terminals, run `npm run dev` and `.venv/bin/python -m backend.worker`. Open the [read-only preview](http://127.0.0.1:5173/sample) or sign in to the [Study Desk](http://127.0.0.1:5173/workspace). Select **Explore sample notebook** for Graph Algorithms or **Machine Learning Fundamentals** for the second course. Use **Make private copy** to record activity in your own metrics. See the [Academy walkthrough](docs/DEMO_NOTEBOOK_GUIDE.md).
 
 Configure provider credentials in the API and worker environments to use Gemini, YouTube or Judge0. The browser never needs their keys. See [deployment](DEPLOYMENT.md), [feature status](FEATURE_REGISTER.md), [test commands](TESTING.md) and [security limitations](SECURITY.md).

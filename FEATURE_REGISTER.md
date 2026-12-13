@@ -6,17 +6,15 @@
 | Implemented locally with partial test coverage | DOCX/PPTX/XLSX ingestion, image OCR, PDF/PNG/WAV/MP4 export, dataset statistics, arithmetic evaluation, Dijkstra lab, phone capture, public GitHub file import, local recall PWA |
 | Requires external services | Gemini tutor, Smart Canvas planning, AI-generated artifacts, audio transcription, roadmaps, YouTube search, Judge0 compilation and benchmarks. Crossref and public GitHub depend on network and provider availability |
 | Experimental | Fixed-parameter Bayesian Knowledge Tracing, lexical notebook retrieval, scope-limited tool routing and benchmark comparisons |
-| Partially implemented | Roadmaps have editable daily tasks. CodeLab has a single-file Monaco editor, Python AST checks and runner support. PowerPoint has editable source-derived slides and source-based text editing. Slides, media and diagrams use limited layouts. The DSA demonstration covers a subset of the requested live-provider workflow |
+| Partially implemented | Roadmaps have editable daily tasks. CodeLab has a single-file Monaco editor, Python AST checks and runner support. PowerPoint has editable source-derived slides and source-based text editing. Slides, media and diagrams use limited layouts. Live-provider validation requires a configured environment |
 | Planned | Semantic/vector retrieval, streamed tutoring, full academic profile and onboarding, rich canvas layout and chart editing, calibrated or trained ML models, broader exam subjects, full science simulation library, Google Drive/Calendar and private GitHub OAuth, general cross-device offline reconciliation, production deployment and operational load tests |
 
-The dashboard notetaker supports multiple private plain-text notes per account. Students can create, manually save, reopen and edit a note without creating a notebook.
+## Study Desk and Academy
 
-The signed-in dashboard now keeps the tutor, source imports, notetaker, exports, editable roadmaps, recall, labs and assessments on one page. A private default notebook is created on first use. The document converter exports all extracted passages to a text-based PDF. The topic-based roadmap builder works without an AI key. Timer modes include focus, short and long breaks, custom countdown and stopwatch, with browser persistence per account.
+The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Notebook navigation uses collapsible groups on the left.
 
-PRISM classrooms use invite codes. Hosts can save a Google Meet URL for members. Google handles creation and admission to the actual call.
+Graph Algorithms includes seven lessons, a prerequisite DAG, editable algorithm playback, two programming exercises, curated media, an eight-slide deck, diagrams, comparison sheets, a week-long schedule and 20 cards. Machine Learning Fundamentals includes four lessons and a regression simulator. Reading status and grading are separate. The public preview is read-only. The account sample can be reset or copied.
 
-The dashboard has a collapsible right-hand feature panel and a stationary, colour-reactive background grid. Selecting a feature opens it in the main workspace. The URL records the selected feature for refresh and browser navigation. On small screens the feature list opens from the right and closes after selection.
+Notes support tags, search and selected passages. Hosts can post assignments and share a Meet URL. Timer modes include focus, breaks, countdown and stopwatch. Focus and stopwatch intervals are recorded on pause or completion. The dashboard excludes sample and archived notebooks from aggregate activity.
 
-Opening or refreshing the workspace now starts with a searchable notebook chooser. Creation lives in its collapsed management section. Switching notebooks reopens that chooser. The feature panel sits on the left. The dashboard grid uses static lines, recycled hover cells and pointer-driven prism parallax, with reduced-motion support.
-
-The dashboard feature panel and tool views omit Optics lab, Interactive graph lab and CodeLab benchmarks. Smart Canvas no longer offers the graph-lab action.
+See [implementation status](IMPLEMENTATION_STATUS.md) for limits.
