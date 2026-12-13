@@ -6,6 +6,7 @@ import FeaturePanel, { features } from '../workspace/FeaturePanel';
 import NotebookTools from '../workspace/NotebookTools';
 import StudyTimer from '../workspace/StudyTimer';
 import Notetaker from '../workspace/Notetaker';
+import { MembersButton } from '../workspace/NotebookSharing';
 import Classrooms from '../workspace/Classrooms';
 
 const Academy = lazy(() => import('../features/academy/Academy'));
@@ -143,9 +144,12 @@ export default function NotebookPage({ id, feature, initial, client, account, op
     });
   return (
     <>
-      <div className="desk-title">
-        <p>{state.demo ? 'Starter Academy / Sample' : 'Notebook'}</p>
-        <h1>{book.title}</h1>
+      <div className="desk-title notebook-heading">
+        <div>
+          <p>{state.demo ? 'Starter Academy / Sample' : 'Notebook'}</p>
+          <h1>{book.title}</h1>
+        </div>
+        <MembersButton book={book} />
       </div>
       {status && (
         <p role="status">

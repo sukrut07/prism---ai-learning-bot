@@ -279,6 +279,15 @@ export default function DashboardPage({ open, run, busy, picker, account, client
                 </details>
               </article>
             ))}
+          {filter === 'Recent' && data.sharedBooks
+            .filter(b => b.title.toLowerCase().includes(query.toLowerCase()))
+            .map(b => (
+              <article className="book-row" key={b.id}>
+                <button className="book-link" onClick={() => open(b.id, 'shared')}>
+                  {b.title} · Shared by {b.owner} ↗
+                </button>
+              </article>
+            ))}
           {!visible.length && (
             <button className="secondary" onClick={() => personal('aid')}>
               Open Study desk

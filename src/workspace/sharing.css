@@ -1,0 +1,44 @@
+.notebook-heading, .sharing-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.notebook-heading { flex-wrap: wrap; }
+.notebook-heading > div { min-width: 0; }
+.notebook-heading > button { display: inline-flex; gap: 8px; align-items: center; }
+.notebook-heading h1 { line-height: 1.15; letter-spacing: -.055em; margin: 6px 0 0; }
+.members-modal { width: min(580px, 92vw); overflow-wrap: anywhere; }
+.members-modal h2, .members-modal h3, .shared-reader h2 { margin: 0; letter-spacing: -.035em; }
+.members-modal h2 { font-size: clamp(20px, 4vw, 26px); }
+.members-modal p, .members-modal small { line-height: 1.5; }
+.academic .members-modal p { margin: 8px 0 18px; font-weight: 450; font-size: 15px; }
+.members-modal > strong { display: block; margin-top: 12px; }
+.invite-box {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: var(--stroke);
+  border-radius: 6px;
+  padding: 16px;
+}
+.invite-box > svg { border: 1px solid #19191b; border-radius: 5px; }
+.invite-box code { display: block; margin-top: 6px; font: 700 18px/1.4 ui-monospace, monospace; letter-spacing: .06em; user-select: all; }
+.invite-box .actions { margin: 10px 0; font-size: 14px; }
+.invite-box > .actions, .invite-box > small { grid-column: 1 / -1; margin: 0; }
+.invite-box a, .invite-box [role=status] { display: block; font-size: 14px; }
+.roster-heading { margin: 22px 0 10px; }
+.member-row, .shared-reader details { border-top: 1px solid var(--ink); padding: 14px 0; }
+.member-row span { min-width: 0; }
+.shared-reader details:first-of-type { margin-top: 18px; }
+.shared-reader details p { white-space: pre-wrap; line-height: 1.6; }
+.shared-reader, .notebook-picker .picker-list button { overflow-wrap: anywhere; }
+.notebook-picker .picker-join { background: #e7dfff; }
+@media (max-width: 560px) {
+  .invite-box { grid-template-columns: 1fr; justify-items: center; }
+  .invite-box > div { text-align: center; }
+  .invite-box .actions { justify-content: center; }
+  .members-modal { padding: 18px; }
+}

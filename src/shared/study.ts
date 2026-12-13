@@ -60,6 +60,7 @@ export interface StudyActivity {
 interface Dashboard {
   activity: StudyActivity;
   books: BookSummary[];
+  sharedBooks: (Notebook & { owner: string; shared: true })[];
   metrics: { correct: number; checks: number; reviewed: number; seconds: number; assessed: number };
   recent: { id: string; book: string; title: string; kind: string }[];
   weekly: number[];

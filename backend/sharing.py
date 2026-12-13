@@ -37,10 +37,11 @@ def issue_invite(book: str, owned=Depends(notebook), db=Depends(database)):
     return {"code": code}
 
 
-@router.delete("/{book}/invite", status_code=204)
+@router.delete("/{book}/invite")
 def disable_invite(book: str, owned=Depends(notebook), db=Depends(database)):
     db.execute(delete(invites).where(invites.c.book == book))
     db.commit()
+    return {"deleted": True}
 
 
 class Join(BaseModel):
@@ -67,7 +68,7 @@ def join(body: Join, user=Depends(current), db=Depends(database)):
     return {"id": invite.book, "shared": True}
 
 
-@router.delete("/{book}/members/{person}", status_code=204)
+@router.delete("/{book}/members/{person}")
 def remove_member(book: str, person: str, owned=Depends(notebook), db=Depends(database)):
     # Retire the old code in the same transaction to prevent immediate rejoining.
     db.execute(delete(invites).where(invites.c.book == book))
@@ -75,12 +76,14 @@ def remove_member(book: str, person: str, owned=Depends(notebook), db=Depends(da
     if not removed.rowcount:
         raise HTTPException(404, "Member not found.")
     db.commit()
+    return {"deleted": True}
 
 
-@router.delete("/{book}/membership", status_code=204)
+@router.delete("/{book}/membership")
 def leave(book: str, user=Depends(current), db=Depends(database)):
     db.execute(delete(members).where(members.c.book == book, members.c.person == user["id"]))
     db.commit()
+    return {"deleted": True}
 
 
 @router.get("/{book}/shared")

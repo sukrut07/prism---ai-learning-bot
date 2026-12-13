@@ -5,7 +5,7 @@ export default function Login(){
   const [register,setRegister]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const navigate=useNavigate();
   const target=useLocation().state?.returnTo;
-  const destination=/^\/(workspace|notebooks)([/?]|$)/.test(target)?target:'/workspace';
+  const destination=/^\/(workspace|notebooks)([/?#]|$)/.test(target)?target:'/workspace';
   async function submit(e){
     e.preventDefault(); setBusy(true);setError('');
     try{await api(register?'/register':'/login','POST',Object.fromEntries(new FormData(e.currentTarget)));navigate(destination,{replace:true});}

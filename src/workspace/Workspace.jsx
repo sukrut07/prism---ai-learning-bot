@@ -6,6 +6,7 @@ import { ThemeSwitch } from '../shared/Theme';
 import { api } from './api';
 import { loadDashboard } from '../shared/study';
 import DeskBackdrop from './DeskBackdrop';
+import { SharedNotebook } from './NotebookSharing';
 import NotebookPicker from './NotebookPicker';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import '../layouts/desk.css';
@@ -70,9 +71,17 @@ function Shell({ client }) {
     legacy = useParams();
   const [params] = useSearchParams();
   const id = params.get('book') || legacy.id;
+  const invite = new URLSearchParams(location.hash.slice(1)).get('join');
   const [palette, setPalette] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const showPicker = palette || !!invite;
+  const shared = params.get('feature') === 'shared';
+  function closePicker() {
+    setPalette(false);
+    setError('');
+    if (invite) navigate(location.pathname + location.search, { replace: true });
+  }
   const { data: account, error: authError } = useQuery({ queryKey: ['me'], queryFn: () => api('/me') });
   useEffect(() => {
     if (!account) return;
@@ -94,19 +103,20 @@ function Shell({ client }) {
   const library = useQuery({
     queryKey: ['books'],
     queryFn: () => api('/notebooks'),
-    enabled: !!account && palette,
+    enabled: !!account && showPicker,
   });
   useEffect(() => {
-    if (authError?.status === 401) navigate('/login', { replace: true, state:{returnTo:location.pathname+location.search} });
+    if (authError?.status === 401) navigate('/login', { replace: true, state:{returnTo:location.pathname+location.search+location.hash} });
     const key = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPalette((v) => !v);
+        if (showPicker) closePicker();
+        else setPalette(true);
       }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [authError, navigate]);
+  }, [authError, navigate, location, showPicker]);
   function open(book, feature, initial = {}) {
     if (book !== id) {
       client.invalidateQueries({ queryKey: ['book', book],refetchType:'none' });
@@ -120,7 +130,7 @@ function Shell({ client }) {
     if(initial.key)next.set('entry',initial.key)
     if(initial.tab==='Document')next.set('passage',initial.position||'0')
     if (feature) next.set('feature', feature);
-    navigate('/workspace?' + next, { state: initial });
+    navigate('/workspace?' + next, { state: initial, replace: !!invite });
     window.scrollTo(0, 0);
   }
   async function run(operation) {
@@ -178,15 +188,21 @@ function Shell({ client }) {
           </details>
         )}
       </header>
-      {account && palette && (
+      {account && showPicker && (
         <NotebookPicker
+          key={invite || 'picker'}
+          invite={invite}
           books={library.data || []}
           selected={id}
           busy={busy || library.isLoading}
           error={error || library.error?.message}
           onResult={open}
-          onSelect={(book) => open(book)}
-          onTool={(feature) => (id ? open(id, feature) : run(() => personal(feature)))}
+          onSelect={(book) => open(book.id, book.shared ? 'shared' : undefined)}
+          onJoin={async code => {
+            const result = await api('/notebooks/join', 'POST', { code });
+            open(result.id, result.shared ? 'shared' : undefined);
+          }}
+          onTool={(feature) => (id && !shared ? open(id, feature) : run(() => personal(feature)))}
           onCreate={(title, demo) =>
             run(async () => {
               const b = await api('/notebooks' + (demo ? '/demo' : ''), 'POST', demo ? undefined : { title });
@@ -194,7 +210,7 @@ function Shell({ client }) {
             })
           }
           onDefault={() => run(() => personal('aid'))}
-          onCancel={() => setPalette(false)}
+          onCancel={closePicker}
         />
       )}
       <div className="desk unified">
@@ -207,7 +223,7 @@ function Shell({ client }) {
           {busy && <p role="status">Processing…</p>}
           <Suspense fallback={<p>Opening notebook…</p>}>
             {account &&
-              (id ? (
+              (id && shared ? <SharedNotebook id={id} key={id} /> : id ? (
                 <NotebookPage
                   key={id}
                   {...props}
