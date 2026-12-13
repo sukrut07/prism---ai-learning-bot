@@ -71,7 +71,7 @@ def test_sources_migration_and_export(client):
             assert Document(BytesIO(data)).paragraphs[-1].text=="Light bends"
         if kind=="diagram":
             assert b"<svg" in data and b"Refraction" in data
-    assert len([e for e in c.get(p).json()["entries"] if e["kind"]=="recall"])==1
+    assert len([e for e in c.get(p).json()["entries"] if e["kind"]=="recall" and not e["content"].get("seed")])==1
 
 def test_retrieval_and_provider_failures(client,monkeypatch):
     c=client

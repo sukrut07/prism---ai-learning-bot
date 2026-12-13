@@ -1,5 +1,5 @@
 import os
-from sqlalchemy import (Column, ForeignKey, Index, Integer, JSON, MetaData,
+from sqlalchemy import (BigInteger, Column, ForeignKey, Index, Integer, JSON, MetaData,
                         String, Table, Text, create_engine, event)
 from sqlalchemy.orm import Session
 
@@ -42,7 +42,7 @@ jobs = Table("jobs",meta,Column("id",String(40),primary_key=True),
 notes = Table("dashboard_notes", meta,
               Column("id", String(36), primary_key=True),
               Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
-              Column("title", String(120), nullable=False), Column("body", Text, nullable=False),
+              Column("title", String(120), nullable=False), Column("body", Text, nullable=False), Column("book", String(40)), Column("tags", String(240)),
               Column("revision", Integer, nullable=False))
 
 classrooms = Table("classrooms", meta,
@@ -53,3 +53,13 @@ classrooms = Table("classrooms", meta,
 members = Table("class_members", meta,
     Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), primary_key=True),
     Column("person", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True))
+
+study = Table("study_state", meta,
+    Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True),
+    Column("data", JSON, nullable=False), Column("revision", Integer, nullable=False),
+    Column("updated", BigInteger, nullable=False))
+assignments = Table("assignments", meta,
+    Column("id", String(40), primary_key=True),
+    Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), nullable=False),
+    Column("title", String(120), nullable=False), Column("due", String(10), nullable=False),
+    Column("material", Text, nullable=False))

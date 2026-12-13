@@ -1,0 +1,556 @@
+{
+  "id": "graphs",
+  "version": 1,
+  "title": "Graph Algorithms",
+  "description": "From fundamentals to shortest paths and minimum spanning trees.",
+  "subject": "Computer science",
+  "difficulty": "Beginner",
+  "provenance": "Original PRISM Starter Academy lessons and exercises",
+  "completion": "Review all seven lessons. Independent checks are tracked separately.",
+  "lessons": [
+    {
+      "id": "graph",
+      "title": "Graph fundamentals",
+      "requires": [],
+      "minutes": 15,
+      "objective": "Identify vertices, edges and direction.",
+      "text": "A vertex represents an object such as a station. An edge connects two vertices. A one-way bus is a directed edge, while a two-way connection is undirected. A weighted graph records costs such as travel minutes. An unweighted graph counts each hop equally.",
+      "example": "A—B—C has three stations and two links. Adding D without a link creates a second connected component.",
+      "mistake": "Count each undirected link once, even though it appears at both endpoints.",
+      "simulation": "BFS",
+      "questions": [
+        {
+          "prompt": "How many vertices appear in A—B, A—C and C—D?",
+          "answer": 4,
+          "reason": "Collect the distinct names A, B, C and D."
+        },
+        {
+          "prompt": "A—B—C and D—E form how many connected components?",
+          "answer": 2,
+          "reason": "Each chain is connected internally. No edge joins the chains."
+        },
+        {
+          "prompt": "How many edges does A—B—C—D contain?",
+          "answer": 3,
+          "reason": "Each consecutive pair contributes one link."
+        }
+      ],
+      "cards": [
+        [
+          "Vertex",
+          "An object in a graph."
+        ],
+        [
+          "Directed edge",
+          "A connection with a specified direction."
+        ],
+        [
+          "Component",
+          "A maximal connected set of vertices in an undirected graph."
+        ]
+      ]
+    },
+    {
+      "id": "represent",
+      "title": "Graph representations",
+      "requires": [
+        "graph"
+      ],
+      "minutes": 20,
+      "objective": "Choose a representation for a sparse graph.",
+      "text": "An edge list stores endpoint pairs. An adjacency list groups neighbors by vertex and takes O(V + E) space. A matrix stores a cell for each pair, taking O(V²) space and allowing O(1) edge tests. To enumerate neighbors, a matrix scans a whole row.",
+      "example": "Edges AB and AC give A:[B,C], B:[A], C:[A]. In order A,B,C the matrix rows are 011, 100, 100.",
+      "mistake": "Mirror undirected edges. A directed matrix can be asymmetric.",
+      "simulation": "BFS",
+      "questions": [
+        {
+          "prompt": "How many entries belong to A in the undirected list for AB, AC, BC?",
+          "answer": 2,
+          "reason": "A connects directly to B and C."
+        },
+        {
+          "prompt": "How many cells are in a five-vertex adjacency matrix?",
+          "answer": 25,
+          "reason": "Five rows times five columns."
+        },
+        {
+          "prompt": "How many neighbor entries represent four undirected edges without loops?",
+          "answer": 8,
+          "reason": "Each endpoint stores the other."
+        }
+      ],
+      "cards": [
+        [
+          "Matrix space",
+          "O(V²)"
+        ],
+        [
+          "Adjacency list space",
+          "O(V + E)"
+        ],
+        [
+          "Edge list",
+          "One record per edge."
+        ]
+      ]
+    },
+    {
+      "id": "paths",
+      "title": "Weighted paths",
+      "requires": [
+        "graph"
+      ],
+      "minutes": 20,
+      "objective": "Sum edge costs and relax a tentative distance.",
+      "text": "A path follows adjacent vertices. Its cost is the sum of edge weights. The shortest path minimizes this sum. Relaxing u→v replaces the current estimate for v when distance[u] + weight(u,v) is smaller.",
+      "example": "A→C costs 9. A→B costs 2 and B→C costs 3. Relaxing from B lowers the cost of C to min(9, 2 + 3) = 5.",
+      "mistake": "The fewest edges can cost more than a longer route.",
+      "simulation": "Dijkstra",
+      "questions": [
+        {
+          "prompt": "What does a path of weights 3, 2 and 4 cost?",
+          "answer": 9,
+          "reason": "Add all three weights."
+        },
+        {
+          "prompt": "Distance to B is 4, BC costs 3, current C is 9. What is the new C?",
+          "answer": 7,
+          "reason": "Compare 4 + 3 with 9 and keep the smaller."
+        },
+        {
+          "prompt": "Current C is 6. A route through B costs 4 + 5. What is C after relaxation?",
+          "answer": 6,
+          "reason": "Keep the cheaper existing estimate."
+        }
+      ],
+      "cards": [
+        [
+          "Path cost",
+          "Sum of edge weights."
+        ],
+        [
+          "Relaxation",
+          "Replace an estimate with a cheaper candidate."
+        ],
+        [
+          "Unreachable distance",
+          "Infinity."
+        ]
+      ]
+    },
+    {
+      "id": "traversal",
+      "title": "BFS and DFS",
+      "requires": [
+        "represent"
+      ],
+      "minutes": 25,
+      "objective": "Predict the order of a traversal.",
+      "text": "Breadth-first search uses a FIFO queue to expand one layer at a time. Depth-first search follows one branch via recursion or a stack before backtracking. Track discoveries to avoid cycling. With adjacency lists both take O(V + E) time and O(V) auxiliary space.",
+      "example": "With AB, AC, BD and alphabetical neighbors, BFS visits A B C D. Recursive DFS visits A B D C.",
+      "mistake": "BFS minimizes hops. Use a weighted algorithm for unequal costs.",
+      "simulation": "BFS",
+      "questions": [
+        {
+          "prompt": "In the example, which position does D occupy in BFS, counting from 1?",
+          "answer": 4,
+          "reason": "B and C are the first layer."
+        },
+        {
+          "prompt": "On AB, AC, BD, DE, how many hops separate A and E?",
+          "answer": 3,
+          "reason": "Follow A B D E."
+        },
+        {
+          "prompt": "DFS from A on AB, BC, CA visits how many distinct vertices?",
+          "answer": 3,
+          "reason": "The visited set prevents a repeat at A."
+        }
+      ],
+      "cards": [
+        [
+          "BFS frontier",
+          "First in, first out."
+        ],
+        [
+          "DFS frontier",
+          "Last in, first out."
+        ],
+        [
+          "Traversal time",
+          "O(V + E) with adjacency lists."
+        ]
+      ]
+    },
+    {
+      "id": "heap",
+      "title": "Priority queues and min-heaps",
+      "requires": [
+        "represent"
+      ],
+      "minutes": 20,
+      "objective": "Trace insert and extract-min.",
+      "text": "A min-heap stores a complete binary tree where each parent is no greater than its children. Insert at the end and bubble up. Extract the root, replace it with the last item and sift down. Each update takes O(log n). The root gives a greedy algorithm its cheapest candidate in O(1).",
+      "example": "Insert 7, 3 and 5. The array becomes [3,7,5]. Removing 3 leaves [5,7].",
+      "mistake": "Siblings need no ordering. A heap is only partially sorted.",
+      "simulation": "Heap",
+      "questions": [
+        {
+          "prompt": "Insert 8, 2 and 6. What is extracted first?",
+          "answer": 2,
+          "reason": "The minimum sits at the root."
+        },
+        {
+          "prompt": "Insert 9, 4, 7, 1. Extract once. What is the next minimum?",
+          "answer": 4,
+          "reason": "Removing 1 leaves 4, 7 and 9."
+        },
+        {
+          "prompt": "Insert 3, 6, 9, then 2. What is the root?",
+          "answer": 2,
+          "reason": "The inserted 2 bubbles to the top."
+        }
+      ],
+      "cards": [
+        [
+          "Peek minimum",
+          "O(1)"
+        ],
+        [
+          "Insertion",
+          "Append and bubble up."
+        ],
+        [
+          "Extract minimum",
+          "Replace the root and sift down."
+        ]
+      ]
+    },
+    {
+      "id": "dijkstra",
+      "title": "Dijkstra’s algorithm",
+      "requires": [
+        "paths",
+        "heap",
+        "traversal"
+      ],
+      "minutes": 35,
+      "objective": "Compute shortest distances from one source.",
+      "text": "Dijkstra finds shortest paths from one source with nonnegative weights. Set its distance to zero and the others to infinity. Extract the smallest tentative distance, settle that vertex and relax each outgoing edge. Ignore stale heap entries. With a binary heap on a simple graph this takes O((V + E) log V).",
+      "example": "A—B costs 4, A—C costs 1 and C—B costs 2. Settle A, then C. B improves from 4 to 3 through C. Settle B last.",
+      "mistake": "Choosing the cheapest single edge ignores the distance already traveled. A negative edge breaks the settlement guarantee.",
+      "simulation": "Dijkstra",
+      "questions": [
+        {
+          "prompt": "AB costs 8, AC costs 2, CB costs 3. What is the shortest A to B cost?",
+          "answer": 5,
+          "reason": "The route through C costs 2 + 3, less than 8."
+        },
+        {
+          "prompt": "AB costs 3, BC costs 4, AC costs 10. What distance is settled for C from A?",
+          "answer": 7,
+          "reason": "After settling B, relax C to 3 + 4."
+        },
+        {
+          "prompt": "AC costs 6, AB costs 4, BC costs 1. What is the final distance to C from A?",
+          "answer": 5,
+          "reason": "The two-edge route improves 6 to 5."
+        }
+      ],
+      "cards": [
+        [
+          "Required weights",
+          "Nonnegative."
+        ],
+        [
+          "Settlement",
+          "The minimum tentative distance becomes final."
+        ],
+        [
+          "Stale entry",
+          "An older queued estimate that has been improved."
+        ]
+      ],
+      "challenge": {
+        "task": "Read n m, followed by m undirected edges u v w with nonnegative weights. Vertices are numbered 0 through n−1. Start at 0. Print the distance to vertex n−1 or -1 if unreachable.",
+        "stdin": "3 3\n0 1 2\n0 2 3\n1 2 2\n",
+        "expected": "3",
+        "code": {
+          "Python": "from heapq import heappop, heappush\n\nn, m = map(int, input().split())\ngraph = [[] for _ in range(n)]\nfor _ in range(m):\n    a, b, w = map(int, input().split())\n    graph[a].append((b, w))\n    graph[b].append((a, w))\n\nqueue = [(0, 0)]\nseen = {}\nwhile queue:\n    d, u = heappop(queue)\n    if u in seen:\n        continue\n    seen[u] = d\n    for v, w in graph[u]:\n        if v not in seen:\n            heappush(queue, (d + w, v))\nprint(seen.get(n - 1, -1))\n",
+          "C++": "#include <iostream>\n#include <queue>\n#include <vector>\n#include <functional>\nusing namespace std;\nint main() {\n    int n, m;\n    cin >> n >> m;\n    using Pair = pair<long long, int>;\n    vector<vector<Pair>> graph(n);\n    while (m--) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        graph[u].push_back({w, v});\n        graph[v].push_back({w, u});\n    }\n    priority_queue<Pair, vector<Pair>, greater<Pair>> q;\n    vector<long long> seen(n, -1);\n    q.push({0, 0});\n    long long total = 0;\n    int count = 0;\n    while (!q.empty()) {\n        auto [d, u] = q.top();\n        q.pop();\n        if (seen[u] != -1) continue;\n        seen[u] = d;\n        total += d;\n        ++count;\n        for (auto [w, v] : graph[u])\n            if (seen[v] == -1) q.push({d + w, v});\n    }\n    cout << (seen[n-1]) << endl;\n}\n",
+          "Java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt(), m = in.nextInt();\n        List<List<int[]>> graph = new ArrayList<>();\n        for (int i = 0; i < n; i++) graph.add(new ArrayList<>());\n        while (m-- > 0) {\n            int a = in.nextInt(), b = in.nextInt(), w = in.nextInt();\n            graph.get(a).add(new int[]{b, w});\n            graph.get(b).add(new int[]{a, w});\n        }\n        PriorityQueue<long[]> q = new PriorityQueue<>(Comparator.comparingLong(p -> p[0]));\n        q.add(new long[]{0, 0});\n        long[] seen = new long[n];\n        Arrays.fill(seen, -1);\n        long total = 0;\n        int count = 0;\n        while (!q.isEmpty()) {\n            long[] p = q.remove();\n            long d = p[0];\n            int u = (int)p[1];\n            if (seen[u] != -1) continue;\n            seen[u] = d;\n            total += d;\n            count++;\n            for (int[] edge : graph.get(u)) {\n                int v = edge[0], w = edge[1];\n                if (seen[v] == -1) q.add(new long[]{d + w, v});\n            }\n        }\n        System.out.println(seen[n-1]);\n    }\n}\n"
+        }
+      }
+    },
+    {
+      "id": "prim",
+      "title": "Prim’s algorithm",
+      "requires": [
+        "paths",
+        "heap"
+      ],
+      "minutes": 30,
+      "objective": "Connect every vertex with minimum total weight.",
+      "text": "A spanning tree connects all vertices without cycles using V − 1 edges. Prim grows one tree in a connected undirected graph. Repeatedly choose the cheapest edge crossing from the tree to an outside vertex. Each key stores the cheapest joining edge. A binary heap gives O((V + E) log V) time.",
+      "example": "AB costs 2, AC costs 3 and BC costs 2. Starting at A choose AB, then BC. Total 4. The shortest path to C from A is still the direct edge of cost 3.",
+      "mistake": "Minimizing total tree weight and minimizing distance from the start are different objectives.",
+      "simulation": "Prim",
+      "questions": [
+        {
+          "prompt": "How many edges span six connected vertices in a tree?",
+          "answer": 5,
+          "reason": "A tree on V vertices has V − 1 edges."
+        },
+        {
+          "prompt": "AB costs 4, BC costs 2 and AC costs 5. What is the minimum tree cost?",
+          "answer": 6,
+          "reason": "Join B and C for 2, then connect A for 4."
+        },
+        {
+          "prompt": "AB costs 1, AC costs 2 and BC costs 7. What is the minimum tree cost?",
+          "answer": 3,
+          "reason": "The two cheapest edges already connect every vertex."
+        }
+      ],
+      "cards": [
+        [
+          "Prim key",
+          "Cheapest edge joining a vertex to the tree."
+        ],
+        [
+          "Disconnected input",
+          "No spanning tree exists."
+        ]
+      ],
+      "challenge": {
+        "task": "Read n m, followed by m undirected edges u v w with nonnegative weights. Vertices are numbered 0 through n−1. Start at 0. Print the MST cost or -1 if disconnected.",
+        "stdin": "3 3\n0 1 2\n0 2 3\n1 2 2\n",
+        "expected": "4",
+        "code": {
+          "Python": "from heapq import heappop, heappush\n\nn, m = map(int, input().split())\ngraph = [[] for _ in range(n)]\nfor _ in range(m):\n    a, b, w = map(int, input().split())\n    graph[a].append((b, w))\n    graph[b].append((a, w))\n\nqueue = [(0, 0)]\nseen = {}\nwhile queue:\n    d, u = heappop(queue)\n    if u in seen:\n        continue\n    seen[u] = d\n    for v, w in graph[u]:\n        if v not in seen:\n            heappush(queue, (w, v))\nprint(sum(seen.values()) if len(seen) == n else -1)\n",
+          "C++": "#include <iostream>\n#include <queue>\n#include <vector>\n#include <functional>\nusing namespace std;\nint main() {\n    int n, m;\n    cin >> n >> m;\n    using Pair = pair<long long, int>;\n    vector<vector<Pair>> graph(n);\n    while (m--) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        graph[u].push_back({w, v});\n        graph[v].push_back({w, u});\n    }\n    priority_queue<Pair, vector<Pair>, greater<Pair>> q;\n    vector<long long> seen(n, -1);\n    q.push({0, 0});\n    long long total = 0;\n    int count = 0;\n    while (!q.empty()) {\n        auto [d, u] = q.top();\n        q.pop();\n        if (seen[u] != -1) continue;\n        seen[u] = d;\n        total += d;\n        ++count;\n        for (auto [w, v] : graph[u])\n            if (seen[v] == -1) q.push({w, v});\n    }\n    cout << (count == n ? total : -1) << endl;\n}\n",
+          "Java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt(), m = in.nextInt();\n        List<List<int[]>> graph = new ArrayList<>();\n        for (int i = 0; i < n; i++) graph.add(new ArrayList<>());\n        while (m-- > 0) {\n            int a = in.nextInt(), b = in.nextInt(), w = in.nextInt();\n            graph.get(a).add(new int[]{b, w});\n            graph.get(b).add(new int[]{a, w});\n        }\n        PriorityQueue<long[]> q = new PriorityQueue<>(Comparator.comparingLong(p -> p[0]));\n        q.add(new long[]{0, 0});\n        long[] seen = new long[n];\n        Arrays.fill(seen, -1);\n        long total = 0;\n        int count = 0;\n        while (!q.isEmpty()) {\n            long[] p = q.remove();\n            long d = p[0];\n            int u = (int)p[1];\n            if (seen[u] != -1) continue;\n            seen[u] = d;\n            total += d;\n            count++;\n            for (int[] edge : graph.get(u)) {\n                int v = edge[0], w = edge[1];\n                if (seen[v] == -1) q.add(new long[]{w, v});\n            }\n        }\n        System.out.println(count == n ? total : -1);\n    }\n}\n"
+        }
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "slides",
+      "concept": "dijkstra",
+      "title": "Dijkstra in eight steps",
+      "sections": [
+        {
+          "heading": "One source, many destinations",
+          "text": "Find the least cost from A to every reachable vertex."
+        },
+        {
+          "heading": "Check the weights",
+          "text": "Every edge must be nonnegative. A later negative edge could undo a settled distance."
+        },
+        {
+          "heading": "Build the graph",
+          "text": "AB = 4, AC = 1, CB = 2. Start at A."
+        },
+        {
+          "heading": "Initialize",
+          "text": "A = 0, B = ∞, C = ∞. Push A with priority zero."
+        },
+        {
+          "heading": "Settle A",
+          "text": "Relax both neighbors. B = 4 and C = 1."
+        },
+        {
+          "heading": "Settle C",
+          "text": "The new candidate for B is 1 + 2 = 3. Replace 4."
+        },
+        {
+          "heading": "Finish",
+          "text": "Settle B at 3. Ignore the stale entry for B at 4."
+        },
+        {
+          "heading": "Check your reasoning",
+          "text": "What changes if CB costs 5? The direct route to B wins at 4."
+        }
+      ]
+    },
+    {
+      "kind": "diagram",
+      "concept": "represent",
+      "title": "Representing AB and AC",
+      "sections": [
+        {
+          "heading": "Edges AB, AC",
+          "text": "Two undirected links"
+        },
+        {
+          "heading": "Lists A: B,C • B: A • C: A",
+          "text": "Store both directions"
+        },
+        {
+          "heading": "Matrix 011 / 100 / 100",
+          "text": "Row order A B C"
+        }
+      ]
+    },
+    {
+      "kind": "diagram",
+      "concept": "dijkstra",
+      "title": "Shortest path workflow",
+      "sections": [
+        {
+          "heading": "Initialize distances",
+          "text": "Source zero, others infinite"
+        },
+        {
+          "heading": "Extract minimum",
+          "text": "Skip stale entries"
+        },
+        {
+          "heading": "Relax adjacent edges",
+          "text": "Push improvements"
+        },
+        {
+          "heading": "Repeat until the heap is empty",
+          "text": "Report unreachable vertices"
+        }
+      ]
+    },
+    {
+      "kind": "document",
+      "concept": "traversal",
+      "title": "BFS versus DFS",
+      "sections": [
+        {
+          "heading": "BFS • queue",
+          "text": "Visit layers. Find minimum hops in an unweighted graph."
+        },
+        {
+          "heading": "DFS • stack",
+          "text": "Explore branches and backtrack. Useful for cycle detection."
+        }
+      ]
+    },
+    {
+      "kind": "document",
+      "concept": "prim",
+      "title": "Prim versus Dijkstra",
+      "sections": [
+        {
+          "heading": "Priority",
+          "text": "Prim uses edge weight. Dijkstra uses total path cost."
+        },
+        {
+          "heading": "Objective",
+          "text": "Prim minimizes the tree cost. Dijkstra minimizes each distance from the source."
+        }
+      ]
+    },
+    {
+      "kind": "document",
+      "concept": "graph",
+      "title": "Graph complexity sheet",
+      "sections": [
+        {
+          "heading": "Adjacency list",
+          "text": "O(V + E) space. BFS and DFS take O(V + E) time."
+        },
+        {
+          "heading": "Matrix",
+          "text": "O(V²) space and constant-time edge checks."
+        },
+        {
+          "heading": "Heap-based greedy algorithms",
+          "text": "O((V + E) log V) time on simple graphs. A spanning tree contains V − 1 edges."
+        }
+      ]
+    },
+    {
+      "kind": "roadmap",
+      "concept": "graph",
+      "title": "Seven days of graphs",
+      "sections": [
+        {
+          "heading": "Day 1 · Graph fundamentals",
+          "text": "Identify vertices, edges and direction. Trace the example, solve the practice task and take the independent check."
+        },
+        {
+          "heading": "Day 2 · Graph representations",
+          "text": "Choose a representation for a sparse graph. Trace the example, solve the practice task and take the independent check."
+        },
+        {
+          "heading": "Day 3 · Weighted paths",
+          "text": "Sum edge costs and relax a tentative distance. Trace the example, solve the practice task and take the independent check."
+        },
+        {
+          "heading": "Day 4 · BFS and DFS",
+          "text": "Predict the order of a traversal. Trace the example, solve the practice task and take the independent check."
+        },
+        {
+          "heading": "Day 5 · Priority queues and min-heaps",
+          "text": "Trace insert and extract-min. Trace the example, solve the practice task and take the independent check."
+        },
+        {
+          "heading": "Day 6 · Dijkstra’s algorithm",
+          "text": "Compute shortest distances from one source. Trace the example, solve the practice task and take the independent check."
+        },
+        {
+          "heading": "Day 7 · Prim’s algorithm",
+          "text": "Connect every vertex with minimum total weight. Trace the example, solve the practice task and take the independent check."
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "title": "ByteQuest · Dijkstra’s shortest path explained visually",
+      "url": "https://www.youtube.com/watch?v=CmIQ29cUGiE",
+      "concepts": [
+        "graph",
+        "represent",
+        "paths",
+        "traversal",
+        "heap",
+        "dijkstra",
+        "prim"
+      ],
+      "checked": "2026-12-13",
+      "available": true
+    },
+    {
+      "title": "Abdul Bari · Dijkstra and Bellman-Ford",
+      "url": "https://www.youtube.com/watch?v=2raV0H9KqY8",
+      "concepts": [
+        "paths",
+        "dijkstra"
+      ],
+      "checked": "2026-12-13",
+      "available": true
+    },
+    {
+      "title": "VisuAlgo · Single-source shortest paths",
+      "url": "https://visualgo.net/en/sssp",
+      "concepts": [
+        "graph",
+        "paths",
+        "represent",
+        "traversal",
+        "heap",
+        "dijkstra",
+        "prim"
+      ],
+      "checked": "2026-12-13",
+      "available": true
+    },
+    {
+      "title": "OpenDSA · Shortest paths",
+      "url": "https://opendsa.cs.vt.edu/OpenDSA/Books/Catalog/html/GraphShortest.html",
+      "concepts": [
+        "paths",
+        "dijkstra"
+      ],
+      "checked": "2026-12-13",
+      "available": false
+    }
+  ]
+}
