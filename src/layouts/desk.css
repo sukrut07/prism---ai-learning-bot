@@ -49,7 +49,7 @@
     .text-button,
     .resume-strip,
     .react-flow__controls-button
-  ):not(header button, .feature-panel button, .timeline button, .picker-list button) {
+  ):not(.productivity button, header button, .feature-panel button, .timeline button, .picker-list button) {
   background: var(--paper);
   border: 1px solid;
   border-radius: 4px;

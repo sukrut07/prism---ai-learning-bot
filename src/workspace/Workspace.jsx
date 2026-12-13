@@ -74,6 +74,23 @@ function Shell({ client }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const { data: account, error: authError } = useQuery({ queryKey: ['me'], queryFn: () => api('/me') });
+  useEffect(() => {
+    if (!account) return;
+    let date = new Date().toDateString();
+    async function refreshDay() {
+      const next = new Date().toDateString();
+      if (document.hidden || date === next) return;
+      date = next;
+      await client.invalidateQueries({ queryKey: ['me'] });
+      await client.invalidateQueries({ queryKey: ['dashboard'] });
+    }
+    const interval = setInterval(refreshDay, 60000);
+    document.addEventListener('visibilitychange', refreshDay);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshDay);
+    };
+  }, [account, client]);
   const library = useQuery({
     queryKey: ['books'],
     queryFn: () => api('/notebooks'),

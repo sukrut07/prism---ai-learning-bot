@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, BookOpen, Network, Paperclip, Pin, Plus, Sparkles } from 'lucide-react';
+import Productivity, { Streak } from './Productivity';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../workspace/api';
 import { loadDashboard, updateLearning } from '../../shared/study';
@@ -140,7 +141,7 @@ function SmartStart({ books, open, run, busy }) {
   );
 }
 
-export default function DashboardPage({ open, run, busy, picker, account }) {
+export default function DashboardPage({ open, run, busy, picker, account, client }) {
   const [filter, setFilter] = useState('Recent'),
     [query, setQuery] = useState(''),
     [offset, setOffset] = useState(0);
@@ -171,13 +172,17 @@ export default function DashboardPage({ open, run, busy, picker, account }) {
   const personal = (feature) => run(async () => open((await api('/notebooks/default', 'POST')).id, feature));
   return (
     <div className="overview">
-      <div className="section-head">
+      <div className="section-head desk-head">
         <h1>Study desk.</h1>
+        <Streak streak={data.activity.streak} />
+        <a className="smart-jump" href="#smart-start"><Sparkles size={17} /> Smart Start ↓</a>
         <button className="secondary" onClick={picker}>
           <Plus size={18} /> Notebook
         </button>
       </div>
-      <div className="desk-grid">
+      <Productivity key={data.activity.today} activity={data.activity}
+        {...{ metrics, books, client, personal, busy, run }} />
+      <div className="desk-grid" id="smart-start">
         <SmartStart {...{ open, run, busy }} books={visible} />
         <section className="academy-card">
           <div className="eyebrow">PRISM STARTER ACADEMY</div>
