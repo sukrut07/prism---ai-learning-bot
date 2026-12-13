@@ -419,3 +419,58 @@ def test_personal_activity_goal_and_task_lifecycle(client):
     other = c.get("/api/dashboard").json()["activity"]
     assert other["days"] == {} and other["goal"] == 50
     assert c.patch(url, json=dict(revision=9, action="delete-task", key=task)).status_code == 404
+
+
+def test_notebook_membership_permissions_and_revocation(client):
+    c = client
+    owner = account(c)
+    book = c.post("/api/notebooks", json={"title": "Optics"}).json()["id"]
+    path = "/api/notebooks/" + book
+    join = "/api/notebooks/join"
+    assert c.get(path + "/members").json() == {"code": None, "members": []}
+    source = c.post(path + "/sources", files={"file": ("waves.txt", b"Study refraction.")}).json()
+    c.post(path + "/artifacts", json={"source": source["id"], "kind": "document"}).raise_for_status()
+    c.patch(path + "/learning", json=dict(action="task", key="2026-12-20", tab="Study",
+                                           value="Private task", revision=0)).raise_for_status()
+    c.post(path + "/tools", json={"tool": "math", "prompt": "2+2"}).raise_for_status()
+    old = c.post(path + "/invite").json()["code"]
+    code = c.post(path + "/invite").json()["code"]
+    assert c.post(join, json={"code": code}).json() == {"id": book, "shared": False}
+    c.post("/api/logout")
+    assert c.post(join, json={"code": code}).status_code == 401
+
+    viewer = account(c)
+    assert c.get(path + "/shared").status_code == 404
+    assert c.post(join, json={"code": old}).status_code == 404
+    for token in (code.lower()[:4] + "-" + code[4:], code):
+        assert c.post(join, json={"code": token}).json() == {"id": book, "shared": True}
+    shared = c.get(path + "/shared").json()
+    assert shared["owner"] == owner["name"]
+    assert {m["kind"] for m in shared["materials"]} == {"source", "document"}
+    assert "Study refraction." in str(shared) and "Private task" not in str(shared)
+    assert c.get("/api/notebooks").json() == c.get("/api/dashboard").json()["sharedBooks"]
+    assert not c.get("/api/dashboard").json()["books"]
+    for suffix in ("", "/learning", "/members"):
+        assert c.get(path + suffix).status_code == 404
+    assert c.post(path + "/invite").status_code == 404
+    assert c.delete(path + "/invite").status_code == 404
+    assert c.delete(path).status_code == 404
+    assert c.post(path + "/sources", files={"file": ("test.txt", b"Edit")}).status_code == 404
+
+    c.post("/api/login", json=owner).raise_for_status()
+    roster = c.get(path + "/members").json()
+    assert len(roster["members"]) == 1 and roster["members"][0]["name"] == viewer["name"]
+    c.delete(path + "/invite").raise_for_status()
+    new_code = c.post(path + "/invite").json()["code"]
+    c.post("/api/login", json=viewer).raise_for_status()
+    assert c.get(path + "/shared").is_success
+    assert c.post(join, json={"code": code}).status_code == 404
+    c.delete(path + "/membership").raise_for_status()
+    assert c.get(path + "/shared").status_code == 404
+    c.post(join, json={"code": new_code}).raise_for_status()
+    c.post("/api/login", json=owner).raise_for_status()
+    c.delete(path + "/members/" + roster["members"][0]["id"]).raise_for_status()
+    c.post("/api/login", json=viewer).raise_for_status()
+    assert c.get(path + "/shared").status_code == 404
+    assert c.get("/api/notebooks").json() == []
+    assert c.post(join, json={"code": new_code}).status_code == 404

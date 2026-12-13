@@ -67,3 +67,10 @@ assignments = Table("assignments", meta,
     Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), nullable=False),
     Column("title", String(120), nullable=False), Column("due", String(10), nullable=False),
     Column("material", Text, nullable=False))
+
+notebook_invites = Table("notebook_invites", meta,
+    Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True),
+    Column("code", String(12), unique=True, nullable=False))
+notebook_members = Table("notebook_members", meta,
+    Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True),
+    Column("person", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True))

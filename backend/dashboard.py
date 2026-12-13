@@ -8,7 +8,7 @@ from .activity import activity_summary, local_zone
 from .auth import current
 from .db import users, books, database, items, study, assignments, classrooms, members, jobs, notes
 from .learning import initialize, read_state, save
-from .notebooks import entry, notebook
+from .notebooks import entry, notebook, shared_books
 
 router = APIRouter(prefix="/api")
 
@@ -97,7 +97,7 @@ def dashboard(user=Depends(current), db=Depends(database), zone=Depends(local_zo
         jobs.c.state.in_(["failed","queued","running"])).order_by(jobs.c.updated.desc()).limit(5)).mappings().all()
     activity = activity_summary(db, user["id"], zone, now, states, attempts)
     activity["goal"] = user["focus_goal"]
-    return dict(activity=activity, books=library, resources=resources, queue=queue, metrics=metrics, recent=recent, assignments=shared, alerts=alerts,
+    return dict(activity=activity, books=library, sharedBooks=shared_books(db, user["id"]), resources=resources, queue=queue, metrics=metrics, recent=recent, assignments=shared, alerts=alerts,
                 weekly=[t for t in weekly if t >= now - 604800])
 
 

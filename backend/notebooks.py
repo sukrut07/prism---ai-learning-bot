@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import IntegrityError
 from .auth import current
-from .db import books, database, items
+from .db import books, database, items, notebook_members, users
 
 router = APIRouter(prefix="/api/notebooks")
 
@@ -25,9 +25,20 @@ def entry(db, book, kind, title, content, key=None):
 class Title(BaseModel):
     title: str = Field(min_length=1, max_length=120, pattern=r"\S")
 
+def shared_books(db, person):
+    return [dict(row, shared=True) for row in db.execute(
+        select(books.c.id, books.c.title, users.c.name.label("owner"))
+        .join(notebook_members, notebook_members.c.book == books.c.id)
+        .join(users, users.c.id == books.c.owner)
+        .where(notebook_members.c.person == person).order_by(books.c.title)
+    ).mappings()]
+
+
 @router.get("")
 def list_books(user=Depends(current), db=Depends(database)):
-    return db.execute(select(books.c.id, books.c.title).where(books.c.owner == user["id"]).order_by(books.c.title)).mappings().all()
+    owned = db.execute(select(books.c.id, books.c.title).where(
+        books.c.owner == user["id"]).order_by(books.c.title)).mappings().all()
+    return owned + shared_books(db, user["id"])
 
 @router.post("", status_code=201)
 def create_book(body: Title, user=Depends(current), db=Depends(database)):
