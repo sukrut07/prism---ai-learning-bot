@@ -38,3 +38,9 @@ jobs = Table("jobs",meta,Column("id",String(40),primary_key=True),
              Column("state",String(20),nullable=False),Column("updated",Integer,nullable=False),
              Column("attempts",Integer,nullable=False),Column("lease",String(40)),
              Column("result",String(64)),Column("error",Text))
+
+notes = Table("dashboard_notes", meta,
+              Column("id", String(36), primary_key=True),
+              Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+              Column("title", String(120), nullable=False), Column("body", Text, nullable=False),
+              Column("revision", Integer, nullable=False))
