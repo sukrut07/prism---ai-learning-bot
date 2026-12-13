@@ -14,6 +14,11 @@ export default function Classrooms(){
     <form onSubmit={e=>submit(e,'/join')}><label>Invite code<input required name="code" maxLength="32"/></label><button disabled={busy} className="secondary">Join classroom</button></form></div>
     {rooms.map(r=><article key={r.id} className="class-room"><h3>{r.name}</h3>{r.host&&<p>Invite code <code>{r.invite}</code></p>}
       {r.meet&&<a href={r.meet} target="_blank" rel="noreferrer">Join Google Meet ↗</a>}
+      {r.host&&<details><summary>New assignment</summary><form onSubmit={e=>submit(e,'/'+r.id+'/assignments')}>
+        <label>Assignment title<input name="title" maxLength="120" required/></label>
+        <label>Deadline<input type="date" name="due" required/></label>
+        <label>Shared reading or instructions<textarea name="material" maxLength="4000"/></label>
+        <button className="action" disabled={busy}>Share with class</button></form></details>}
       {r.host&&<details><summary>Manage Google Meet</summary><p><a href="https://meet.google.com/" target="_blank" rel="noreferrer">Open Google Meet ↗</a> to create a meeting, then paste its link here.</p><form onSubmit={e=>submit(e,'/'+r.id+'/meeting','PUT')}><label>Google Meet link<input type="url" name="meet" defaultValue={r.meet} placeholder="https://meet.google.com/abc-defg-hij"/></label><button disabled={busy}>Save meeting link</button></form></details>}</article>)}
     <span role="status">{message}</span></section>
 }

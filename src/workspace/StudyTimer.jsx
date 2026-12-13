@@ -5,7 +5,7 @@ function fresh(mode) {
   return {mode, minutes:modes[mode], elapsed:0, started:null};
 }
 
-export default function StudyTimer({account}) {
+export default function StudyTimer({account,state,act}) {
   const key='prism.timer.'+account;
   const [timer,setTimer]=useState(()=>{
     try {const value=JSON.parse(localStorage.getItem(key));if(value && Object.hasOwn(modes,value.mode))return value;} catch {}
@@ -23,16 +23,23 @@ export default function StudyTimer({account}) {
   const duration=timer.minutes*60000;
   const finished=!stopwatch && elapsed>=duration;
   useEffect(()=>{
-    if(finished && timer.started!==null)setTimer(t=>({...t,elapsed:duration,started:null}));
+    if(finished && timer.started!==null){
+      if(timer.mode==='Focus')act({action:'focus',answer:Math.floor((duration-timer.elapsed)/1000),key:String(timer.started)})
+      setTimer(t=>({...t,elapsed:duration,started:null}));
+    }
   },[finished,timer.started,duration]);
   const seconds=stopwatch?Math.floor(elapsed/1000):Math.ceil(Math.max(0,duration-elapsed)/1000);
   function toggle(){
     const time=Date.now();setNow(time);
+    if(timer.started&&['Focus','Stopwatch'].includes(timer.mode)&&time-timer.started>=1000){
+      act({action:'focus',answer:Math.min(14400,Math.floor((time-timer.started)/1000)),key:String(timer.started)})
+    }
     setTimer(t=>t.started===null?{...t,started:time,elapsed:finished?0:t.elapsed}:{...t,started:null,elapsed:t.elapsed+Math.max(0,time-t.started)});
   }
   return <section className="study-clock"><h2>Study timer</h2><label>Timer mode<select value={timer.mode} onChange={e=>setTimer(fresh(e.target.value))}>{Object.keys(modes).map(m=><option key={m}>{m}</option>)}</select></label>
     {timer.mode==='Countdown'&&<label>Minutes<input type="number" min="1" max="240" value={timer.minutes} onChange={e=>setTimer({...fresh('Countdown'),minutes:Math.max(1,Math.min(240,Number(e.target.value)))})}/></label>}
     <div className="clock-face" role="timer">{String(Math.floor(seconds/60)).padStart(2,'0')}:{String(seconds%60).padStart(2,'0')}</div>
     <button className="action" onClick={toggle}>{timer.started!==null?'Pause':finished?'Restart':timer.elapsed?'Resume':'Start'}</button> <button className="text-button" onClick={()=>setTimer({...timer,elapsed:0,started:null})}>Reset</button>
-    <span role="status">{finished?'Session complete.':''}</span></section>;
+    <span role="status">{finished?'Session complete.':''}</span><h3>Focus history</h3>
+    {Object.values(state.sessions||{}).reverse().map((s,i)=><p key={i}>{new Date(s.time*1000).toLocaleString()} · {s.seconds}s</p>)}</section>;
 }
