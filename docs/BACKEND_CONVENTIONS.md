@@ -1,6 +1,6 @@
 # Backend ownership
 
-Register routers in backend/main.py. Require current for account-wide operations and notebook for all notebook-scoped routes. Use one SQLAlchemy transaction per mutation, validate before writing and check the affected row count on optimistic updates. Run migrations on a disposable database before rollout.
+Register routers in backend/main.py. Require current for account-wide operations and notebook for owner-only routes. Keep viewer reads and self-service membership operations in backend/sharing.py. Check membership on each shared material request and return only the allowed fields. Use one SQLAlchemy transaction per mutation, validate before writing and check the affected row count on optimistic updates. Run migrations on a disposable database before rollout.
 
 The academy module validates content. Demo owns idempotent provisioning. Learning owns assessment, recovery, progress and challenge grading. Dashboard queries authorized books and classroom membership and manages plans and assignments. Artifacts owns mutable drafts, historical snapshots and native exports.
 

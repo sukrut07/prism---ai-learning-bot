@@ -17,6 +17,12 @@ Recharts displays activity, focus and task history with prior-period comparisons
 
 The current and best streaks count distinct local visit dates starting with the first recorded visit. The six badge thresholds are one visit, three consecutive days, three completed tasks, five reviewed lessons, 60 focus minutes and ten correct checks. Badges reflect current evidence, so reopening tasks can lock a badge again. The interface supports both themes, keyboard navigation and reduced motion.
 
+## Notebook membership and timer layout
+
+Owners can issue, copy, rotate and disable codes and QR links, see the member roster and remove viewers. Members join after sign-in, read shared materials, refresh and leave. Current and future sources, slides, documents, diagrams and roadmaps are shared as text. Viewing does not grant editing rights, access to personal work or classroom membership.
+
+The study timer separates mode and duration fields, the clock and its controls, and a scrollable focus history with an empty state. Countdown intervals and breaks show elapsed progress.
+
 ## Study Desk and Academy
 
 The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Select **+ Create notebook** below the search box to name and open a new private notebook. A search term becomes the suggested title. Cancel or Escape returns to the same search. Notebook navigation uses collapsible groups on the left.

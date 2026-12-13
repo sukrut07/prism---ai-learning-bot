@@ -54,6 +54,16 @@ Open the signed-in [Study Desk](http://127.0.0.1:5173/workspace). Pick a day, se
 - **Set a focus goal.** Edit the 50-minute target, then open the timer. Saved focus and stopwatch sessions fill the ring. Breaks do not count.
 - **Build a streak.** Opening the workspace while signed in counts once per local calendar day. A return visit with an active session counts too. Select any of the six badges to see the next milestone or review progress.
 
+## Share a notebook
+
+1. In a notebook you own, choose **Members → Generate code & QR**. Copy the code or link, or have a classmate scan the QR with their phone camera.
+2. The recipient can also open **+ Notebook → Join notebook** on the Study Desk and enter the code. Signing in from the link preserves the invitation. Confirm **Join notebook** to appear in the owner’s member list.
+3. Reopen the notebook from the Study Desk or notebook picker. Select **Refresh materials** to see the latest changes or **Leave notebook** to give up access.
+
+Anyone with an active code and an account can read the text of current and future sources, slides, documents, diagrams and roadmaps. Notes, grades, tasks and focus history stay private. **Disable invite** blocks new joins. **Remove** revokes that member’s access and retires the current invite. Neither action can recall text already viewed or saved.
+
+For a phone scan, open PRISM at a URL both devices can reach before generating the QR. A link to `127.0.0.1` or `localhost` points to the device opening it.
+
 ## Explore the tools
 
 | What you want to do | Where to start | What you can do |

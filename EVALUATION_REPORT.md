@@ -1,5 +1,11 @@
 # Local evaluation
 
+## Notebook membership and timer layout · 14 December 2026
+
+Lint, type checks, the production build, 25 backend tests and 8 frontend tests passed. Chrome passed 15 development workflows and 17 compiled workflows including those 15 scenarios. The [two-account test](tests/sharing.spec.ts) checks the invitation link through registration, opening a shared source, leaving, entering an invalid code, rejoining by code and losing access on removal. Server tests also cover code replacement, repeated joins, disabled links and denied access to personal endpoints. The [timer test](tests/notebook.spec.ts) checks desktop field alignment and history spacing at 390 CSS pixels.
+
+Apple Vision decoded a test QR screenshot to the expected local join URL. Migration 008_sharing passed an upgrade, downgrade and second upgrade on a temporary SQLite copy. Physical phone scanning and PostgreSQL were not tested.
+
 ## Notebook picker · 14 December 2026
 
 The [picker test](tests/notebook.spec.ts) creates a private notebook without expanding Manage notebooks, checks search restoration and whitespace validation, then verifies the saved notebook and the create button after reloading at 390 CSS pixels. Dark mode was also checked at desktop and 375-pixel phone widths in Chrome.

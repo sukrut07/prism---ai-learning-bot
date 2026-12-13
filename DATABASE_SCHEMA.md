@@ -15,3 +15,7 @@ Revision 005_learning adds study_state with a cascading notebook key, JSON data,
 Revision `007_daily` adds `users.focus_goal` in minutes with a default of 50. The composite primary key of `study_visits` is the account ID and local calendar date. Deleting a user cascades to visits. No earlier sign-in dates are inferred. Downgrading drops the visit history and goal column.
 
 Notebook tasks in `study_state` gain `completedAt` in Unix seconds on completion. Reopening a task removes that timestamp. Old completed tasks retain their status without an invented completion date.
+
+## Notebook membership
+
+Revision `008_sharing` adds `notebook_invites` with a unique 12-character code per enabled notebook and `notebook_members` with a composite notebook and user key. Deleting a notebook removes its invite and memberships. Disabling or replacing the code keeps existing memberships. Removing a member also retires the invite. Downgrading drops both tables.

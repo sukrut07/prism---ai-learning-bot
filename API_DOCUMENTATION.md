@@ -46,3 +46,19 @@ Authenticated requests use the browser’s IANA time zone in `X-Time-Zone`. The 
 - `GET /api/dashboard` returns `activity` with `today`, `goal` in minutes, `streak` (current and best), visit dates, personal tasks and a sparse `days` map covering today and the previous 90 days. Daily fields are `reviews`, `attempts`, `sessions`, `seconds` and `completed`. Missing days have zero counts.
 - `PUT /api/dashboard/goal` accepts and returns `{"minutes": 50}`. Values must be integers from 5 through 480.
 - `PATCH /api/notebooks/{book}/learning` requires the current notebook learning revision. For `task`, send the ISO due date as `key`, the title as `value` and `Study`, `Assignment` or `Exam` as `tab`. For `edit-task`, use the task ID as `key` and supply the date in `due`. The `done` action toggles completion and `delete-task` removes the task, each by ID in `key`.
+
+## Notebook membership
+
+All paths below are relative to `/api/notebooks` and require a signed-in session. The QR encodes `/workspace#join=CODE`. The user confirms the join before the browser sends the code to the API.
+
+| Request | Access and effect |
+| --- | --- |
+| GET /{book}/members | Owner reads the current code and member roster. |
+| POST /{book}/invite | Owner generates or replaces the code. |
+| DELETE /{book}/invite | Owner disables joins without removing members. |
+| POST /join | Supply `{"code":"XXXX-XXXX-XXXX"}`. Case, spaces and hyphens are ignored. Joining twice keeps one membership. |
+| GET /{book}/shared | Members read the notebook title, owner name and text of shared materials. |
+| DELETE /{book}/membership | Leave as the current member. |
+| DELETE /{book}/members/{person} | Owner removes a viewer and disables the code in the same transaction. |
+
+The notebook list marks joined books with `shared: true` and the owner name. The dashboard returns these separately in `sharedBooks`. Personal notebook, learning, upload and editing endpoints still require ownership.
