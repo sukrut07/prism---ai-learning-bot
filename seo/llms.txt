@@ -1,0 +1,16 @@
+# PRISM
+
+> PRISM is an academic workspace for studying source documents, following structured lessons and practising recall. The public Graph Algorithms preview works without a sign-in or provider keys.
+
+## Public pages
+
+- [PRISM]({{origin}}/): Learning workspace and interactive light dispersion demonstration.
+- [Graph Algorithms]({{origin}}/sample): Read-only sample notebook with seven lessons.
+
+## Project documentation
+
+- [Getting started](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/README.md): Local setup and dependencies.
+- [Academy walkthrough](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/DEMO_NOTEBOOK_GUIDE.md): Public preview and private copy.
+- [Feature register](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/FEATURE_REGISTER.md): Available tools, experimental features and external services.
+- [Tests](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TESTING.md): Reproducible checks.
+- [Verification report](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/EVALUATION_REPORT.md): Results and limitations.

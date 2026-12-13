@@ -2,6 +2,8 @@ FROM node:24-alpine AS web
 WORKDIR /web
 COPY package*.json ./
 RUN npm ci
+ARG PUBLIC_SITE_URL
+COPY seo seo
 COPY src src
 COPY public public
 COPY index.html vite.config.ts ./
