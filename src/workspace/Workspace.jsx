@@ -53,7 +53,7 @@ function Notifications({account,open}) {
     <div className="desk-panel">
       <strong>Updates</strong>
       {error&&<p role="alert">{error.message}</p>}
-      {data&&<>
+      {visible&&data&&<>
         {data.alerts.map((a,i)=><button key={i} onClick={()=>open(a.book,'activity')}>Smart Canvas · {a.error||a.state}</button>)}
         {data.assignments.map(a=><p key={a.id}>{a.title} · {a.due}</p>)}
         {data.queue.map((q,i)=><button key={i} onClick={()=>open(q.book,q.feature||(q.concept?'learn':'planner'),q)}>{q.kind} · {q.title}</button>)}

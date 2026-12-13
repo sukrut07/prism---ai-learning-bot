@@ -72,7 +72,7 @@ test('Smart Start creates a private path and preserves a completed day', async (
   await expect(page.getByText('1 / 4 reviewed')).toBeVisible();
   await page.getByRole('link', { name: 'Study desk' }).click();
   await expect(page.getByText('Lessons reviewed').locator('b')).toHaveText('1');
-  await page.getByText(/Milestone · Day 1/).click();
+  await page.getByRole("main").getByRole("button",{name:/Milestone · Day 1/}).click();
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Day 1', exact: true }).check();
   await expect(page.getByRole('checkbox', { name: 'Day 1', exact: true })).toBeChecked();

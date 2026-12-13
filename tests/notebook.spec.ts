@@ -21,7 +21,7 @@ test('private notebook from source to export and assessment',async({page})=>{
 
   await openFeature(page,'AI study aid');
   await page.getByLabel('Question or topic').fill('Dijkstra');await page.getByRole('button',{name:'Find source passages',exact:true}).click();
-  await page.getByRole('link',{name:/Page 2/}).first().click();await expect(page.getByText(/Dijkstra finds shortest paths/).last()).toBeVisible();
+  await page.getByRole('link',{name:/Page 2/}).first().click();await expect(page.locator('.record details[open]').getByText(/Dijkstra finds shortest paths/)).toBeVisible();
   await openFeature(page,'Creation studio');
   await page.getByRole('combobox',{name:'Source',exact:true}).selectOption({label:'lecture.txt'});
   await page.getByRole('button',{name:'Create draft'}).click();
