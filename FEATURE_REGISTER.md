@@ -19,7 +19,7 @@ The current and best streaks count distinct local visit dates starting with the 
 
 ## Study Desk and Academy
 
-The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Notebook navigation uses collapsible groups on the left.
+The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Select **+ Create notebook** below the search box to name and open a new private notebook. A search term becomes the suggested title. Cancel or Escape returns to the same search. Notebook navigation uses collapsible groups on the left.
 
 Graph Algorithms includes seven lessons, a prerequisite DAG, editable algorithm playback, two programming exercises, curated media, an eight-slide deck, diagrams, comparison sheets, a week-long schedule and 20 cards. Machine Learning Fundamentals includes four lessons and a regression simulator. Reading status and grading are separate. The public preview is read-only. The account sample can be reset or copied.
 
