@@ -28,7 +28,7 @@ class Lesson(BaseModel):
     text: str
     example: str
     mistake: str
-    simulation: Literal["BFS", "DFS", "Prim", "Dijkstra", "Heap"]
+    simulation: Literal["BFS", "DFS", "Prim", "Dijkstra", "Heap", "Regression"]
     questions: list[Question] = Field(min_length=3)
     cards: list[tuple[str, str]]
     challenge: Challenge | None = None
@@ -80,7 +80,13 @@ class Template(BaseModel):
         return data
 
 
-graphs = Template.model_validate_json(Path(__file__).with_name("templates").joinpath("graphs.json").read_text())
+templates = {}
+for file in Path(__file__).with_name("templates").glob("*.json"):
+    manifest = Template.model_validate_json(file.read_text())
+    if manifest.id in templates:
+        raise ValueError("Template identifiers must be unique")
+    templates[manifest.id] = manifest
+graphs = templates["graphs"]
 
 
 def seed(db, book, template=graphs):

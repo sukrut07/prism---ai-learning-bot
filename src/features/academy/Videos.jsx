@@ -21,7 +21,7 @@ export default function Videos({state,lesson,base,act}){
   const saved=state.saved||{}
   const links=[...curated,...results]
   return <>
-    <p>Follow the weighted graph example to see how {lesson.title} connects to shortest paths.</p>
+    {curated.length>0&&<p>Follow the weighted graph example to see how {lesson.title} connects to shortest paths.</p>}
     {act&&<form onSubmit={search}><div className="fields">
       <label>Language<input name="language" defaultValue="English"/></label>
       <label>Level<select name="level"><option>Beginner</option><option>Advanced</option></select></label>

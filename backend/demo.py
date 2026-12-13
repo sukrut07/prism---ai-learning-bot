@@ -1,6 +1,6 @@
 from io import BytesIO
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import insert
 from reportlab.pdfgen.canvas import Canvas
 from .auth import current
@@ -12,7 +12,7 @@ router=APIRouter(prefix="/api/notebooks")
 from hashlib import sha256
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from .academy import graphs, seed
+from .academy import graphs, templates, seed
 from .db import study
 from .learning import initialize
 
@@ -23,21 +23,25 @@ def preview():
 
 
 @router.post("/demo")
-def demo(user=Depends(current), db=Depends(database)):
-    book = sha256(("academy:" + graphs.id + ":" + user["id"]).encode()).hexdigest()[:32]
+def demo(template: str="graphs", user=Depends(current), db=Depends(database)):
+    academy = templates.get(template)
+    if not academy:
+        raise HTTPException(404, "Template not found.")
+    book = sha256(("academy:" + academy.id + ":" + user["id"]).encode()).hexdigest()[:32]
     existing = db.scalar(select(books.c.title).where(books.c.id == book, books.c.owner == user["id"]))
     if existing:
         return {"id": book, "title": existing}
     try:
-        db.execute(insert(books).values(id=book, owner=user["id"], title=graphs.title))
-        original_pdf(db, book)
-        initialize(db, book, {"path": seed(db, book), "demo": True})
+        db.execute(insert(books).values(id=book, owner=user["id"], title=academy.title))
+        if academy.id == "graphs":
+            original_pdf(db, book)
+        initialize(db, book, {"path": seed(db, book, academy), "demo": True})
         db.commit()
     except IntegrityError:
         db.rollback()
         if not db.scalar(select(study.c.book).join(books).where(study.c.book == book, books.c.owner == user["id"])):
             raise
-    return {"id": book, "title": graphs.title}
+    return {"id": book, "title": academy.title}
 
 
 def original_pdf(db, book):

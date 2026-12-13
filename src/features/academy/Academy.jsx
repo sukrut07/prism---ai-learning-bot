@@ -1,4 +1,4 @@
-import React,{lazy,useState} from 'react'
+import React,{lazy,useState,useRef} from 'react'
 import Tree from './Tree'
 import Simulator from '../../simulations/Simulator'
 import Videos from './Videos'
@@ -29,6 +29,7 @@ function Question({lesson,state,act,tab,busy}){
 }
 
 export default function Academy({state,act,go,book,run,base,initial,duplicate,busy}){
+  const inspector=useRef(null)
   const {path}=state
   const [preview,setPreview]=useState({})
   const [start,setStart]=useState(true)
@@ -61,9 +62,13 @@ export default function Academy({state,act,go,book,run,base,initial,duplicate,bu
     <div className="actions"><strong>{state.demo?'Sample · excluded from academic metrics':path.provenance}</strong>
       {state.demo&&<><button onClick={duplicate}>Make private copy</button>
         <button onClick={()=>{if(window.confirm('Reset sample progress and saved sample files?'))act({action:'reset'})}}>Reset sample</button></>}</div>
-    <Tree {...{path,state,choose}} selected={id}/>
+    <Tree {...{path,state}} choose={key=>{
+      choose(key)
+      inspector.current?.focus({preventScroll:true})
+      inspector.current?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})
+    }} selected={id}/>
     <div className="lesson-layout">
-    <section className="desk-panel lesson">
+    <section ref={inspector} tabIndex={-1} className="desk-panel lesson">
       <small>{lesson.minutes} MIN · {path.title}</small><h2>{lesson.title}</h2>
       <div className="actions">{tabs.map(t=><button key={t} disabled={busy} aria-pressed={t===tab} onClick={()=>choose(id,t)}>{t}</button>)}</div>
       <div key={id+tab}>

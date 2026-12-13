@@ -63,7 +63,7 @@ export default function DashboardPage({open,run,busy,picker,account}){
   const visible=books.filter(b=>!b.archive)
   const latest=visible.find(b=>b.updated)
   const update=(b,action,value)=>run(async()=>{await updateLearning(b.id,b.revision,{action,value});await refetch()})
-  const demo=()=>run(async()=>open((await api('/notebooks/demo','POST')).id,'learn'))
+  const demo=(name)=>run(async()=>open((await api('/notebooks/demo?template='+name,'POST')).id,'learn'))
   const personal=(feature)=>run(async()=>open((await api('/notebooks/default','POST')).id,feature))
   return <div className="overview">
     <div className="section-head"><h1>Study desk.</h1><button className="secondary" onClick={picker}><Plus size={18}/> Notebook</button></div>
@@ -72,7 +72,8 @@ export default function DashboardPage({open,run,busy,picker,account}){
       <section className="academy-card"><div className="eyebrow">PRISM STARTER ACADEMY</div>
         <Network size={60} strokeWidth={1.5}/><h2>Graph Algorithms</h2>
         <p>Follow seven lessons from your first graph to a minimum spanning tree.</p>
-        <button className="action" disabled={busy} onClick={demo}>Explore sample notebook ↗</button></section>
+        <button className="action" disabled={busy} onClick={()=>demo('graphs')}>Explore sample notebook ↗</button>
+        <button className="text-button" onClick={()=>demo('ml')}>Machine Learning Fundamentals ↗</button></section>
     </div>
     {latest&&<button className="resume-strip" onClick={()=>open(latest.id)}><BookOpen/> Continue learning <strong>{latest.title} {latest.lesson&&' / '+latest.lesson} {latest.resume?.tab&&' · '+latest.resume.tab}</strong><ArrowUpRight/></button>}
     <div className="stats">{[[metrics.assessed,'Concepts assessed'],[metrics.checks?Math.round(metrics.correct*100/metrics.checks)+'%':'—','Independent accuracy'],[metrics.reviewed,'Lessons reviewed'],[Math.floor(metrics.seconds/60)+'m','Focus time'],[weekly.length,'Activities · last 7 days']].map(([v,label])=><div key={label}><b>{v}</b>{label}</div>)}</div>

@@ -1,0 +1,196 @@
+{
+  "id": "ml",
+  "version": 1,
+  "title": "Machine Learning Fundamentals",
+  "subject": "Machine learning",
+  "description": "From fitting a line to a single neuron.",
+  "difficulty": "Beginner",
+  "provenance": "Original PRISM Starter Academy examples",
+  "completion": "Review all four lessons.",
+  "lessons": [
+    {
+      "id": "regression",
+      "title": "Linear regression",
+      "requires": [],
+      "minutes": 20,
+      "objective": "Predict a number from an input.",
+      "text": "A feature x describes an example. Its label y is the target. A line predicts ŷ = wx + b. The slope w changes the prediction per unit of x. The bias b sets the prediction at zero.",
+      "example": "With w = 2 and b = 1, three hours of study predicts a score of 7 in a toy data set.",
+      "mistake": "A fitted association alone cannot establish causation.",
+      "simulation": "Regression",
+      "questions": [
+        {
+          "prompt": "Predict at x = 2 with w = 3 and b = 1.",
+          "answer": 7,
+          "reason": "Multiply 3 by 2, then add 1."
+        },
+        {
+          "prompt": "At x = 4, w = 2, b = 3, what is the prediction?",
+          "answer": 11,
+          "reason": "2 × 4 + 3 = 11."
+        },
+        {
+          "prompt": "What is the prediction at zero with bias 6?",
+          "answer": 6,
+          "reason": "The slope term vanishes."
+        }
+      ],
+      "cards": [
+        [
+          "Feature",
+          "An input variable."
+        ],
+        [
+          "Bias",
+          "The intercept of the fitted line."
+        ]
+      ]
+    },
+    {
+      "id": "loss",
+      "title": "Loss functions",
+      "requires": [
+        "regression"
+      ],
+      "minutes": 20,
+      "objective": "Calculate mean squared error.",
+      "text": "Subtract the label from each prediction. Square each residual to prevent positive and negative errors from cancelling. Average the squares to obtain mean squared error (MSE).",
+      "example": "Errors of −2 and 4 give (4 + 16) / 2 = 10.",
+      "mistake": "A single large residual can dominate MSE.",
+      "simulation": "Regression",
+      "questions": [
+        {
+          "prompt": "An error of −3 contributes what squared error?",
+          "answer": 9,
+          "reason": "Square the error."
+        },
+        {
+          "prompt": "What is the MSE for errors 1 and 3?",
+          "answer": 5,
+          "reason": "Average 1 and 9."
+        },
+        {
+          "prompt": "What is the MSE for errors −4 and 4?",
+          "answer": 16,
+          "reason": "Both squared errors are 16."
+        }
+      ],
+      "cards": [
+        [
+          "MSE",
+          "Mean of squared residuals."
+        ],
+        [
+          "Perfect training fit",
+          "Zero training error can coexist with poor generalization."
+        ]
+      ]
+    },
+    {
+      "id": "descent",
+      "title": "Gradient descent",
+      "requires": [
+        "loss"
+      ],
+      "minutes": 20,
+      "objective": "Update a parameter in the direction of lower loss.",
+      "text": "A gradient measures how loss changes as a parameter moves. Subtract the learning rate times the gradient from the parameter. Recompute after each step.",
+      "example": "At weight 5 with gradient 4 and learning rate 0.5, the next weight is 3.",
+      "mistake": "An excessive learning rate can cause divergence.",
+      "simulation": "Regression",
+      "questions": [
+        {
+          "prompt": "Weight 3, gradient 2, rate 1. New weight?",
+          "answer": 1,
+          "reason": "3 − 2 = 1."
+        },
+        {
+          "prompt": "Weight 8, gradient 6, rate 0.5. New weight?",
+          "answer": 5,
+          "reason": "8 − 3 = 5."
+        },
+        {
+          "prompt": "Weight 3, gradient −2, rate 1. New weight?",
+          "answer": 5,
+          "reason": "Subtracting a negative gradient raises the weight."
+        }
+      ],
+      "cards": [
+        [
+          "Learning rate",
+          "Scale of each update."
+        ],
+        [
+          "Gradient",
+          "Vector of partial derivatives."
+        ]
+      ]
+    },
+    {
+      "id": "networks",
+      "title": "Neural networks",
+      "requires": [
+        "descent"
+      ],
+      "minutes": 20,
+      "objective": "Evaluate a rectified linear unit.",
+      "text": "A neuron sums weighted inputs and a bias before applying an activation. ReLU returns max(0, z). Chaining layers with nonlinear activations can model relationships that a single line cannot.",
+      "example": "A neuron with input 3, weight −2 and bias 1 produces ReLU(−5) = 0.",
+      "mistake": "Stacking affine layers alone still gives an affine map.",
+      "simulation": "Regression",
+      "questions": [
+        {
+          "prompt": "What is ReLU(−4)?",
+          "answer": 0,
+          "reason": "Negative inputs become zero."
+        },
+        {
+          "prompt": "What is ReLU(3 × 2 − 1)?",
+          "answer": 5,
+          "reason": "Keep the positive value."
+        },
+        {
+          "prompt": "What is ReLU(2 × −4 + 3)?",
+          "answer": 0,
+          "reason": "The preactivation is −5."
+        }
+      ],
+      "cards": [
+        [
+          "ReLU",
+          "Maximum of zero and its input."
+        ],
+        [
+          "Hidden layer",
+          "Intermediate transformation between inputs and outputs."
+        ]
+      ]
+    }
+  ],
+  "resources": [],
+  "artifacts": [
+    {
+      "kind": "roadmap",
+      "title": "Four days of machine learning",
+      "concept": "regression",
+      "sections": [
+        {
+          "heading": "Linear regression",
+          "text": "Predict a number from an input."
+        },
+        {
+          "heading": "Loss functions",
+          "text": "Calculate mean squared error."
+        },
+        {
+          "heading": "Gradient descent",
+          "text": "Update a parameter in the direction of lower loss."
+        },
+        {
+          "heading": "Neural networks",
+          "text": "Evaluate a rectified linear unit."
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import insert, update, select
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field
-from .academy import graphs
+from .academy import graphs, templates
 from .db import books, database, items, study
 from .notebooks import notebook, entry
 from .practice import mastery
@@ -51,7 +51,7 @@ class Action(BaseModel):
     key: str = Field(default="", max_length=200)
 
 
-def assess(state, lesson, body):
+def assess(state, lesson, body, template):
     if body.answer is None:
         raise HTTPException(422, "Supply a whole number.")
     history = state.setdefault("history", [])
@@ -76,7 +76,7 @@ def assess(state, lesson, body):
             event["advice"] = ("Check the prerequisite before retrying." if target != lesson.id
                                else "Review the worked example, then try a different question.")
         else:
-            ready = [l.id for l in graphs.lessons if not progress.get(l.id, {}).get("correct")
+            ready = [l.id for l in template.lessons if not progress.get(l.id, {}).get("correct")
                      and all(progress.get(p, {}).get("correct") for p in l.requires)]
             event["next"] = next(iter(ready), lesson.id)
             event["advice"] = "Try the next available check." if ready else "Revisit this concept at revision time."
@@ -146,11 +146,12 @@ def change(book: str, body: Action, owned=Depends(notebook), db=Depends(database
         elif action == "review" and body.concept:
             reviewed = state.setdefault("reviewed", {})
             reviewed.setdefault(body.concept, int(time.time()))
-        elif action in ("practice", "check") and path.get("id") == graphs.id:
-            lesson = next((l for l in graphs.lessons if l.id == body.concept), None)
+        elif action in ("practice", "check") and path.get("id") in templates:
+            template = templates[path["id"]]
+            lesson = next((l for l in template.lessons if l.id == body.concept), None)
             if not lesson:
                 raise HTTPException(422, "Choose a graph lesson.")
-            assess(state, lesson, body)
+            assess(state, lesson, body, template)
         else:
             raise HTTPException(422, "Choose a supported lesson activity.")
     return save(db, book, state)

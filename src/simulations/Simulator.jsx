@@ -1,3 +1,4 @@
+import Regression from './Regression'
 import React, {useEffect, useMemo, useState} from 'react'
 import {simulate} from './graph'
 
@@ -58,6 +59,7 @@ export default function Simulator({algorithm, saved, onSave}){
     const timer=setTimeout(()=>setInput(prev=>({...prev,step:prev.step+1})),1100/speed)
     return ()=>clearTimeout(timer)
   },[playing,step,speed,last])
+  if(algorithm==='Regression')return <Regression/>
   if(algorithm==='Heap')return <Heap/>
   const frame=trace.frames?.[step]
   const points=Object.fromEntries((trace.nodes||[]).map((v,i)=>{
