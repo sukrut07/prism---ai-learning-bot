@@ -28,7 +28,7 @@ def test_public_previews_and_redirects(site):
 
 
 def test_private_shell_and_api_are_noindex(site):
-    for path in ["/workspace", "/login", "/notebooks", "/notebooks/abc/notes", "/local/practice", "/capture"]:
+    for path in ["/app.html", "/workspace", "/login", "/notebooks", "/notebooks/abc/notes", "/local/practice", "/capture"]:
         response = site.get(path + "?book=private")
         assert response.text == "app.html"
         assert response.headers["x-robots-tag"] == "noindex, nofollow"

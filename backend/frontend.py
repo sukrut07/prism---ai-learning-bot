@@ -24,7 +24,7 @@ def frontend(path: str, request: Request):
 
     if path in PUBLIC:
         filename = PUBLIC[path]
-    elif APP_ROUTE.fullmatch(path):
+    elif path == "app.html" or APP_ROUTE.fullmatch(path):
         filename = "app.html"
     elif path.startswith("api/") or path.endswith(".html"):
         raise HTTPException(404, "Route not found.")
