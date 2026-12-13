@@ -1,0 +1,5 @@
+# Database
+
+Run `python -m alembic upgrade head` from the repository root with DATABASE_URL set. Revision 001_workspace defines users, sessions, notebooks and entries. Revision 002_jobs adds durable job state and leases. Both migrations were applied to the local SQLite database. PostgreSQL deployment testing is pending.
+
+Account passwords are Argon2 hashes. Only session-token digests are stored. Notebooks have an owner. Entries store typed JSON payloads and an integer revision. Artifact history, sources, recall sets, questions and attempts all reference their notebook. Capture grants store a token digest and expiry. Jobs include a notebook-scoped idempotency key, attempt count, lease, result and status.

@@ -1,0 +1,20 @@
+# Deployment
+
+## Local and container operation
+
+Follow README.md for the tested local path. Use Python 3.11, the backend requirements and Node 24. Install Tesseract for image OCR, and FFmpeg plus eSpeak NG or macOS speech for narration. Start the API and worker with the same database and provider configuration.
+
+For Compose, copy .env.example to .env, set a random URL-safe POSTGRES_PASSWORD and set FRONTEND_URL to the exact external origin. Run `docker compose up --build`. The web process migrates the database before startup. The worker waits for web health. The default bind is localhost:8000. Put TLS and request-size limits in front of it for remote use, and set COOKIE_SECURE=1. Docker was unavailable in the verification environment.
+
+## Hosting and provider references
+
+- The Dockerfile provides one web image for the SPA and API and a second process command, `python -m backend.worker`, for jobs. Use the platform secret manager for credentials. [Render FastAPI guide](https://render.com/docs/deploy-fastapi)
+- A static frontend deployment needs SPA fallback and an explicit same-origin /api proxy to the deployed backend. [Vercel Vite guide](https://vercel.com/docs/frameworks/frontend/vite)
+- DATABASE_URL accepts a SQLAlchemy PostgreSQL URL with the psycopg driver. Managed Supabase PostgreSQL is an option. Supabase Auth and Storage are separate future integrations. [Supabase database connections](https://supabase.com/docs/guides/database/connecting-to-postgres)
+- Configure GEMINI_API_KEY and GEMINI_MODEL on both API and worker. Choose a model available to your project. [Gemini API](https://ai.google.dev/api/generate-content)
+- Configure YOUTUBE_API_KEY with YouTube Data API v3 enabled. [YouTube search](https://developers.google.com/youtube/v3/docs/search/list)
+- Configure CODE_RUNNER_URL and, where applicable, CODE_RUNNER_TOKEN for a separate, privately administered, nonprivileged Judge0 CE deployment. It must enforce limits, network isolation and synchronous submissions. [Judge0 API](https://ce.judge0.com/)
+- GitHub public contents and Crossref metadata use host-specific read endpoints. [GitHub contents API](https://docs.github.com/en/rest/repos/contents) · [Crossref API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
+- Google Drive and Calendar OAuth need project registration, consent, encrypted token storage and revocation. These integrations are planned. [Drive authorization](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Calendar authorization](https://developers.google.com/workspace/calendar/api/auth)
+
+The local worker uses SQL leases, so Redis credentials are unnecessary for this implementation. Embedding, object-storage and OAuth environment variables have no active consumers. No public deployment has been provisioned.

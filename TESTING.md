@@ -1,0 +1,14 @@
+# Testing
+
+Run from the repository root after installing the frontend and backend dependencies.
+
+```sh
+.venv/bin/python -m pytest -q backend/tests
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run e2e
+```
+
+Playwright uses an installed Chrome and expects the Vite frontend at 127.0.0.1:5173 and the API at 127.0.0.1:8765. Run it against a development or test database. The browser test creates a unique account and notebook. Pytest uses temporary databases. Provider fixtures validate success and failure handling independently of live accounts.
