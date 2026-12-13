@@ -10,3 +10,7 @@
 | Planned | Semantic/vector retrieval, streamed tutoring, full academic profile and onboarding, rich canvas layout and chart editing, calibrated or trained ML models, broader exam subjects, full science simulation library, Google Drive/Calendar and private GitHub OAuth, general cross-device offline reconciliation, production deployment and operational load tests |
 
 The dashboard notetaker supports multiple private plain-text notes per account. Students can create, manually save, reopen and edit a note without creating a notebook.
+
+The signed-in dashboard now keeps the tutor, source imports, notetaker, exports, editable roadmaps, recall, labs and assessments on one page. A private default notebook is created on first use. The document converter exports all extracted passages to a text-based PDF. The topic-based roadmap builder works without an AI key. Timer modes include focus, short and long breaks, custom countdown and stopwatch, with browser persistence per account.
+
+PRISM classrooms use invite codes. Hosts can save a Google Meet URL for members. Google handles creation and admission to the actual call.

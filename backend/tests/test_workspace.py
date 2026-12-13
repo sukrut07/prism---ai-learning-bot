@@ -190,3 +190,33 @@ def test_private_dashboard_notes(client):
     account(client)
     assert client.get("/api/notes").json()==[]
     assert client.put(path,json={**draft,"revision":2}).status_code==409
+
+def test_classes_members_and_meeting_permissions(client):
+    host=account(client)
+    room=client.post('/api/classrooms',json={'name':'Revision club'}).json()['id']
+    own=client.get('/api/classrooms').json()[0]
+    assert own['host'] and own['invite']
+    url='/api/classrooms/'+room+'/meeting'
+    assert client.put(url,json={'meet':'https://example.org'}).status_code==422
+    meeting='https://meet.google.com/abc-defg-hij'
+    assert client.put(url,json={'meet':meeting}).is_success
+    account(client)
+    assert client.get('/api/classrooms').json()==[]
+    assert client.post('/api/classrooms/join',json={'code':own['invite']}).is_success
+    joined=client.get('/api/classrooms').json()[0]
+    assert joined['meet']==meeting and not joined['invite'] and not joined['host']
+    assert client.put(url,json={'meet':''}).status_code==404
+
+def test_dashboard_desk_plan_and_pdf(client):
+    from pypdf import PdfReader
+    account(client)
+    b=client.post('/api/notebooks/default').json()['id']
+    assert client.post('/api/notebooks/default').json()['id']==b
+    base='/api/notebooks/'+b
+    plan=client.post(base+'/study-plan',json={'goal':'Graphs','topics':'Nodes\nEdges','days':4}).json()
+    assert len(plan['content']['sections'])==4 and 'Edges' in plan['content']['sections'][-1]['text']
+    source=client.post(base+'/sources',files={'file':('test.txt',b'A graph contains vertices.')}).json()
+    path=base+'/sources/'+source['id']+'/pdf'
+    assert 'A graph contains vertices' in PdfReader(BytesIO(client.get(path).content)).pages[0].extract_text()
+    account(client)
+    assert client.get(path).status_code==404

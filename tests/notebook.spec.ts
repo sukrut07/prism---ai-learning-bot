@@ -3,19 +3,19 @@ import {randomUUID} from 'node:crypto';
 test('private notebook from source to export and assessment',async({page})=>{
   await page.goto('/workspace');await page.getByRole('button',{name:'Create an account'}).click();
   await page.getByLabel('Username').fill('test_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
-  await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByText('Create DSA demo notebook').click();
-  await expect(page.getByRole('heading',{name:'Data Structures & Algorithms (demo)'})).toBeVisible();
+  await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByText('Manage notebooks').click();await page.getByText('Create DSA demo notebook').click();
+  await expect(page.getByLabel('Active notebook').locator('option:checked')).toHaveText('Data Structures & Algorithms (demo)');
   await page.getByLabel('Document ·').setInputFiles({name:'lecture.txt',mimeType:'text/plain',buffer:Buffer.from('Refraction occurs when light enters a different medium.')});
   await page.getByRole('button',{name:'Add source'}).click();await expect(page.getByRole('heading',{name:'lecture.txt'})).toBeVisible();
-  await page.getByRole('link',{name:'Tutor & research'}).click();
+
   await page.getByLabel('Question or topic').fill('Dijkstra');await page.getByRole('button',{name:'Find source passages'}).click();
   await page.getByRole('link',{name:/Page 2/}).click();await expect(page.getByText(/Dijkstra finds shortest paths/).last()).toBeVisible();
-  await page.getByRole('link',{name:'Creation studio'}).click();await page.getByRole('button',{name:'Create draft'}).click();
+  await page.getByRole('button',{name:'Create draft'}).click();
   await page.getByText('Edit and export').click();await page.getByLabel('Heading 1',{exact:true}).fill('Graph paths');await page.getByRole('button',{name:'Save edits'}).click();
   await expect(page.getByRole('button',{name:'Create draft'})).toBeEnabled();
   if(!await page.getByText('Download saved PPTX').isVisible())await page.getByText('Edit and export').click();
   const download=page.waitForEvent('download');await page.getByText('Download saved PPTX').click();expect((await download).suggestedFilename()).toMatch(/\.pptx$/);
-  await page.getByRole('link',{name:'Learning GPS'}).click();await page.getByRole('button',{name:'Generate question'}).click();await page.getByLabel('Distance',{exact:true}).fill('99');await page.getByRole('button',{name:'Check answer'}).click();await expect(page.getByText(/Review this concept/)).toBeVisible();
+  await page.getByRole('button',{name:'Generate question'}).click();await page.getByLabel('Distance',{exact:true}).fill('99');await page.getByRole('button',{name:'Check answer'}).click();await expect(page.getByText(/Review this concept/)).toBeVisible();
   await page.setViewportSize({width:390,height:844});await page.reload();await expect(page.getByText(/Review this concept/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
@@ -32,4 +32,26 @@ test('dashboard notes persist and can be reopened and edited',async({page})=>{
   await page.reload();await page.getByLabel('Saved notes').selectOption({label:'Lecture one'});
   await expect(body).toHaveValue('A first idea');await body.fill('Revised idea');await page.getByRole('button',{name:'Save note'}).click();
   await expect(page.getByText('Note saved.')).toBeVisible();await page.reload();await expect(body).toHaveValue('Revised idea');
+});
+
+test('dashboard timer, roadmap and classroom work inline',async({page})=>{
+  await page.goto('/login');await page.getByRole('button',{name:'Create an account'}).click();
+  await page.getByLabel('Username').fill('desk_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
+  await page.getByRole('button',{name:'Create account',exact:true}).click();
+  await page.getByLabel('Learning goal').fill('Graph theory');
+  await page.getByLabel('Topics in study order').fill('Vertices\nEdges');
+  await page.getByRole('button',{name:'Create roadmap'}).click();
+  await expect(page.getByRole('heading',{name:'Graph theory'})).toBeVisible();
+  await page.getByLabel('Timer mode').selectOption('Stopwatch');
+  await page.getByRole('button',{name:'Start',exact:true}).click();
+  await expect(page.getByRole('timer')).not.toHaveText('00:00');
+  await page.reload();await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  await page.getByLabel('Classroom name').fill('Friday study');
+  await page.getByRole('button',{name:'Create classroom'}).click();
+  await expect(page.getByRole('heading',{name:'Friday study'})).toBeVisible();
+  await page.getByText('Manage Google Meet').click();await page.getByLabel('Google Meet link').fill('https://meet.google.com/abc-defg-hij');
+  await page.getByRole('button',{name:'Save meeting link'}).click();
+  await expect(page.getByRole('link',{name:'Join Google Meet'})).toHaveAttribute('href','https://meet.google.com/abc-defg-hij');
+  expect(new URL(page.url()).pathname).toBe('/workspace');
 });

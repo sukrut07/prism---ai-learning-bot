@@ -5,3 +5,5 @@ Run `python -m alembic upgrade head` from the repository root with DATABASE_URL 
 Account passwords are Argon2 hashes. Only session-token digests are stored. Notebooks have an owner. Entries store typed JSON payloads and an integer revision. Artifact history, sources, recall sets, questions and attempts all reference their notebook. Capture grants store a token digest and expiry. Jobs include a notebook-scoped idempotency key, attempt count, lease, result and status.
 
 Revision 003_dashboard_notes adds account-owned titles, text and revision counters for dashboard notes.
+
+Revision 004_classrooms adds owner-managed PRISM classrooms and a membership table with unique classroom/user pairs. Meeting links are available to classroom members. Notebook and note ownership are independent of classroom membership.
