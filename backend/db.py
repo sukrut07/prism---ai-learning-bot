@@ -25,7 +25,7 @@ items = Table("entries", meta, Column("id", String(64), primary_key=True),
               Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False),
               Column("kind", String(40), nullable=False), Column("title", String(200), nullable=False),
               Column("content", JSON, nullable=False), Column("revision", Integer, nullable=False),
-              Column("created", Integer, nullable=False))
+              Column("created", BigInteger, nullable=False))
 Index("entry_lookup", items.c.book, items.c.kind, items.c.created)
 
 def database():
