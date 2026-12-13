@@ -7,3 +7,5 @@ Local smoke checks rendered short WAV and MP4 files and extracted text from an i
 The dashboard-notes release passed nine backend tests, two frontend unit tests, two browser workflows, lint, type checks and the production build. Tests checked interrupted-create retries, stale revisions, cross-account access, creating two notes and preserving edited text across reloads.
 
 Unified dashboard verification passed 11 API tests, two unit tests, three Chrome workflows, lint, type checks and the production build. The new coverage includes full-source PDF reading, roadmap creation, repeated default notebook requests, class membership and host-only meeting updates, and timer continuity after refresh. Browser tests verified the saved Meet destination without starting an external meeting.
+
+The feature-panel release passed 11 backend tests, two frontend tests, three browser workflows, lint, type checks and the production build. A Chrome smoke check verified the panel's right-hand position, coloured grid pixels beneath the pointer, and tool selection and panel collapse at mobile width.

@@ -14,3 +14,5 @@ The dashboard notetaker supports multiple private plain-text notes per account. 
 The signed-in dashboard now keeps the tutor, source imports, notetaker, exports, editable roadmaps, recall, labs and assessments on one page. A private default notebook is created on first use. The document converter exports all extracted passages to a text-based PDF. The topic-based roadmap builder works without an AI key. Timer modes include focus, short and long breaks, custom countdown and stopwatch, with browser persistence per account.
 
 PRISM classrooms use invite codes. Hosts can save a Google Meet URL for members. Google handles creation and admission to the actual call.
+
+The dashboard has a collapsible right-hand feature panel and a stationary, colour-reactive background grid. Selecting a feature opens it in the main workspace. The URL records the selected feature for refresh and browser navigation. On small screens the feature list opens from the right and closes after selection.
