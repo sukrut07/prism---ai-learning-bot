@@ -12,7 +12,7 @@ function status(state,l){
 }
 
 export default function Tree({path,state,selected,choose}){
-  const [list,setList]=useState(()=>matchMedia('(max-width:760px)').matches)
+  const [list,setList]=useState(()=>path.lessons.length>10||matchMedia('(max-width:760px)').matches)
   const [query,setQuery]=useState('')
   const [collapsed,setCollapsed]=useState([])
   const {nodes,edges}=useMemo(()=>{

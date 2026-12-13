@@ -40,6 +40,8 @@ function Shell({client}){
     return()=>window.removeEventListener('keydown',key)
   },[authError,navigate])
   function open(book,feature,initial={}){
+    client.invalidateQueries({queryKey:['books']})
+    client.invalidateQueries({queryKey:['dashboard'],refetchType:'none'})
     setPalette(false);setError('')
     const next=new URLSearchParams({book})
     if(feature)next.set('feature',feature)

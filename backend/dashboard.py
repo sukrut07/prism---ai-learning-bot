@@ -3,11 +3,11 @@ from datetime import date
 from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import insert, select
+from sqlalchemy import insert, select, update
 from .auth import current
 from .db import books, database, items, study, assignments, classrooms, members, jobs
-from .learning import initialize
-from .notebooks import entry
+from .learning import initialize, read_state, save
+from .notebooks import entry, notebook
 
 router = APIRouter(prefix="/api")
 
@@ -20,9 +20,11 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
     library, queue, weekly = [], [], []
     now = int(time.time())
     metrics = dict(assessed=0, correct=0, checks=0, reviewed=0, seconds=0)
+    states = {}
     for row in rows:
         data = row["data"] or {}
         book = row["id"]
+        states[book] = data
         path = data.get("path") or {}
         lessons = {l["id"]: l for l in path.get("lessons", [])}
         resume = data.get("resume", {})
@@ -51,8 +53,16 @@ def dashboard(user=Depends(current), db=Depends(database), offset: int = Query(0
         queue.extend(dict(**t, book=book) for t in data.get("tasks", []) if not t.get("done"))
     active = [b["id"] for b in library if not b["archive"] and not b["demo"]]
     records = items.c.book.in_(active)
-    for row in db.execute(select(items).where(records, items.c.kind.in_(["recall", "question", "attempt"]))).mappings():
+    for row in db.execute(select(items).where(records, items.c.kind.in_(["recall", "question", "attempt", "roadmap"]))).mappings():
         content = row["content"]
+        if row["kind"] == "roadmap":
+            state = states[row["book"]]
+            completed = state.get("completed", [])
+            for i, section in enumerate(content.get("sections", [])):
+                if f"{row['id']}-{i}" not in completed:
+                    queue.append(dict(book=row["book"], title=section["heading"], kind="Milestone",
+                                      feature="roadmap", key=row["id"], minutes=(state.get("path") or {}).get("preferences",{}).get("minutes",25)))
+                    break
         if row["kind"] == "attempt":
             metrics["correct"] += int(content["correct"])
             metrics["checks"] += 1
@@ -137,6 +147,8 @@ def milestones(plan):
         title = ", ".join(topics[start:end])
         task = ("Build a small project and explain one design choice." if day == plan.days-1 else
                 "Reconstruct yesterday’s example from memory." if day else "List what you already know and identify two unfamiliar terms.")
+        if day == 0 and plan.knowledge.strip():
+            task += f" Connect this to your prior knowledge of {plan.knowledge}."
         result.append(dict(title=title, text=f"{task} Study {title} using {plan.resource.lower()} in {plan.language}.",
             example=f"Work through one example of {title}. Change an input, predict the result and check against your source.",
             objective=f"Without notes, explain {title} in your own words. Connect it to {plan.goal}."))
@@ -156,8 +168,42 @@ def plan(body: Plan, user=Depends(current), db=Depends(database)):
     path = dict(id="plan", title=body.topic, description=body.goal, lessons=lessons, resources=[],
                 provenance="Gemini" if body.ai else "Local study outline", preferences=body.model_dump())
     initialize(db, book, {"path": path})
-    entry(db, book, "roadmap", body.topic, {"sections":[dict(heading=f"Day {i+1}",text=l["title"]+" · "+l["objective"])
+    entry(db, book, "roadmap", body.topic, {"planned":True,"sections":[dict(heading=f"Day {i+1}",text=l["title"]+" · "+l["objective"])
                                                         for i,l in enumerate(lessons)]})
     db.commit()
     return {"id":book}
 
+
+class Regenerate(BaseModel):
+    revision: int = Field(ge=1)
+    goal: str = Field(min_length=1, max_length=200, pattern=r"\S")
+
+
+@router.post("/notebooks/{book}/replan")
+def replan(book: str, body: Regenerate, owned=Depends(notebook), db=Depends(database)):
+    state=read_state(db,book)
+    path=state.get("path") or {}
+    if state["revision"]!=body.revision or path.get("id")!="plan":
+        raise HTTPException(409, "Open the latest version of a Smart Start plan.")
+    row=next((r for r in db.execute(select(items).where(items.c.book==book,items.c.kind=="roadmap")
+              .order_by(items.c.created)).mappings() if r["content"].get("planned")),None)
+    if not row:
+        raise HTTPException(404,"Roadmap missing.")
+    plan=Plan.model_validate({**path["preferences"],"goal":body.goal})
+    try:
+        replacement=milestones(plan)
+    except ValueError:
+        raise HTTPException(502,"Unable to validate the replacement plan.")
+    content=row["content"]
+    entry(db,book,"version",row["title"],{"artifact":row["id"],"revision":row["revision"],"snapshot":content})
+    for i,lesson in enumerate(path["lessons"]):
+        if lesson["id"] in state.get("reviewed",{}) or f"{row['id']}-{i}" in state.get("completed",[]):
+            continue
+        lesson.update(replacement[i])
+        content["sections"][i]["text"]=lesson["title"]+" · "+lesson["objective"]
+    path.update(preferences=plan.model_dump(),description=body.goal)
+    changed=db.execute(update(items).where(items.c.id==row["id"],items.c.revision==row["revision"])
+                       .values(content=content,revision=row["revision"]+1))
+    if not changed.rowcount:
+        raise HTTPException(409,"The roadmap changed while planning. Refresh and retry.")
+    return save(db,book,state)

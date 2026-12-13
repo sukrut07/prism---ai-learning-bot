@@ -80,6 +80,15 @@ export default function NotebookPage({id,feature,initial,client,account,open,run
       <div className="dashboard-stream">
         {active==='learn'&&<Academy {...{state,book,act,go,base,initial,busy}} run={mutate}
           duplicate={()=>run(async()=>open((await api(base+'/duplicate','POST')).id))}/>}
+        {active==='roadmap'&&state.path?.id==='plan'&&<form className="desk-panel" onSubmit={e=>{
+          e.preventDefault()
+          const goal=new FormData(e.target).get('goal')
+          mutate(async()=>{
+            const next=await api(base+'/replan','POST',{goal,revision:state.revision})
+            client.setQueryData(['learning',id],next)
+          })
+        }}><h2>Adapt the study plan</h2><label>Updated goal<input name="goal" defaultValue={state.path.description} required maxLength="200"/></label>
+          <button disabled={busy} className="secondary">Regenerate unfinished days</button></form>}
         {active==='planner'&&<Planner {...{state,act}}/>}
         {active==='timer'&&<StudyTimer account={account.name} state={state} act={act}/>}
         {active==='notes'&&<Notetaker book={id} initial={initial}/>}
