@@ -1,8 +1,9 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { Moon, Search, Sun } from 'lucide-react';
+import { Bell, Moon, Search, Sun } from 'lucide-react';
 import { api } from './api';
+import { loadDashboard } from '../shared/study';
 import DeskBackdrop from './DeskBackdrop';
 import NotebookPicker from './NotebookPicker';
 import DashboardPage from '../features/dashboard/DashboardPage';
@@ -42,6 +43,26 @@ export default function Workspace() {
   );
 }
 
+function Notifications({account,open}) {
+  const [visible,setVisible]=useState(false);
+  const {data,error}=useQuery({
+    queryKey:['dashboard',account.name,0],queryFn:()=>loadDashboard(0),enabled:visible
+  });
+  return <details className="notifications" onToggle={e=>setVisible(e.currentTarget.open)}>
+    <summary aria-label="Notifications"><Bell size={18}/></summary>
+    <div className="desk-panel">
+      <strong>Updates</strong>
+      {error&&<p role="alert">{error.message}</p>}
+      {data&&<>
+        {data.alerts.map((a,i)=><button key={i} onClick={()=>open(a.book,'activity')}>Smart Canvas · {a.error||a.state}</button>)}
+        {data.assignments.map(a=><p key={a.id}>{a.title} · {a.due}</p>)}
+        {data.queue.map((q,i)=><button key={i} onClick={()=>open(q.book,q.feature||(q.concept?'learn':'planner'),q)}>{q.kind} · {q.title}</button>)}
+        {!data.alerts.length&&!data.queue.length&&!data.assignments.length&&<p>All caught up.</p>}
+      </>}
+    </div>
+  </details>;
+}
+
 function Shell({ client }) {
   const navigate = useNavigate(),
     location = useLocation(),
@@ -59,7 +80,7 @@ function Shell({ client }) {
     enabled: !!account && palette,
   });
   useEffect(() => {
-    if (authError?.status === 401) navigate('/login', { replace: true });
+    if (authError?.status === 401) navigate('/login', { replace: true, state:{returnTo:location.pathname+location.search} });
     const key = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -118,6 +139,7 @@ function Shell({ client }) {
             Study desk
           </Link>
         )}
+        {account&&<Notifications account={account} open={open}/>}
         <button onClick={props.picker}>
           <Search size={16} /> {id ? 'Switch notebook' : 'Find'} ⌘K
         </button>

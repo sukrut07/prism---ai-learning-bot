@@ -1,4 +1,10 @@
 export interface Notebook {id: string; title: string}
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public details: unknown) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
 export async function api<T = unknown>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const form = data instanceof FormData;
   const response = await fetch('/api' + path, {
@@ -8,7 +14,12 @@ export async function api<T = unknown>(path: string, method = 'GET', data?: unkn
   });
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    throw Object.assign(new Error(typeof result.detail === 'string' ? result.detail : 'Request failed. Check your input and try again.'), {status:response.status});
+    const detail = result.detail;
+    const field = Array.isArray(detail) ? detail[0] : undefined;
+    const message = typeof detail === 'string' ? detail : field?.msg
+      ? [field.loc?.at(-1),field.msg].filter(Boolean).join(' · ')
+      : 'Request failed. Check your input and try again.';
+    throw new ApiError(response.status, message, detail);
   }
   return response.json();
 }

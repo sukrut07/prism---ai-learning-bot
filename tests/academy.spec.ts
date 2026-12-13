@@ -82,3 +82,15 @@ test('Smart Start creates a private path and preserves a completed day', async (
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'Day 1', exact: true })).toBeChecked();
 });
+
+test('local recall remains usable without an account', async ({page})=>{
+  await page.goto('/local/library');
+  await page.getByLabel('Title').fill('Test recall');
+  await page.getByLabel(/Notes/).fill('Edge: A link between two vertices');
+  await page.getByRole('button',{name:'Save study set'}).click();
+  await page.locator('.set-row').filter({hasText:'Test recall'}).getByRole('button').click();
+  await page.getByRole('button',{name:'Reveal answer'}).click();
+  await expect(page.getByText('A link between two vertices')).toBeVisible();
+  await page.getByRole('button',{name:/Got it/}).click();
+  await expect(page.getByText('Session complete.')).toBeVisible();
+});

@@ -384,3 +384,9 @@
 .calendar-grid article p {
   margin: 4px 0;
 }
+
+.notifications {position:relative}
+.notifications summary {display:grid;place-items:center;width:36px;height:36px;border:1px solid;border-radius:4px}
+.notifications .desk-panel {position:absolute;right:0;top:44px;width:min(340px,88vw);max-height:60vh;overflow:auto;z-index:6;box-shadow:4px 4px var(--ink)}
+.notifications button {margin-top:8px;display:block;text-align:left;overflow-wrap:anywhere}
+@media(max-width:760px){.notifications .desk-panel{position:fixed;right:6vw;top:112px}}

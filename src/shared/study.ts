@@ -38,7 +38,7 @@ interface Dashboard {
   resources: {book:string; concept:string; reason:string; title:string}[];
   assignments: {id:string; title:string; material:string; due:string}[];
   alerts: {book:string; state:string; error?:string}[];
-  queue: { book: string; title: string; kind: string; minutes?: number; due?: string }[];
+  queue: { book: string; title: string; kind: string; feature?: string; concept?:string; minutes?: number; due?: string }[];
 }
 export const loadDashboard = (offset = 0) => api<Dashboard>('/dashboard?offset=' + offset);
 export const updateLearning = (book: string, revision: number, action: StudyAction) =>
