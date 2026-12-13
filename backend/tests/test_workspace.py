@@ -323,3 +323,30 @@ def test_partial_canvas_preserves_valid_results(client,monkeypatch):
     monkeypatch.setattr(canvas,"generate",lambda *_:{"blocks":[{"type":"simulation","algorithm":"Prim"}]})
     result=client.post(p+"/canvas",json={"prompt":"Two tasks"}).json()["content"]
     assert len(result["outputs"])==2 and not result["failures"]
+
+
+def test_replan_keeps_completed_tasks_and_learning_state(client):
+    account(client)
+    plan=client.post("/api/plans",json={"topic":"Java","goal":"first","days":4,"minutes":25}).json()
+    path="/api/notebooks/"+plan["id"]
+    client.patch(path+"/learning",json={"revision":1,"action":"review","concept":"0"}).raise_for_status()
+    updated=client.post(path+"/replan",json={"revision":2,"goal":"new goal"})
+    updated.raise_for_status()
+    lessons=updated.json()["path"]["lessons"]
+    assert "first" in lessons[0]["objective"] and "new goal" in lessons[1]["objective"]
+    assert client.post(path+"/replan",json={"revision":2,"goal":"stale"}).status_code==409
+
+
+def test_recovery_and_secondary_template(client):
+    p=notebook(client)
+    def check(key,revision,answer):
+        r=client.patch(p+"/learning",json={"action":"check","concept":key,"revision":revision,"answer":answer})
+        r.raise_for_status()
+        return r.json()["recommendation"]
+    assert check("dijkstra",1,10)["next"]=="paths"
+    assert check("paths",2,7)["next"]=="dijkstra"
+    assert check("dijkstra",3,5)["question"]==2
+    sample=client.post("/api/notebooks/demo?template=ml").json()
+    p="/api/notebooks/"+sample["id"]
+    assert check("regression",1,11)["correct"]
+    assert len(client.get(p+"/learning").json()["path"]["lessons"])==4

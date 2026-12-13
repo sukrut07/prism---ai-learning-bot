@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 
-export default function Schedule({item,state,act}){
+export default function Schedule({item,state,act,busy}){
   const [view,setView]=useState('Timeline')
   const startKey='start-'+item.id
   const start=state.saved?.[startKey]||new Date(item.created).toLocaleDateString('sv-SE')
@@ -16,7 +16,7 @@ export default function Schedule({item,state,act}){
       const done=state.completed?.includes(key)
       return <article key={i}>
         {view==='Calendar'&&<b>{day.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b>}
-        <label><input type="checkbox" checked={!!done} onChange={()=>act({action:'complete',key})}/> {s.heading}</label>
+        <label><input type="checkbox" disabled={busy} checked={!!done} onChange={()=>act({action:'complete',key})}/> {s.heading}</label>
         {(view!=='Checklist'||!done)&&<p>{s.text}</p>}
       </article>
     })}</div>

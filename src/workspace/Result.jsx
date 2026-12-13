@@ -11,7 +11,7 @@ function Editor({item,base,run}){
     {draft.sections.map((s,i)=><fieldset key={i}><legend>Section {i+1}</legend><input aria-label={'Heading '+(i+1)} required maxLength="180" value={s.heading} onChange={e=>change(i,'heading',e.target.value)}/><textarea aria-label={'Body '+(i+1)} maxLength="2000" value={s.text} onChange={e=>change(i,'text',e.target.value)}/></fieldset>)}
     <button className="action">Save edits</button> <a href={'/api'+base+'/artifacts/'+item.id+'/export'}>Download saved {({slides:'PPTX',diagram:'SVG',document:'DOCX',roadmap:'DOCX',audio:'WAV',video:'MP4'})[item.kind]}</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=pdf'}>PDF</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=png'}>First page PNG</a></form></details>
 }
-export default function Result({item,base,run,entries=[],state,act,go,initial}){
+export default function Result({item,base,run,entries=[],state,act,go,initial,busy}){
   const c=item.content;
   React.useEffect(()=>{
     if(initial?.key===item.id && initial?.tab==='Document'){
@@ -23,7 +23,7 @@ export default function Result({item,base,run,entries=[],state,act,go,initial}){
     {c.failures?.map((f,i)=><p key={i} role="alert">{f.tool} · {f.error}</p>)}
     {c.code&&<details><summary>{c.language} source</summary><pre>{c.code}</pre></details>}
     {c.outputs&&<p>{c.outputs.map((id,i)=><a key={id} href={'#entry-'+id}>Open result {i+1} </a>)}</p>}
-    {item.kind==='roadmap'&&state&&<Schedule {...{item,state,act}}/>}
+    {item.kind==='roadmap'&&state&&<Schedule {...{item,state,act,busy}}/>}
     {c.passages&&<details open={initial?.key===item.id}><summary>Read {c.passages.length} passages</summary>{c.passages.map((p,i)=><div id={item.id+'-'+i} key={i}><b>{p.location}</b><p>{p.text}</p>
       {act&&<div className="actions"><button onClick={()=>act({action:'open',tab:'Document',key:item.id,value:String(i)})}>Bookmark passage</button>
         <button onClick={()=>go('notes',{title:item.title.slice(0,120),body:window.getSelection()?.toString()||p.text,tags:p.location})}>Save to notes</button></div>}</div>)}</details>}

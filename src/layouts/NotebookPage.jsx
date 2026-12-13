@@ -65,8 +65,19 @@ export default function NotebookPage({id,feature,initial,client,account,open,run
   const go=(key,options)=>open(id,key,options)
   function act(action){
     return run(async()=>{
-      const next=await updateLearning(id,state.revision,action)
-      client.setQueryData(['learning',id],next)
+      const queryKey=['learning',id]
+      if(action.action==='complete'){
+        const previous=state.completed||[]
+        const completed=previous.includes(action.key)?previous.filter(k=>k!==action.key):[...previous,action.key]
+        client.setQueryData(queryKey,{...state,completed})
+      }
+      try{
+        const next=await updateLearning(id,state.revision,action)
+        client.setQueryData(queryKey,next)
+      }catch(error){
+        await learning.refetch()
+        throw error
+      }
       client.invalidateQueries({queryKey:['dashboard']})
       if(action.action==='reset')await detail.refetch()
     })
