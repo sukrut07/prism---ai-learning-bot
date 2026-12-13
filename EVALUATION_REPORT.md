@@ -1,5 +1,9 @@
 # Local evaluation
 
+## Landing menu · 14 December 2026
+
+Lint, configured type checks, the production build, 22 backend tests and 6 frontend unit tests passed. Chrome passed 11 development workflows and 13 compiled workflows, including the 11 shared scenarios. The [menu tests](tests/menu.spec.ts) cover theme and grid persistence, switching themes from the sample, quick find, Escape dismissal, keyboard navigation and access to local progress at 320 CSS pixels. Additional layout checks sampled widths from 320 to 1,340 CSS pixels. These are desktop Chrome viewport checks. Physical phone and Safari testing remain outstanding.
+
 ## Discovery and reliability · 13 December 2026
 
 [Reproduce these checks](TESTING.md) · [Workflow](.github/workflows/verify.yml) · [Implementation limits](FEATURE_REGISTER.md)

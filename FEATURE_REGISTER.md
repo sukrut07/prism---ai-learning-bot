@@ -24,3 +24,7 @@ See [implementation status](IMPLEMENTATION_STATUS.md) for limits.
 The landing page and read-only sample have static HTML previews, canonical links, Open Graph and structured metadata. Private routes request no indexing. The [discovery files](seo/README.md) publish at the site root. The production browser suite verifies the generated files and offline recall on a temporary database. Live indexing and search visibility depend on public deployment.
 
 The [short index](seo/llms.txt) and [extended project guide](seo/llms-full.txt) publish as plain text. They explain the public demonstration, course progression, available integrations and evidence limits. The [crawler guide](seo/robot.md) describes the public scope. The [illustrated walkthrough](README.md#try-a-lesson) uses the default graph and one changed edge.
+
+## Landing navigation
+
+The home bar offers quick find (Ctrl/Cmd + K), sample and workspace links, direct access to the local library, practice and progress, and a compact menu on narrower screens. The light and dark theme preference applies across the app. The grid switch affects only the home page. Preferences persist in browser storage where available.

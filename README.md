@@ -8,6 +8,8 @@
 
 ![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
 
+Use the **sun and moon** to change themes and the **grid** button to hide or restore the landing grid. Press **⌘ K** or **Ctrl K** on the home page to find a destination. Try typing “flashcards” and pressing Enter. In the signed-in workspace, the same shortcut searches notebooks.
+
 ## Why PRISM stands out
 
 A student can finish reading Dijkstra’s algorithm and still struggle to explain why a longer route takes less time. PRISM gives the student a graph to experiment with and a separate question to check their reasoning. If the check reveals a gap, PRISM can point back to weighted paths or priority queues and then return to the original lesson.
