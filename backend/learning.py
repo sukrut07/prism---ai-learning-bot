@@ -43,10 +43,11 @@ def save(db, book, data):
 class Action(BaseModel):
     revision: int = Field(ge=0)
     action: Literal["open", "review", "practice", "check", "reset", "pin", "archive", "rename",
-                    "save", "task", "done", "focus", "complete"]
+                    "save", "task", "edit-task", "delete-task", "done", "focus", "complete"]
     concept: str = Field(default="", max_length=60)
     value: str = Field(default="", max_length=24000)
     tab: str = Field(default="", max_length=40)
+    due: str = Field(default="", max_length=10)
     answer: int | None = None
     key: str = Field(default="", max_length=200)
 
@@ -125,20 +126,32 @@ def change(book: str, body: Action, owned=Depends(notebook), db=Depends(database
         if not body.key or len(state.get("saved", {})) >= 150 and body.key not in state["saved"]:
             raise HTTPException(422, "Choose an existing file or bookmark.")
         state.setdefault("saved", {})[body.key] = body.value
-    elif action == "task":
-        from datetime import date
-        try:
-            due = date.fromisoformat(body.key)
-        except ValueError:
-            raise HTTPException(422, "Choose a due date.")
-        if body.tab not in ("Exam", "Study", "Assignment") or not body.value.strip():
-            raise HTTPException(422, "Choose a task type and title.")
-        state.setdefault("tasks", []).append(dict(id=uuid4().hex, due=due.isoformat(),
-                                                  title=body.value[:240], kind=body.tab))
-    elif action == "done":
-        for task in state.get("tasks", []):
-            if task["id"] == body.key:
-                task["done"] = not task.get("done", False)
+    elif action in ("task", "edit-task", "delete-task", "done"):
+        tasks = state.setdefault("tasks", [])
+        if action == "task":
+            task = {"id": uuid4().hex}
+            tasks.append(task)
+        else:
+            task = next((t for t in tasks if t["id"] == body.key), None)
+            if not task:
+                raise HTTPException(404, "Task not found.")
+        if action == "delete-task":
+            tasks.remove(task)
+        elif action == "done":
+            task["done"] = not task.get("done", False)
+            if task["done"]:
+                task["completedAt"] = int(time.time())
+            else:
+                task.pop("completedAt", None)
+        else:
+            from datetime import date
+            try:
+                due = date.fromisoformat(body.key if action == "task" else body.due)
+            except ValueError:
+                raise HTTPException(422, "Choose a due date.")
+            if body.tab not in ("Exam", "Study", "Assignment") or not 1 <= len(body.value.strip()) <= 240:
+                raise HTTPException(422, "Choose a task type and a title up to 240 characters.")
+            task.update(due=due.isoformat(), title=body.value.strip(), kind=body.tab)
     elif action == "complete":
         completed = state.setdefault("completed", [])
         if body.key in completed:

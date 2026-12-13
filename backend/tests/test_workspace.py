@@ -363,3 +363,59 @@ def test_search_is_scoped_and_private_note_link_is_validated(client):
     assert client.get("/api/search?q=uniquetag").json()==[]
     assert client.get("/api/search?q=Dijkstra").json()==[]
     assert client.put("/api/notes/"+str(uuid4()),json=note).status_code==404
+
+
+def test_streak_gaps_duplicates_and_calendar_boundaries():
+    from datetime import date
+    from backend.activity import streak, local_zone
+
+    days = [date(2026, 12, 30), date(2026, 12, 31), date(2027, 1, 1)]
+    assert streak([], days[0]) == {"current": 0, "best": 0}
+    assert streak(days + days, days[-1]) == {"current": 3, "best": 3}
+    assert streak(days, date(2027, 1, 3)) == {"current": 0, "best": 3}
+    assert streak(days + [date(2027, 1, 3)], date(2027, 1, 3)) == {"current": 1, "best": 3}
+    assert local_zone("invalid/zone").key == "UTC"
+
+
+def test_personal_activity_goal_and_task_lifecycle(client):
+    c = client
+    c.headers["X-Time-Zone"] = "Asia/Kolkata"
+    credentials = account(c)
+    assert c.post("/api/login", json=credentials).is_success
+    assert c.get("/api/me").is_success
+    initial = c.get("/api/dashboard").json()["activity"]
+    assert initial["visits"] == [initial["today"]]
+    assert initial["streak"] == {"current": 1, "best": 1}
+    assert c.put("/api/dashboard/goal", json={"minutes": 0}).status_code == 422
+    assert c.put("/api/dashboard/goal", json={"minutes": 30}).is_success
+    book = c.post("/api/notebooks/default").json()["id"]
+    url = f"/api/notebooks/{book}/learning"
+
+    def act(revision, action, **fields):
+        response = c.patch(url, json=dict(revision=revision, action=action, **fields))
+        assert response.is_success, response.text
+        return response.json()
+
+    task = act(0, "task", key="2027-01-01", value="Read", tab="Study")["tasks"][0]["id"]
+    act(1, "edit-task", key=task, value="Read chapter", tab="Assignment", due="2027-01-02")
+    act(2, "done", key=task)
+    act(3, "focus", key="one", answer=120)
+    act(4, "focus", key="one", answer=120)
+    desk = c.get("/api/dashboard").json()["activity"]
+    assert desk["tasks"][0]["due"] == "2027-01-02"
+    assert desk["goal"] == 30
+    day = desk["days"][desk["today"]]
+    assert day["completed"] == 1 and day["seconds"] == 120 and day["sessions"] == 1
+    assert c.patch(url, json=dict(revision=2, action="done", key=task)).status_code == 409
+    act(5, "archive")
+    hidden = c.get("/api/dashboard").json()["activity"]
+    assert hidden["days"] == {} and hidden["tasks"] == []
+    act(6, "archive")
+    act(7, "done", key=task)
+    assert c.get("/api/dashboard").json()["activity"]["days"][desk["today"]]["completed"] == 0
+    act(8, "delete-task", key=task)
+    assert not c.get("/api/dashboard").json()["activity"]["tasks"]
+    account(c)
+    other = c.get("/api/dashboard").json()["activity"]
+    assert other["days"] == {} and other["goal"] == 50
+    assert c.patch(url, json=dict(revision=9, action="delete-task", key=task)).status_code == 404

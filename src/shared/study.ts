@@ -17,6 +17,8 @@ export interface StudyAction {
     | 'open'
     | 'save'
     | 'task'
+    | 'edit-task'
+    | 'delete-task'
     | 'done'
     | 'focus'
     | 'reset'
@@ -24,13 +26,39 @@ export interface StudyAction {
     | 'archive'
     | 'rename'
     | 'complete';
+  due?: string;
   answer?: number;
   value?: string;
   key?: string;
   concept?: string;
   tab?: string;
 }
+export interface DailyTask {
+  book: string;
+  id: string;
+  title: string;
+  due: string;
+  kind: 'Study' | 'Assignment' | 'Exam';
+  done?: boolean;
+  completedAt?: number;
+}
+export interface ActivityDay {
+  reviews: number;
+  attempts: number;
+  seconds: number;
+  sessions: number;
+  completed: number;
+}
+export interface StudyActivity {
+  today: string;
+  goal: number;
+  streak: { current: number; best: number };
+  visits: string[];
+  days: Record<string, ActivityDay>;
+  tasks: DailyTask[];
+}
 interface Dashboard {
+  activity: StudyActivity;
   books: BookSummary[];
   metrics: { correct: number; checks: number; reviewed: number; seconds: number; assessed: number };
   recent: { id: string; book: string; title: string; kind: string }[];
