@@ -310,3 +310,16 @@ def test_new_desk_plans_and_assignments(client):
     account(c)
     assert c.post("/api/classrooms/"+room+"/assignments",json=assignment).status_code==404
     assert not c.get("/api/dashboard").json()["assignments"]
+
+
+def test_partial_canvas_preserves_valid_results(client,monkeypatch):
+    from backend import canvas
+    p=notebook(client)
+    calls=[{"functionCall":{"name":name,"args":{"topic":"2+3"}}} for name in ["math","interactive"]]
+    monkeypatch.setattr(canvas,"gemini",lambda payload:{"candidates":[{"content":{"parts":calls}}]})
+    monkeypatch.setattr(canvas,"generate",lambda *_:{"blocks":[{"type":"invalid"}]})
+    result=client.post(p+"/canvas",json={"prompt":"Two tasks"}).json()["content"]
+    assert len(result["outputs"])==1 and result["failures"][0]["tool"]=="interactive"
+    monkeypatch.setattr(canvas,"generate",lambda *_:{"blocks":[{"type":"simulation","algorithm":"Prim"}]})
+    result=client.post(p+"/canvas",json={"prompt":"Two tasks"}).json()["content"]
+    assert len(result["outputs"])==2 and not result["failures"]

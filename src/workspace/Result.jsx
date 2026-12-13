@@ -1,3 +1,4 @@
+import Blocks from './Blocks'
 import React,{useState} from 'react';
 import {api} from './api';
 
@@ -12,6 +13,9 @@ function Editor({item,base,run}){
 export default function Result({item,base,run,entries=[]}){
   const c=item.content;
   return <article className="record" id={'entry-'+item.id}><small>{c.seed?"Starter Academy · ":""}{item.kind} · {new Date(item.created).toLocaleDateString()}</small><h3>{item.title}</h3>
+    {c.blocks&&<Blocks blocks={c.blocks} book={item.book}/>}
+    {c.failures?.map((f,i)=><p key={i} role="alert">{f.tool} · {f.error}</p>)}
+    {c.code&&<details><summary>{c.language} source</summary><pre>{c.code}</pre></details>}
     {c.outputs&&<p>{c.outputs.map((id,i)=><a key={id} href={'#entry-'+id}>Open result {i+1} </a>)}</p>}
     {c.passages&&<details><summary>Read {c.passages.length} passages</summary>{c.passages.map((p,i)=><div id={item.id+'-'+i} key={i}><b>{p.location}</b><p>{p.text}</p></div>)}</details>}
     {typeof c.answer==='string'&&<p>{c.answer}</p>}
