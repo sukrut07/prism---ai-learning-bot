@@ -1,0 +1,62 @@
+.study-clock {
+  container-type: inline-size;
+  min-width: 0;
+  background: var(--surface);
+  border: var(--stroke);
+  border-radius: 6px;
+  box-shadow: 4px 4px var(--ink);
+  overflow: hidden;
+}
+.clock-settings, .clock-history { padding: 22px clamp(16px, 4cqi, 30px); }
+.clock-settings, .clock-fields, .clock-controls, .clock-controls button,
+.study-clock h2, .study-clock h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.study-clock :is(h2, h3) { margin: 0; letter-spacing: -.035em; }
+.clock-settings { justify-content: space-between; gap: 18px; }
+.clock-fields { align-items: flex-end; max-width: 100%; gap: 12px; }
+.clock-fields label { font-size: 14px; }
+.clock-fields label:first-child { flex: 1; min-width: min(154px, 100%); }
+.academic .clock-fields :is(input[type=number], select) {
+  height: 42px;
+  margin: 6px 0 0;
+  border-radius: 4px;
+  font-size: 16px;
+}
+.academic .clock-fields input[type=number] { width: 92px; }
+.clock-stage {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  background: #ded3ff;
+  padding: clamp(24px, 5cqi, 42px) 12px;
+  border-block: var(--stroke);
+  color: #19191b;
+}
+.clock-face {
+  font: 650 clamp(34px, 13cqi, 76px)/1.12 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+}
+.clock-track {
+  width: min(78%, 345px);
+  height: 9px;
+  border: 1.5px solid;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fffdf7;
+}
+.clock-track div { height: 100%; background: #8460da; transform-origin: left; }
+.clock-controls { gap: 14px; justify-content: center; margin: 4px 0; }
+.clock-controls button { justify-content: center; min-width: 110px; margin: 0; box-shadow: 3px 3px #19191b; }
+.clock-stage [role=status]:empty { display: none; }
+.clock-history { max-height: 260px; overflow: auto; }
+.clock-history p { margin: 12px 0 0; font-size: 15px; }
+.clock-history p + p { border-top: 1px solid; padding-top: 12px; }
+@container (max-width: 560px) {
+  .clock-fields { width: 100%; }
+  .clock-controls button { min-width: 0; padding-inline: 12px; }
+}

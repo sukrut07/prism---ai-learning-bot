@@ -1,4 +1,6 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
+import { History, Pause, Play, RotateCcw, Timer } from 'lucide-react';
+import './timer.css';
 
 const modes = {Focus:25, 'Short break':5, 'Long break':15, Countdown:10, Stopwatch:0};
 function fresh(mode) {
@@ -36,10 +38,56 @@ export default function StudyTimer({account,state,act}) {
     }
     setTimer(t=>t.started===null?{...t,started:time,elapsed:finished?0:t.elapsed}:{...t,started:null,elapsed:t.elapsed+Math.max(0,time-t.started)});
   }
-  return <section className="study-clock"><h2>Study timer</h2><label>Timer mode<select value={timer.mode} onChange={e=>setTimer(fresh(e.target.value))}>{Object.keys(modes).map(m=><option key={m}>{m}</option>)}</select></label>
-    {timer.mode==='Countdown'&&<label>Minutes<input type="number" min="1" max="240" value={timer.minutes} onChange={e=>setTimer({...fresh('Countdown'),minutes:Math.max(1,Math.min(240,Number(e.target.value)))})}/></label>}
-    <div className="clock-face" role="timer">{String(Math.floor(seconds/60)).padStart(2,'0')}:{String(seconds%60).padStart(2,'0')}</div>
-    <button className="action" onClick={toggle}>{timer.started!==null?'Pause':finished?'Restart':timer.elapsed?'Resume':'Start'}</button> <button className="text-button" onClick={()=>setTimer({...timer,elapsed:0,started:null})}>Reset</button>
-    <span role="status">{finished?'Session complete.':''}</span><h3>Focus history</h3>
-    {Object.values(state.sessions||{}).reverse().map((s,i)=><p key={i}>{new Date(s.time*1000).toLocaleString()} · {s.seconds}s</p>)}</section>;
+  const running = timer.started !== null;
+  const sessions = Object.entries(state.sessions || {}).sort((a, b) => b[1].time - a[1].time);
+  return (
+    <section className="study-clock">
+      <div className="clock-settings">
+        <h2><Timer aria-hidden="true" /> Study timer</h2>
+        <div className="clock-fields">
+          <label>
+            Timer mode
+            <select value={timer.mode} onChange={e => setTimer(fresh(e.target.value))}>
+              {Object.keys(modes).map(m => <option key={m}>{m}</option>)}
+            </select>
+          </label>
+          {timer.mode === 'Countdown' && (
+            <label>
+              Minutes
+              <input type="number" min="1" max="240" value={timer.minutes} onChange={e =>
+                setTimer({ ...fresh('Countdown'), minutes: Math.max(1, Math.min(240, Number(e.target.value))) })
+              } />
+            </label>
+          )}
+        </div>
+      </div>
+      <div className="clock-stage">
+        <div className="clock-face" role="timer">
+          {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
+        </div>
+        {!stopwatch && (
+          <div className="clock-track" aria-hidden="true">
+            <div style={{ transform: 'scaleX(' + Math.min(1, elapsed / duration) + ')' }} />
+          </div>
+        )}
+        <div className="clock-controls">
+          <button className="action" onClick={toggle}>
+            {running ? <Pause size={17} /> : <Play size={17} />}
+            {running ? 'Pause' : finished ? 'Restart' : timer.elapsed ? 'Resume' : 'Start'}
+          </button>
+          <button className="secondary" onClick={() => setTimer({ ...timer, elapsed: 0, started: null })}>
+            <RotateCcw size={17} /> Reset
+          </button>
+        </div>
+        <span role="status">{finished ? 'Session complete.' : ''}</span>
+      </div>
+      <div className="clock-history">
+        <h3><History size={18} /> Focus history</h3>
+        {sessions.length === 0 && <p>Saved focus and stopwatch sessions will appear here.</p>}
+        {sessions.map(([id, session]) => (
+          <p key={id}>{new Date(session.time * 1000).toLocaleString()} · {session.seconds}s</p>
+        ))}
+      </div>
+    </section>
+  );
 }
