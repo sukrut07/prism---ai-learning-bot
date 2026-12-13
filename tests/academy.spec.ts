@@ -1,84 +1,84 @@
-import {test,expect} from '@playwright/test'
-import {randomUUID} from 'node:crypto'
+import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
-test('preview, explore, practice, export, independently check and resume',async({page})=>{
-  const button=(name:string)=>page.getByRole('button',{name,exact:true})
-  await page.goto('/')
-  await page.getByRole('link',{name:'Explore sample notebook'}).click()
-  await expect(page.getByText('Starter Academy / Read-only preview')).toBeVisible()
-  await button('List view').click()
-  await page.locator('.timeline button').filter({hasText:'Dijkstra'}).click()
-  await expect(page.getByText(/Dijkstra finds shortest paths/)).toBeVisible()
-  await page.getByRole('link',{name:/Sign in to save/}).click()
-  await button('Create an account').click()
-  await page.getByLabel('Username').fill('u'+randomUUID().slice(0,8))
-  await page.getByLabel('Password').fill('test-prism-password')
-  await button('Create account').click()
-  await expect(page.getByRole('heading',{name:'Study desk.'})).toBeVisible()
-  await page.getByRole('button',{name:/Explore sample notebook/}).click()
-  await expect(page.locator('.react-flow__node')).toHaveCount(7)
-  await page.locator('.react-flow__node').filter({hasText:'Dijkstra'}).click()
-  await expect(page.locator('.lesson h2')).toHaveText('Dijkstra’s algorithm')
-  await button('Mark lesson reviewed').click()
-  await button('Videos').click()
-  await button('Watch here').first().click()
-  await expect(page.locator('iframe')).toHaveAttribute('src',/CmIQ29cUGiE/)
-  await button('Simulation').click()
-  await button('Next step').click()
-  await expect(page.getByText(/Visit A\./)).toBeVisible()
-  await button('Practice').click()
-  await page.getByLabel('Your answer').fill('5')
-  await button('Submit answer').click()
-  await expect(page.getByText('Correct.',{exact:true})).toBeVisible()
-  await button('Code').click()
-  await expect(page.getByText(/from heapq/).first()).toBeVisible()
-  await button('Creations').click()
-  const deck=page.locator('.record').filter({hasText:'Dijkstra in eight steps'})
-  await deck.getByText('Preview · 8 sections').click()
-  await deck.getByText('Edit and export').click()
-  const download=page.waitForEvent('download')
-  await deck.getByText('Download saved PPTX').click()
-  expect((await download).suggestedFilename()).toMatch(/\.pptx$/)
-  await button('Check').click()
-  await page.getByLabel('Your answer').fill('10')
-  await button('Submit answer').click()
-  await expect(button('Next · Weighted paths')).toBeVisible()
-  await page.reload()
-  await expect(button('Next · Weighted paths')).toBeVisible()
-  await button('Next · Weighted paths').click()
-  await expect(page.locator('.lesson h2')).toHaveText('Weighted paths')
-  await page.setViewportSize({width:390,height:844})
-  await page.reload()
-  await expect(page.locator('.lesson h2')).toHaveText('Weighted paths')
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
-  await button('Dark theme').click()
-  await page.keyboard.press('Control+k')
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
-})
+test('preview, explore, practice, export, independently check and resume', async ({ page }) => {
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Explore sample notebook' }).click();
+  await expect(page.getByText('Starter Academy / Read-only preview')).toBeVisible();
+  await button('List view').click();
+  await page.locator('.timeline button').filter({ hasText: 'Dijkstra' }).click();
+  await expect(page.getByText(/Dijkstra finds shortest paths/)).toBeVisible();
+  await page.getByRole('link', { name: /Sign in to save/ }).click();
+  await button('Create an account').click();
+  await page.getByLabel('Username').fill('u' + randomUUID().slice(0, 8));
+  await page.getByLabel('Password').fill('test-prism-password');
+  await button('Create account').click();
+  await expect(page.getByRole('heading', { name: 'Study desk.' })).toBeVisible();
+  await page.getByRole('button', { name: /Explore sample notebook/ }).click();
+  await expect(page.locator('.react-flow__node')).toHaveCount(7);
+  await page.locator('.react-flow__node').filter({ hasText: 'Dijkstra' }).click();
+  await expect(page.locator('.lesson h2')).toHaveText('Dijkstra’s algorithm');
+  await button('Mark lesson reviewed').click();
+  await button('Videos').click();
+  await button('Watch here').first().click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', /CmIQ29cUGiE/);
+  await button('Simulation').click();
+  await button('Next step').click();
+  await expect(page.getByText(/Visit A\./)).toBeVisible();
+  await button('Practice').click();
+  await page.getByLabel('Your answer').fill('5');
+  await button('Submit answer').click();
+  await expect(page.getByText('Correct.', { exact: true })).toBeVisible();
+  await button('Code').click();
+  await expect(page.getByText(/from heapq/).first()).toBeVisible();
+  await button('Creations').click();
+  const deck = page.locator('.record').filter({ hasText: 'Dijkstra in eight steps' });
+  await deck.getByText('Preview · 8 sections').click();
+  await deck.getByText('Edit and export').click();
+  const download = page.waitForEvent('download');
+  await deck.getByText('Download saved PPTX').click();
+  expect((await download).suggestedFilename()).toMatch(/\.pptx$/);
+  await button('Check').click();
+  await page.getByLabel('Your answer').fill('10');
+  await button('Submit answer').click();
+  await expect(button('Next · Weighted paths')).toBeVisible();
+  await page.reload();
+  await expect(button('Next · Weighted paths')).toBeVisible();
+  await button('Next · Weighted paths').click();
+  await expect(page.locator('.lesson h2')).toHaveText('Weighted paths');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.locator('.lesson h2')).toHaveText('Weighted paths');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await button('Dark theme').click();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
 
-test('Smart Start creates a private path and preserves a completed day',async({page})=>{
-  await page.goto('/login')
-  await page.getByRole('button',{name:'Create an account'}).click()
-  await page.getByLabel('Username').fill('u'+randomUUID().slice(0,8))
-  await page.getByLabel('Password').fill('test-prism-password')
-  await page.getByRole('button',{name:'Create account',exact:true}).click()
-  await page.getByLabel('Topic or question').fill('Java')
-  await page.getByLabel('Days',{exact:true}).fill('4')
-  await page.getByRole('button',{name:'Build learning path'}).click()
-  await expect(page.locator('.react-flow__node')).toHaveCount(4)
-  await page.getByText('Mark lesson reviewed').click()
-  await expect(page.getByText('1 / 4 reviewed')).toBeVisible()
-  await page.getByRole('link',{name:'Study desk'}).click()
-  await expect(page.getByText('Lessons reviewed').locator('b')).toHaveText('1')
-  await page.getByText(/Milestone · Day 1/).click()
-  await page.getByRole('button',{name:'Calendar',exact:true}).click()
-  await page.getByRole('checkbox',{name:'Day 1',exact:true}).check()
-  await expect(page.getByRole('checkbox',{name:'Day 1',exact:true})).toBeChecked()
-  await page.getByLabel('Updated goal').fill('Prepare for a project')
-  await page.getByRole('button',{name:'Regenerate unfinished days'}).click()
-  await expect(page.locator('.calendar-grid article').nth(1)).toContainText('Prepare for a project')
-  await page.reload()
-  await expect(page.getByRole('checkbox',{name:'Day 1',exact:true})).toBeChecked()
-})
+test('Smart Start creates a private path and preserves a completed day', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Username').fill('u' + randomUUID().slice(0, 8));
+  await page.getByLabel('Password').fill('test-prism-password');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await page.getByLabel('Topic or question').fill('Java');
+  await page.getByLabel('Days', { exact: true }).fill('4');
+  await page.getByRole('button', { name: 'Build learning path' }).click();
+  await expect(page.locator('.react-flow__node')).toHaveCount(4);
+  await page.getByText('Mark lesson reviewed').click();
+  await expect(page.getByText('1 / 4 reviewed')).toBeVisible();
+  await page.getByRole('link', { name: 'Study desk' }).click();
+  await expect(page.getByText('Lessons reviewed').locator('b')).toHaveText('1');
+  await page.getByText(/Milestone · Day 1/).click();
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Day 1', exact: true }).check();
+  await expect(page.getByRole('checkbox', { name: 'Day 1', exact: true })).toBeChecked();
+  await page.getByLabel('Updated goal').fill('Prepare for a project');
+  await page.getByRole('button', { name: 'Regenerate unfinished days' }).click();
+  await expect(page.locator('.calendar-grid article').nth(1)).toContainText('Prepare for a project');
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Day 1', exact: true })).toBeChecked();
+});
