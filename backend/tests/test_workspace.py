@@ -221,3 +221,92 @@ def test_dashboard_desk_plan_and_pdf(client):
     assert 'A graph contains vertices' in PdfReader(BytesIO(client.get(path).content)).pages[0].extract_text()
     account(client)
     assert client.get(path).status_code==404
+
+
+def test_sample_evidence_and_reset(client):
+    c = client
+    preview = c.get("/api/notebooks/templates/graphs").json()
+    assert len(preview["lessons"]) == 7
+    assert all(isinstance(q, str) for l in preview["lessons"] for q in l["questions"])
+    p = notebook(c)
+    assert "/api/notebooks/"+c.post("/api/notebooks/demo").json()["id"] == p
+    entries = c.get(p).json()["entries"]
+    deck = next(r for r in entries if r["kind"]=="slides")
+    assert len(Presentation(BytesIO(c.get(p+"/artifacts/"+deck["id"]+"/export").content)).slides)==8
+    assert len(next(r for r in entries if r["kind"]=="recall")["content"]["cards"])==20
+    url = p+"/learning"
+    data = {"revision":1,"action":"open","tab":"Check","concept":"dijkstra"}
+    assert c.patch(url,json=data).is_success
+    assert c.get(url).json()["resume"]["concept"]=="dijkstra"
+    data.update(revision=2,action="check",answer=10)
+    assert c.patch(url,json=data).json()["recommendation"]["next"]=="paths"
+    assert c.patch(url,json=data).status_code==409
+    assert c.get("/api/dashboard").json()["metrics"]["checks"]==0
+    copy = "/api/notebooks/"+c.post(p+"/duplicate").json()["id"]
+    assert "history" not in c.get(copy+"/learning").json()
+    data.update(revision=1,answer=7)
+    assert c.patch(copy+"/learning",json=data).json()["results"]["dijkstra"]["correct"]
+    data.update(revision=2,answer=5)
+    assert c.patch(copy+"/learning",json=data).json()["results"]["dijkstra"]["met"]
+    assert c.patch(url,json={"revision":3,"action":"reset"}).is_success
+    desk=c.get("/api/dashboard").json()
+    assert desk["metrics"]["correct"]==2 and len(desk["books"])==2
+    account(c)
+    assert c.get(url).status_code==404
+    assert c.patch(url,json=data).status_code==404
+    assert c.post(p+"/duplicate").status_code==404
+    assert c.get("/api/dashboard").json()["books"]==[]
+
+
+def test_invalid_prerequisites():
+    from backend.academy import Template, graphs
+    for bad in ["absent","prim"]:
+        definition=graphs.model_dump()
+        definition["lessons"][0]["requires"]=[bad]
+        with pytest.raises(ValueError):
+            Template.model_validate(definition)
+
+
+def test_real_video_fields_cache_and_failures(client,monkeypatch):
+    p=notebook(client)
+    query=p+"/videos?topic=Graphs&language=English&level=Beginner"
+    monkeypatch.delenv("YOUTUBE_API_KEY",raising=False)
+    assert client.get(query).status_code==503
+    monkeypatch.setenv("YOUTUBE_API_KEY","fixture")
+    tools.video_page.cache_clear()
+    calls=[]
+    def provider(method,url,params):
+        calls.append(url)
+        if url.endswith("/search"):
+            return {"items":[{"id":{"videoId":"CmIQ29cUGiE"}}]}
+        return {"items":[{"id":"CmIQ29cUGiE","snippet":{"title":"Graphs","description":"Example",
+            "channelTitle":"Example channel","publishedAt":"2025-01-01","thumbnails":{"default":{"url":"https://example.com"}}},
+            "contentDetails":{"duration":"PT10M"},"status":{"embeddable":False}}]}
+    monkeypatch.setattr(tools,"request_json",provider)
+    assert not client.get(query).json()["links"][0]["embeddable"]
+    assert client.get(query).json()["links"][0]["duration"]=="PT10M" and len(calls)==2
+    monkeypatch.undo()
+    monkeypatch.setenv("YOUTUBE_API_KEY","fixture")
+    import httpx
+    monkeypatch.setattr(tools.httpx,"request",lambda *a,**k:httpx.Response(403,request=httpx.Request("GET","https://example.com")))
+    assert "quota" in client.get(query+"&page=more").json()["detail"]
+    tools.video_page.cache_clear()
+
+
+def test_new_desk_plans_and_assignments(client):
+    c=client
+    account(c)
+    assert c.get("/api/dashboard").json()["books"]==[]
+    plan=c.post("/api/plans",json={"topic":"Java","goal":"Learn","minutes":30,"days":5}).json()
+    url="/api/notebooks/"+plan["id"]+"/learning"
+    path=c.get(url).json()["path"]
+    assert len(path["lessons"])==5 and path["lessons"][1]["requires"]==["0"]
+    assert c.patch(url,json={"action":"review","revision":1,"concept":"1"}).is_success
+    assert c.get("/api/dashboard").json()["metrics"]["reviewed"]==1
+    room=c.post("/api/classrooms",json={"name":"Graphs"}).json()["id"]
+    assignment={"title":"Study","due":"2027-01-14","material":"Read chapter one"}
+    assert c.post("/api/classrooms/"+room+"/assignments",json=assignment).is_success
+    assert c.get("/api/dashboard").json()["assignments"][0]["title"]=="Study"
+    account(c)
+    assert c.post("/api/classrooms/"+room+"/assignments",json=assignment).status_code==404
+    assert not c.get("/api/dashboard").json()["assignments"]
