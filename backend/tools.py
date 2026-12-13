@@ -76,19 +76,51 @@ def tutor(db, book, body):
         raise HTTPException(502, "The answer did not cite valid retrieved passages.")
     return {"answer":answer.answer,"references":[refs[i] for i in answer.references]}
 
-def videos(query):
+from functools import lru_cache
+from time import time
+
+
+@lru_cache(maxsize=128)
+def video_page(query, duration, page, window):
     key = os.getenv("YOUTUBE_API_KEY")
-    if not key:
-        raise HTTPException(503, "Configure YOUTUBE_API_KEY on the server to search videos.")
     base = "https://www.googleapis.com/youtube/v3/"
-    hits = request_json("GET", base+"search", params=dict(key=key, q=query[:300], part="snippet", type="video",
-                         maxResults=5, safeSearch="strict", videoEmbeddable="true"))
-    ids = [v["id"]["videoId"] for v in hits["items"]]
-    if not ids:
-        return {"links":[]}
-    data = request_json("GET", base+"videos", params=dict(key=key,id=",".join(ids),part="snippet,contentDetails"))
-    return {"links":[{"title":v["snippet"]["title"],"url":"https://www.youtube.com/watch?v="+v["id"],
-                      "channel":v["snippet"]["channelTitle"],"duration":v["contentDetails"]["duration"]} for v in data["items"]]}
+    params = dict(key=key, q=query[:300], part="snippet", type="video", maxResults=8,
+                  safeSearch="strict", videoDuration=duration)
+    if page:
+        params["pageToken"] = page
+    hits = request_json("GET", base+"search", params=params)
+    try:
+        ids = [v["id"]["videoId"] for v in hits["items"]]
+        if not ids:
+            return {"links": [], "next": ""}
+        data = request_json("GET", base+"videos", params=dict(key=key, id=",".join(ids),
+                            part="snippet,contentDetails,status"))
+        links = []
+        for v in data["items"]:
+            if v["id"] not in ids or not re.fullmatch(r"[a-zA-Z0-9_-]{11}", v["id"]):
+                continue
+            meta = v["snippet"]
+            links.append(dict(id=v["id"], title=meta["title"], channel=meta["channelTitle"],
+                duration=v["contentDetails"]["duration"], description=meta["description"],
+                published=meta["publishedAt"], thumbnail=meta["thumbnails"]["default"]["url"],
+                embeddable=v["status"]["embeddable"], url="https://www.youtube.com/watch?v="+v["id"]))
+        words = set(query.lower().split())
+        links.sort(key=lambda v: -len(words.intersection(v["title"].lower().split())))
+        return {"links": links, "next": hits.get("nextPageToken", "")}
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise HTTPException(502, "YouTube returned incomplete video metadata.") from exc
+
+
+def videos(query, duration="any", page=""):
+    if not os.getenv("YOUTUBE_API_KEY"):
+        raise HTTPException(503, "Configure YOUTUBE_API_KEY on the server to search videos.")
+    return video_page(query, duration, page, int(time()//900))
+
+
+@router.get("/videos")
+def discover(topic: str, language: str, level: str, duration: Literal["any","short","medium","long"]="any",
+             page: str="", owned=Depends(notebook)):
+    return videos(f"{topic[:160]} {level[:40]} {language[:40]}", duration, page[:300])
 
 def dataset(text):
     rows = list(csv.reader(StringIO(text)))
