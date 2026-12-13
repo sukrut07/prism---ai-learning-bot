@@ -76,3 +76,26 @@ def default_book(user=Depends(current), db=Depends(database)):
         if not db.scalar(select(books.c.id).where(books.c.id==key,books.c.owner==user["id"])):
             raise
     return {"id":key}
+
+class StudyPlan(BaseModel):
+    goal: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    topics: str = Field(min_length=1,max_length=1200,pattern=r"\S")
+    days: int = Field(ge=1,le=30)
+
+@router.post("/{book}/study-plan")
+def study_plan(book:str, body:StudyPlan, owned=Depends(notebook), db=Depends(database)):
+    topics=[t.strip() for t in body.topics.splitlines() if t.strip()]
+    if not topics or len(topics)>30:
+        raise HTTPException(422,"Enter between one and thirty study topics.")
+    sections=[]
+    for day in range(body.days):
+        start=day*len(topics)//body.days
+        end=max(start+1,(day+1)*len(topics)//body.days)
+        focus=", ".join(topics[start:end])
+        first_day=(start*body.days+len(topics)-1)//len(topics)
+        steps=["Read your sources and write a short explanation of", "Work through a practice example for", "Test yourself without notes on"]
+        task=steps[min(2,max(0,day-first_day))]
+        sections.append({"heading":f"Day {day+1}","text":f"{task} {focus}."})
+    result=entry(db,book,"roadmap",body.goal,{"sections":sections})
+    db.commit()
+    return result

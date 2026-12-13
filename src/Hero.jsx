@@ -29,7 +29,7 @@ const models = [
   {name: 'Concave lens', effect: 'Spreads light'}
 ];
 
-function PrismPlate() {
+export function PrismPlate() {
   const scene = useRef(null);
   const [index, setIndex] = useState(0);
   const model = models[index];
