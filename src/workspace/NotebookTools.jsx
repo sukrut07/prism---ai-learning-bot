@@ -7,7 +7,7 @@ const CodeEditor=lazy(()=>import('./CodeEditor'));
 const modes = {canvas:'Ask Smart Canvas',passages:'Find source passages',tutor:'Ask Gemini',roadmap:'Plan a learning roadmap',papers:'Find research papers',videos:'Find educational videos',math:'Calculate an expression',dataset:'Profile CSV data',diagnostics:'Check Python syntax',execute:'Run code in isolation'};
 
 
-export default function NotebookTools({active,book,base,run,busy,job,queueCanvas,initial}){
+export default function NotebookTools({active,book,base,run,busy,job,queueCanvas,initial,state,act,go}){
   const id=book.id
   const [mode,setMode]=useState(initial.mode||'passages')
   const [pdfSource,setPdfSource]=useState('')
@@ -43,6 +43,6 @@ export default function NotebookTools({active,book,base,run,busy,job,queueCanvas
     {active==='studio'&&<form className="desk-panel" onSubmit={e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));run(()=>api(base+'/artifacts','POST',body))}}><h2>Create from a source</h2><p>Build an editable draft from extracted passages.</p><label>Source<select required name="source" defaultValue={initial.source}>{sources.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label><label>Format<select name="kind"><option value="slides">Slide deck · PPTX</option><option value="document">Report · DOCX</option><option value="audio">Narrated overview · WAV</option><option value="video">Narrated slides · MP4</option><option value="diagram">Sequence of passages · SVG</option></select></label><button disabled={busy||!sources.length} className="action">Create draft</button>{!sources.length&&<p>Import a source to begin.</p>}</form>}
     {active==='practice'&&<section className="desk-panel"><h2>Graph diagnostics</h2><p>Calculate shortest paths. A missed answer leads to practice adding edge weights.</p><button disabled={busy} className="action" onClick={()=>run(()=>api(base+'/practice','POST'))}>Generate question</button></section>}
     {active==='recall'&&<div><Suspense fallback={<p>Opening recall…</p>}><Legacy embedded/></Suspense></div>}
-    {(active==='activity'||active==='revision'||matching.length>0||search)&&<section className="entries desk-panel"><h2>Notebook activity</h2><label>Filter by title<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>{filtered.map(item=><Result key={item.id} {...{item,base,run,entries}}/>)}{matching.length>limit&&<button onClick={()=>setLimit(limit+12)}>Load more</button>}{!entries.length&&<p>Import a source or start a question to add your first entry.</p>}</section>}
+    {(active==='activity'||active==='revision'||matching.length>0||search)&&<section className="entries desk-panel"><h2>Notebook activity</h2><label>Filter by title<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>{filtered.map(item=><Result key={item.id} {...{item,base,run,entries,state,act,go,initial}}/>)}{matching.length>limit&&<button onClick={()=>setLimit(limit+12)}>Load more</button>}{!matching.length&&<p>Import a source or start a question to add your first entry.</p>}</section>}
   </>
 }

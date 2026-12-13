@@ -71,11 +71,23 @@ def assess(state, lesson, body, template):
         progress = state.setdefault("results", {})
         progress[lesson.id] = event
         if not correct:
-            target = "paths" if lesson.id == "dijkstra" else next(iter(lesson.requires), lesson.id)
+            target = next(iter(lesson.requires), lesson.id)
+            if lesson.id == "dijkstra":
+                target = "paths" if not progress.get("paths", {}).get("correct") else "heap"
+                state["recovery"] = {"origin": lesson.id, "target": target}
+            elif state.get("recovery", {}).get("target") == lesson.id:
+                target = lesson.id
             event["next"] = target
             event["advice"] = ("Check the prerequisite before retrying." if target != lesson.id
                                else "Review the worked example, then try a different question.")
         else:
+            if state.get("recovery", {}).get("target") == lesson.id:
+                event["next"] = state.pop("recovery")["origin"]
+                event["advice"] = "Prerequisite check passed. Try a different question in the original lesson."
+                state["recommendation"] = event
+                return
+            if state.get("recovery", {}).get("origin") == lesson.id:
+                state.pop("recovery")
             ready = [l.id for l in template.lessons if not progress.get(l.id, {}).get("correct")
                      and all(progress.get(p, {}).get("correct") for p in l.requires)]
             event["next"] = next(iter(ready), lesson.id)
@@ -103,7 +115,7 @@ def change(book: str, body: Action, owned=Depends(notebook), db=Depends(database
     elif action == "reset":
         if not state.get("demo"):
             raise HTTPException(422, "Only the sample can be reset.")
-        for field in ("history", "results", "recommendation", "resume", "reviewed", "saved", "completed"):
+        for field in ("history", "results", "recommendation", "recovery", "resume", "reviewed", "saved", "completed"):
             state.pop(field, None)
         for row in db.execute(select(items).where(items.c.book == book, items.c.kind == "recall")).mappings():
             if row["content"].get("seed"):
@@ -142,7 +154,7 @@ def change(book: str, body: Action, owned=Depends(notebook), db=Depends(database
         if body.concept and body.concept not in concepts:
             raise HTTPException(422, "Unknown concept.")
         if action == "open":
-            state["resume"] = dict(concept=body.concept, tab=body.tab, key=body.key)
+            state["resume"] = dict(concept=body.concept, tab=body.tab, key=body.key, position=body.value[:6])
         elif action == "review" and body.concept:
             reviewed = state.setdefault("reviewed", {})
             reviewed.setdefault(body.concept, int(time.time()))

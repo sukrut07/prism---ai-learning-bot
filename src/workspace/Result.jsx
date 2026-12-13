@@ -1,3 +1,4 @@
+import Schedule from '../features/academy/Schedule'
 import Blocks from './Blocks'
 import React,{useState} from 'react';
 import {api} from './api';
@@ -10,16 +11,24 @@ function Editor({item,base,run}){
     {draft.sections.map((s,i)=><fieldset key={i}><legend>Section {i+1}</legend><input aria-label={'Heading '+(i+1)} required maxLength="180" value={s.heading} onChange={e=>change(i,'heading',e.target.value)}/><textarea aria-label={'Body '+(i+1)} maxLength="2000" value={s.text} onChange={e=>change(i,'text',e.target.value)}/></fieldset>)}
     <button className="action">Save edits</button> <a href={'/api'+base+'/artifacts/'+item.id+'/export'}>Download saved {({slides:'PPTX',diagram:'SVG',document:'DOCX',roadmap:'DOCX',audio:'WAV',video:'MP4'})[item.kind]}</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=pdf'}>PDF</a> · <a href={'/api'+base+'/artifacts/'+item.id+'/export?format=png'}>First page PNG</a></form></details>
 }
-export default function Result({item,base,run,entries=[]}){
+export default function Result({item,base,run,entries=[],state,act,go,initial}){
   const c=item.content;
+  React.useEffect(()=>{
+    if(initial?.key===item.id && initial?.tab==='Document'){
+      document.getElementById(item.id+'-'+initial.position)?.scrollIntoView()
+    }
+  },[initial?.key,item.id])
   return <article className="record" id={'entry-'+item.id}><small>{c.seed?"Starter Academy · ":""}{item.kind} · {new Date(item.created).toLocaleDateString()}</small><h3>{item.title}</h3>
     {c.blocks&&<Blocks blocks={c.blocks} book={item.book}/>}
     {c.failures?.map((f,i)=><p key={i} role="alert">{f.tool} · {f.error}</p>)}
     {c.code&&<details><summary>{c.language} source</summary><pre>{c.code}</pre></details>}
     {c.outputs&&<p>{c.outputs.map((id,i)=><a key={id} href={'#entry-'+id}>Open result {i+1} </a>)}</p>}
-    {c.passages&&<details><summary>Read {c.passages.length} passages</summary>{c.passages.map((p,i)=><div id={item.id+'-'+i} key={i}><b>{p.location}</b><p>{p.text}</p></div>)}</details>}
+    {item.kind==='roadmap'&&state&&<Schedule {...{item,state,act}}/>}
+    {c.passages&&<details open={initial?.key===item.id}><summary>Read {c.passages.length} passages</summary>{c.passages.map((p,i)=><div id={item.id+'-'+i} key={i}><b>{p.location}</b><p>{p.text}</p>
+      {act&&<div className="actions"><button onClick={()=>act({action:'open',tab:'Document',key:item.id,value:String(i)})}>Bookmark passage</button>
+        <button onClick={()=>go('notes',{title:item.title.slice(0,120),body:window.getSelection()?.toString()||p.text,tags:p.location})}>Save to notes</button></div>}</div>)}</details>}
     {typeof c.answer==='string'&&<p>{c.answer}</p>}
-    {c.references?.map(r=><blockquote key={r.source+r.index}><a href={'#'+r.source+'-'+r.index} onClick={e=>{const el=document.getElementById(r.source+'-'+r.index);if(el){e.preventDefault();el.closest('details').open=true;el.scrollIntoView()}}}>{r.title} · {r.location}</a><p>{r.text}</p></blockquote>)}
+    {c.references?.map(r=><blockquote key={r.source+r.index}><a href={'#'+r.source+'-'+r.index} onClick={e=>{const el=document.getElementById(r.source+'-'+r.index);if(el){e.preventDefault();el.closest('details').open=true;el.scrollIntoView()}else if(go){e.preventDefault();go('sources',{key:r.source,position:r.index,tab:'Document'})}}}>{r.title} · {r.location}</a><p>{r.text}</p></blockquote>)}
         {c.sections&&<>
       <details><summary>Preview · {c.sections.length} sections</summary>
         {c.sections.map((s,i)=><section key={i}><h4>{s.heading}</h4><p>{s.text}</p></section>)}

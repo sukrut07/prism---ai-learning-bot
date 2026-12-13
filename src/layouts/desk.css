@@ -60,3 +60,7 @@
 .academic .desk-title p{font-size:14px}
 @media(max-width:1030px){.academic .lesson-layout:has(.guidance){display:grid;grid-template-columns:minmax(0,1fr)}.lesson-layout .guidance{width:100%;max-width:100%;resize:none}}
 @media(max-width:800px){.desk-grid{grid-template-columns:minmax(0,1fr)}.tree-view{height:350px}.academic header .brand{font-size:29px}.academic header .brand img{width:30px}.academic header{gap:9px;font-size:14px}.feature-panel:has(nav:not([hidden])){resize:none}.fields{display:grid;grid-template-columns:1fr 1fr}.fields label:first-child{grid-column:span 2}.overview .section-head h1{font-size:29px}.stats>div{width:44%}.academic .actions button{overflow-wrap:anywhere}.desk .buttons{flex-wrap:wrap}.academic .record{padding:12px}.academic .feature-panel{position:relative;top:auto}.academic .lesson-layout{min-width:0}}
+
+.calendar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px}
+.calendar-grid article,.schedule article{border-top:1px solid;padding:12px 0}
+.schedule article p,.calendar-grid article p{margin:4px 0}

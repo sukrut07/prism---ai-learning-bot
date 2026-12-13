@@ -71,7 +71,7 @@ export default function NotebookPage({id,feature,initial,client,account,open,run
       if(action.action==='reset')await detail.refetch()
     })
   }
-  const mutate=operation=>run(async()=>{await operation();await detail.refetch()})
+  const mutate=operation=>run(async()=>{await operation();await detail.refetch();client.invalidateQueries({queryKey:['dashboard']})})
   return <>
     <div className="desk-title"><p>{state.demo?'Starter Academy / Sample':'Notebook'}</p><h1>{book.title}</h1></div>
     {status&&<p role="status">Smart Canvas · {status} {job&&<button onClick={()=>run(()=>api(base+'/jobs/'+job,'DELETE'))}>Cancel</button>}</p>}
@@ -85,7 +85,7 @@ export default function NotebookPage({id,feature,initial,client,account,open,run
         {active==='notes'&&<Notetaker book={id} initial={initial}/>}
         {active==='classrooms'&&<Classrooms/>}
         {!['learn','planner','timer','notes','classrooms'].includes(active)&&
-          <NotebookTools key={active} {...{active,book,base,busy,initial,queueCanvas}} job={job?{book:id}:null} run={mutate}/>}
+          <NotebookTools key={active} {...{active,book,base,busy,initial,queueCanvas,state,act,go}} job={job?{book:id}:null} run={mutate}/>}
       </div>
     </div>
   </>

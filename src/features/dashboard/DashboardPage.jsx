@@ -62,6 +62,9 @@ export default function DashboardPage({open,run,busy,picker,account}){
   const {books,metrics,queue,weekly,recent,assignments,alerts}=data
   const visible=books.filter(b=>!b.archive)
   const latest=visible.find(b=>b.updated)
+  function resume(b){
+    open(b.id,b.resume?.tab==='Document'?'sources':undefined,b.resume||{})
+  }
   const update=(b,action,value)=>run(async()=>{await updateLearning(b.id,b.revision,{action,value});await refetch()})
   const demo=(name)=>run(async()=>open((await api('/notebooks/demo?template='+name,'POST')).id,'learn'))
   const personal=(feature)=>run(async()=>open((await api('/notebooks/default','POST')).id,feature))
@@ -75,13 +78,13 @@ export default function DashboardPage({open,run,busy,picker,account}){
         <button className="action" disabled={busy} onClick={()=>demo('graphs')}>Explore sample notebook ↗</button>
         <button className="text-button" onClick={()=>demo('ml')}>Machine Learning Fundamentals ↗</button></section>
     </div>
-    {latest&&<button className="resume-strip" onClick={()=>open(latest.id)}><BookOpen/> Continue learning <strong>{latest.title} {latest.lesson&&' / '+latest.lesson} {latest.resume?.tab&&' · '+latest.resume.tab}</strong><ArrowUpRight/></button>}
+    {latest&&<button className="resume-strip" onClick={()=>resume(latest)}><BookOpen/> Continue learning <strong>{latest.title} {latest.lesson&&' / '+latest.lesson} {latest.resume?.tab&&' · '+latest.resume.tab}</strong><ArrowUpRight/></button>}
     <div className="stats">{[[metrics.assessed,'Concepts assessed'],[metrics.checks?Math.round(metrics.correct*100/metrics.checks)+'%':'—','Independent accuracy'],[metrics.reviewed,'Lessons reviewed'],[Math.floor(metrics.seconds/60)+'m','Focus time'],[weekly.length,'Activities · last 7 days']].map(([v,label])=><div key={label}><b>{v}</b>{label}</div>)}</div>
     <div className="desk-grid">
     <section className="desk-panel"><h2>Notebooks</h2><div className="actions">{['Recent','Pinned','Archived'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
     <input aria-label="Search library" placeholder="Search notebooks" value={query} onChange={e=>setQuery(e.target.value)}/>
     {books.filter(b=>b.archive===(filter==='Archived')&&(filter!=='Pinned'||b.pin)&&b.title.toLowerCase().includes(query.toLowerCase())).map(b=><article className="book-row" key={b.id}>
-      <button className="book-link" onClick={()=>open(b.id)}>{b.pin&&<Pin size={16}/>}{b.title}{b.demo?' · sample':''} ↗</button>
+      <button className="book-link" onClick={()=>resume(b)}>{b.pin&&<Pin size={16}/>}{b.title}{b.demo?' · sample':''} ↗</button>
       <details><summary>Options</summary><div className="actions"><button onClick={()=>update(b,'pin')}>{b.pin?'Unpin':'Pin'}</button>
       <button onClick={()=>{const value=window.prompt('Notebook name',b.title);if(value)update(b,'rename',value)}}>Rename</button>
       <button onClick={()=>run(async()=>open((await api('/notebooks/'+b.id+'/duplicate','POST')).id))}>Duplicate</button>
