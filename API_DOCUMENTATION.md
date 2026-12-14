@@ -62,3 +62,23 @@ All paths below are relative to `/api/notebooks` and require a signed-in session
 | DELETE /{book}/members/{person} | Owner removes a viewer and disables the code in the same transaction. |
 
 The notebook list marks joined books with `shared: true` and the owner name. The dashboard returns these separately in `sharedBooks`. Personal notebook, learning, upload and editing endpoints still require ownership.
+
+## Study tools
+
+Signed-in users can POST to `/api/compile` with a topic, days (1–120), level, optional material, and separate boolean flags `ai` and `playlist`. The response contains the new notebook ID. Both provider flags default to false. The remaining paths are relative to `/api/notebooks/{book}` and require notebook ownership except for board participation.
+
+| Request | Purpose |
+| --- | --- |
+| POST /extract | Preview supported document text without adding a shared source. |
+| POST /final | Submit the current learning revision and one whole-number answer per lesson. Returns passed lesson IDs and total. |
+| GET /board | Retrieve the revision, marks, sharing state and challenge. Members need an open board. |
+| PATCH /board | Send revision and change. Members can draw and undo their own marks on an open board. Owners can also share, close or clear it. A conflicting revision returns 409. |
+| POST /board/read | Send a base64 PNG snapshot to Gemini for transcription and feedback. |
+| POST /mentor | Request a supported mode and prompt. Council requires at least two distinct supported roles. |
+| POST /scene | Request a validated simulation name, task and controls. Unsupported topics return 422. |
+| POST /train | Supply model, size (2–20) and noise (0–0.6). Returns metric, score and plot points. |
+| POST /sql | Run a restricted SELECT against temporary scores data. |
+| GET /repository?repo=owner/name | List up to 250 supported public paths. Import individual sources with POST /github. |
+| GET /datasets?q=topic | Search public Hugging Face dataset metadata. |
+| GET or POST /vault | List file metadata or upload a multipart file and category. Each file is limited to 5 MB. |
+| GET or DELETE /vault/{key} | Download or remove a private file. Only file keys are accepted. |

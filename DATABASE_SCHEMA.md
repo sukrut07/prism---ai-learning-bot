@@ -19,3 +19,9 @@ Notebook tasks in `study_state` gain `completedAt` in Unix seconds on completion
 ## Notebook membership
 
 Revision `008_sharing` adds `notebook_invites` with a unique 12-character code per enabled notebook and `notebook_members` with a composite notebook and user key. Deleting a notebook removes its invite and memberships. Disabling or replacing the code keeps existing memberships. Removing a member also retires the invite. Downgrading drops both tables.
+
+## Study tools
+
+Revision `009_studio` adds `studio_data`, keyed by notebook ID and kind with JSON content and a revision number. Notebook deletion cascades. The board uses revision checks to reject concurrent overwrites. Custom course keys are kept outside the learner-facing state and copied with the course. A private attachment has a separate file key, metadata and base64 data. Files and board contents are excluded from course copies and the shared materials endpoint. Downgrading removes all these records and prevents grading of custom reading courses. Back up first.
+
+Lecture notes, practice sets, experiments and semester records use the existing learning state under saved keys prefixed with `studio-`. Resetting sample progress preserves those entries and clears the sample final.

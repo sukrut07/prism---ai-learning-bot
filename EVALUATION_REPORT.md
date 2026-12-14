@@ -1,5 +1,13 @@
 # Local evaluation
 
+## Study tools · 14 December 2026
+
+Lint, type checks, dependency checks, the production build, 29 backend tests and 8 frontend tests passed. Chrome passed 16 development workflows and 18 compiled workflows including those same 16. The [study tools test](tests/studio.spec.ts) creates a four-lesson course, opens the final, verifies the gradient descent result, trains KNN and saves the run. It also checks drawing persistence, lecture notes, a transformed question, an import diagram, practice SQL, a scheduled task, a grade estimate, a private upload on a narrow screen and the browser-selection handoff.
+
+Server tests cover eight model types, course copies and grading, revision conflicts, collaboration permissions, restricted SQL and private files. The study provider tests use fixtures for Gemini responses, YouTube suggestions, GitHub file listings and Hugging Face metadata. SQLite migration `009_studio` was exercised through upgrade, downgrade and upgrade on a disposable copy. The extension service worker was checked with simulated Chrome events. No live provider, installed extension, physical microphone or PostgreSQL verification is claimed.
+
+The build still warns about large lazy-loaded Three.js and Monaco bundles. Test output includes a Starlette test client deprecation and a joblib fallback to logical CPU count in the restricted local environment.
+
 ## Notebook membership and timer layout · 14 December 2026
 
 Lint, type checks, the production build, 25 backend tests and 8 frontend tests passed. Chrome passed 15 development workflows and 17 compiled workflows including those 15 scenarios. The [two-account test](tests/sharing.spec.ts) checks the invitation link through registration, opening a shared source, leaving, entering an invalid code, rejoining by code and losing access on removal. Server tests also cover code replacement, repeated joins, disabled links and denied access to personal endpoints. The [timer test](tests/notebook.spec.ts) checks desktop field alignment and history spacing at 390 CSS pixels.

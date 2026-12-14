@@ -4,7 +4,7 @@
 
 **An interactive academic notebook that helps you decide what to study next.** Trace an algorithm, change its inputs, test your understanding and revisit the prerequisite behind a mistake. Keep your sources, notes and presentations alongside the lesson.
 
-[Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
+[Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Study tools](docs/STUDY_TOOLS.md) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
 
 ![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
 
@@ -63,6 +63,20 @@ Open the signed-in [Study Desk](http://127.0.0.1:5173/workspace). Pick a day, se
 Anyone with an active code and an account can read the text of current and future sources, slides, documents, diagrams and roadmaps. Notes, grades, tasks and focus history stay private. **Disable invite** blocks new joins. **Remove** revokes that member’s access and retires the current invite. Neither action can recall text already viewed or saved.
 
 For a phone scan, open PRISM at a URL both devices can reach before generating the QR. A link to `127.0.0.1` or `localhost` points to the device opening it.
+
+## Build your own course
+
+Open the **Study Desk → Knowledge compiler**. Try **Machine learning from scratch** for 30 days. PRISM creates a notebook with a learning tree, lesson sources, a presentation, flashcards, scheduled practice, a mini-project and a mixed final. You can also build a reading course from your own material. Gemini drafting and YouTube search are optional.
+
+Open a notebook and expand **Features → Study tools** to continue.
+
+- **Cortex** suggests the next check, tracks corrected mistakes and records independently checked skills.
+- **Playgrounds** includes seven simulations and eight scikit-learn experiments. Adjust a parameter, run the model and compare results in the experiment tracker.
+- **Whiteboard** lets you sketch a solution or open a challenge to notebook members. Sharing the board is a separate owner action. Members can draw on the open board while shared study materials remain read-only.
+- **Question transformer**, **Lecture companion** and **Viva & interview** offer practice from text and readings. Optional speech tools depend on the browser. **AI council** uses a single Gemini request for several viewpoints.
+- **Research & projects**, **Code workshop** and **Academic hub** bring paper excerpts, dependency diagrams, SQL exercises, deadlines, grade scenarios and private documents into the notebook.
+
+[Follow the study tools guide](docs/STUDY_TOOLS.md) for a worked experiment, available integrations, limits and optional Chrome extension setup.
 
 ## Explore the tools
 

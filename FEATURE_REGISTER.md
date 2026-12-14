@@ -7,7 +7,7 @@
 | Requires external services | Gemini tutor, Smart Canvas planning, AI-generated artifacts, audio transcription, roadmaps, YouTube search, Judge0 compilation and benchmarks. Crossref and public GitHub depend on network and provider availability |
 | Experimental | Fixed-parameter Bayesian Knowledge Tracing, lexical notebook retrieval, scope-limited tool routing and benchmark comparisons |
 | Partially implemented | Roadmaps have editable daily tasks. CodeLab has a single-file Monaco editor, Python AST checks and runner support. PowerPoint has editable source-derived slides and source-based text editing. Slides, media and diagrams use limited layouts. Live-provider validation requires a configured environment |
-| Planned | Semantic/vector retrieval, streamed tutoring, full academic profile and onboarding, rich canvas layout and chart editing, calibrated or trained ML models, broader exam subjects, full science simulation library, Google Drive/Calendar and private GitHub OAuth, general cross-device offline reconciliation, production deployment and operational load tests |
+| Planned | Semantic/vector retrieval, streamed tutoring, full academic profile and onboarding, rich canvas layout and chart editing, calibrated student mastery models, broader exam subjects, full science simulation library, Google Drive/Calendar and private GitHub OAuth, general cross-device offline reconciliation, production deployment and operational load tests |
 
 ## Daily planning and productivity
 
@@ -16,6 +16,14 @@ The signed-in Study Desk shares tasks with personal notebooks. Browse weeks, jum
 Recharts displays activity, focus and task history with prior-period comparisons. Each review, attempt, saved session and dated completion counts as one action. The heatmap distinguishes sign-in days from study actions. Sample and archived notebooks are excluded. Charts leave older completions without a recorded time undated.
 
 The current and best streaks count distinct local visit dates starting with the first recorded visit. The six badge thresholds are one visit, three consecutive days, three completed tasks, five reviewed lessons, 60 focus minutes and ten correct checks. Badges reflect current evidence, so reopening tasks can lock a badge again. The interface supports both themes, keyboard navigation and reduced motion.
+
+## Study tools
+
+The [study tools guide](docs/STUDY_TOOLS.md) describes the eleven notebook tools and their limits. Knowledge compiler builds a private course from an authored curriculum, reading text or an optional Gemini draft. Cortex combines skill prerequisites, daily check recommendations, recovery, a private passport and a mixed final. The study board persists drawings and supports opt-in member challenges with revision checks.
+
+Playgrounds runs seven browser simulations and eight server-side scikit-learn experiments on seeded data. Research tools track runs, organize methods and schedule project work. Code workshop maps imports, illustrates factorial execution and provides guided repairs, code hygiene, mock HTTP, Git and restricted SQL exercises. The academic hub includes an inbox, breakdowns, weekly reports, deadline suggestions, subject forecasts, related notes and private files.
+
+Question transformation, lecture notes and viva practice have text-based local modes. Vision analysis, tailored exercises, council roles, research assistance and suggested simulations require Gemini. Public dataset and repository discovery require network access. The optional unpacked browser extension hands selected text to the workspace for review. Microphone functionality requires permission and browser support.
 
 ## Notebook membership and timer layout
 
