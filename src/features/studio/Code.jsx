@@ -326,7 +326,7 @@ function Trace() {
 }
 function Debug() {
   const [i, next] = useState(0),
-    [answer, change] = useState(''),
+    [answer, change] = useState(null),
     [feedback, setFeedback] = useState('');
   const cases = [
     ['Return the maximum', 'return min(values)', 'return max(values)'],
@@ -343,14 +343,14 @@ function Debug() {
       </p>
       <label>
         Line to repair
-        <input value={answer || wrong} onChange={(e) => change(e.target.value)} />
+        <input value={answer ?? wrong} onChange={(e) => change(e.target.value)} />
       </label>
       <div className="actions">
         <button
           className="action"
           onClick={() =>
             setFeedback(
-              answer.replace(/\s/g, '') === right.replace(/\s/g, '')
+              (answer ?? wrong).replace(/\s/g, '') === right.replace(/\s/g, '')
                 ? 'Correct repair.'
                 : 'Try again. Check the function or operator.',
             )
@@ -361,7 +361,7 @@ function Debug() {
         <button
           onClick={() => {
             next((i + 1) % cases.length);
-            change('');
+            change(null);
             setFeedback('');
           }}
         >

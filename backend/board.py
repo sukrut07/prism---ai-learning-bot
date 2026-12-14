@@ -1,5 +1,5 @@
 """An owner can open just the board to existing notebook members."""
-from typing import Literal
+from typing import Annotated, Literal
 from sqlalchemy import select, insert, update
 from sqlalchemy.exc import IntegrityError
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,10 +12,13 @@ from . import tools
 router = APIRouter(prefix="/api/notebooks/{book}")
 
 
+Coordinate = Annotated[int, Field(ge=-5000, le=5000)]
+
+
 class Mark(BaseModel):
     tool: Literal["Pen", "Line", "Box", "Ellipse", "Text"]
     color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
-    points: list[tuple[int, int]] = Field(min_length=1, max_length=320)
+    points: list[tuple[Coordinate, Coordinate]] = Field(min_length=1, max_length=320)
     text: str = Field(default="", max_length=100)
 
 
