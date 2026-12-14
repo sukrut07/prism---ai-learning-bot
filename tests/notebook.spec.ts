@@ -65,9 +65,13 @@ test('dashboard timer, roadmap and classroom work inline',async({page})=>{
   await openFeature(page,'Study timer');
   await page.getByLabel('Timer mode').selectOption('Countdown');
   await expect(page.getByRole('timer')).toHaveText('10:00');
-  const mode = await page.getByLabel('Timer mode').boundingBox();
-  const minutes = await page.getByLabel('Minutes', { exact: true }).boundingBox();
-  expect(minutes!.y).toEqual(mode!.y);
+  // The panel translates on entry. Read both rectangles during the same animation frame.
+  const fields = page.getByLabel('Timer mode').or(page.getByLabel('Minutes', { exact: true }));
+  await expect(fields).toHaveCount(2);
+  const [modeTop, minutesTop] = await fields.evaluateAll(elements =>
+    elements.map(element => element.getBoundingClientRect().top),
+  );
+  expect(minutesTop).toEqual(modeTop);
   await page.setViewportSize({ width: 390, height: 844 });
   const reset = await page.getByRole('button', { name: 'Reset', exact: true }).boundingBox();
   const history = await page.getByRole('heading', { name: 'Focus history' }).boundingBox();
