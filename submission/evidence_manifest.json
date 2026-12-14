@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "path": "docs/images/daily.png",
+      "sha256": "3a2129d0ca3972a729c4b0ae2627cc83290c31cfde5d5c091e909e9afa837306",
+      "bytes": 133514
+    },
+    {
+      "path": "docs/images/dijkstra.png",
+      "sha256": "7e12c3469c30c7c69955d88ae0aca087f7e395ad9b22b41fda19afeb774e81a1",
+      "bytes": 63100
+    },
+    {
+      "path": "docs/images/learning-tree.png",
+      "sha256": "370b19e7f1db3fb2886d7940b9b8dbbe4ff7e13a6a6567071951b2a3c1a65bcf",
+      "bytes": 81549
+    },
+    {
+      "path": "docs/images/playground.png",
+      "sha256": "7f33ca6206be0cc34e4b4465b364328b0a8cbd7e77c3cff017ff23b5aad0fca5",
+      "bytes": 60710
+    },
+    {
+      "path": "docs/images/prism.png",
+      "sha256": "caf867d2fafda73914039ca1765e39c8dd2524f02f0e4ef04d7b2fabe119db20",
+      "bytes": 81196
+    },
+    {
+      "path": "evidence/sample_outputs/graph-algorithms.pptx",
+      "sha256": "8c95a15c310ef3105acb7cc5a5a5bc25cc11d5869f8230bfac9f688c8501af95",
+      "bytes": 46197
+    },
+    {
+      "path": "submission/FEATURE_EVIDENCE.csv",
+      "sha256": "081e4cd89977b3607d1ffc54dac3d10366d934c36684aaabdc7819dbf9877ab2",
+      "bytes": 12753
+    }
+  ]
+}
