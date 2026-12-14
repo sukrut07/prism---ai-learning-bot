@@ -70,3 +70,29 @@ The verification report records specific runs. Local tests do not measure hosted
 - [Continuous integration runs](https://github.com/sukrut07/prism---ai-learning-bot/actions/workflows/verify.yml)
 - [Security and limitations](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/SECURITY.md)
 - [Public discovery policy]({{origin}}/robot.md)
+
+## From a reading to a course
+
+The [public Graph Algorithms preview]({{origin}}/sample) is the simplest way to explore a lesson. The tools below require an account. A signed-in learner can choose Knowledge compiler on the Study Desk, select Machine learning from scratch and choose 30 days. The result is a new notebook with four lessons paced over that period. It includes sources, review tasks, slides, flashcards, a mini-project and a mixed final. Thirty days refers to the schedule, not the number of lessons.
+
+The compiler has three paths. The two bundled courses use authored material. The local reading path groups supplied sentences into lessons and asks for missing words. With explicit opt-in, Gemini can draft structured lessons. Schema validation checks question shape and integer keys. Subject accuracy still needs review. Optional video searches send the topic and level to YouTube.
+
+Cortex uses two consecutive correct independent checks as a skill criterion and suggests the next exercise. A final samples one question per lesson from the existing bank. The passport reflects practice in that notebook. It carries no academic accreditation.
+
+## A reproducible experiment
+
+In Playgrounds choose gradient descent. Start at zero and minimize the square of the distance from five. With step size 0.10, each iteration closes one fifth of the remaining distance. After ten iterations the parameter is 4.4631 and the loss is 0.2882, rounded to four places. These values follow directly from the update rule.
+
+Seven browser simulations illustrate processes ranging from CPU scheduling to fuzzy logic. Eight scikit-learn experiments fit small models on synthetic points. Classification accuracy, regression error, reconstruction error and clustering silhouette answer different questions. No student records enter this experiment. The [model card](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ML_MODEL_CARD.md) explains the distinction between these experiments and Learning GPS.
+
+## Working with other people and services
+
+- Notebook members can read shared materials. An owner can separately open the whiteboard for drawing and close it again. Notes, grades and private document attachments remain outside the materials view.
+- Lecture companion accepts typed notes. Speech input requires permission and browser support. A speech provider may process audio. A learner can request a quiz from a transcript.
+- The research tools organize excerpts, suggest questions and record experiments. A citation marker alone cannot establish support for a claim. AI council generates several viewpoints in one request to one model.
+- Code workshop displays likely import relationships and runs bounded practice queries on temporary data. General program execution requires the operator’s isolated runner.
+- Academic hub supports scheduling, attendance calculations and grade scenarios. Forecasts depend on learner inputs and institutional rules.
+
+## Where to verify a claim
+
+The [feature evidence index](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/submission/FEATURE_EVIDENCE.csv) maps features to code, tests and expected behaviour. The [demonstration guide](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/submission/DEMO_GUIDE.md) identifies which steps require an account. The [study tools manual](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/STUDY_TOOLS.md) describes operating limits. These references describe the repository. A hosted instance can differ by version, enabled services and configuration.

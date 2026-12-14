@@ -18,6 +18,13 @@ The public preview is read-only. Account samples and private copies have distinc
 - [Learning model](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ML_MODEL_CARD.md): Fixed Bayesian Knowledge Tracing parameters and the limits of the estimates.
 - [Data provenance](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/DATASET_CARD.md): Authored examples, generated exercises and synthetic test inputs.
 
+## Reviewer shortcuts
+
+- [Setup and local run](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/README.md#run-locally) covers frontend, API and worker startup.
+- [Three-minute walkthrough](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/submission/DEMO_GUIDE.md) separates public exploration from signed-in assessment.
+- [Study tools](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/STUDY_TOOLS.md) covers course compilation, shared drawing, model training, research and academic planning.
+- [Feature evidence](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/submission/FEATURE_EVIDENCE.csv) maps observable results to source files and test cases.
+
 ## Project evidence
 
 - [Feature register](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/FEATURE_REGISTER.md): Implemented features, experiments, provider requirements and future work.

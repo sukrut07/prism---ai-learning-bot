@@ -75,3 +75,16 @@ Expect exactly two sitemap locations, plain text for the crawler index and exten
 - **A document is added.** Link to its source and confirm the link resolves. Keep account names, private notebook URLs, bearer tokens, uploaded content, grading keys and private program cases out of every discovery file.
 
 Publication helps readers find and evaluate the project. Search inclusion, rankings and external judging remain decisions of the respective services.
+
+## Maintaining the public descriptions
+
+Keep the two page descriptions in [metadata.ts](../src/seo/metadata.ts). The server-rendered preview, Open Graph fields and JSON-LD share that source. Change the registry before changing the expected sitemap in [discovery.spec.ts](../tests/discovery.spec.ts). Private feature additions belong in the study guide and evidence index, without learner URLs or invitation codes.
+
+| Symptom | Where to look |
+| --- | --- |
+| A sitemap points at localhost | Check the build process environment and rebuild. Changing only the API environment leaves generated files unchanged. |
+| A guide returns the application shell | Inspect the static asset routing and preserve the root filenames from the Vite plugin. |
+| A private screen keeps a public title or canonical link | Reproduce the client navigation check in the discovery suite and inspect PageHead. |
+| One guide differs between development and production | Restart Vite after editing the templates, then rebuild and compare the contents of dist. |
+
+Use [the evidence matrix](../submission/FEATURE_EVIDENCE.csv) to review capability statements. Keep measured results in the dated evaluation report so crawler summaries stay useful across releases.

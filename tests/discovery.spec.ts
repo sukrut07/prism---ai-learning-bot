@@ -29,6 +29,7 @@ test('crawler files agree with the public pages', async ({ request, page }) => {
     const response = await request.get(path);
     expect(response.headers()['content-type']).toMatch(/^text\/(plain|markdown)/);
     const body = await response.text();
+    expect(body).toContain('/submission/FEATURE_EVIDENCE.csv');
     expect(body).toContain(sitemap.origin + '/sample');
     expect(body).not.toMatch(/{{|\/workspace|\/capture|\/notebooks\//);
     if (path !== '/llms-full.txt') expect(body).toContain(sitemap.origin + '/llms-full.txt');
@@ -43,6 +44,11 @@ if (process.env.PRISM_E2E_BUILT === '1') {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
       expect(schema['@type']).toBe(type);
+      if (path === '/') expect(schema.featureList).toContain('Active recall');
+      else {
+        expect(schema.teaches).toContain('Weighted shortest paths');
+        expect(schema.isPartOf.url).toBe(new URL('/', schema.url).href);
+      }
       expect(new URL(schema.url).pathname).toBe(path);
       expect(new URL(schema.url).search).toBe('');
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', schema.url);

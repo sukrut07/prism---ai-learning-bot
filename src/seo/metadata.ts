@@ -3,13 +3,13 @@ import { createElement as h } from 'react';
 export const publicPages = {
   '/': {
     title: 'PRISM | Study notebooks and active recall',
-    description: 'Organize course notes, find cited passages and practise recall in PRISM. Try an interactive Graph Algorithms notebook without signing in.',
+    description: 'Turn readings into lessons, practise active recall and track progress in PRISM. Try the interactive Graph Algorithms notebook without signing in.',
     heading: 'Learning in focus.',
     type: 'WebApplication',
   },
   '/sample': {
     title: 'Graph Algorithms | Interactive sample notebook | PRISM',
-    description: 'Explore seven graph algorithm lessons in a read-only PRISM notebook. Follow Dijkstra’s algorithm step by step and compare weighted paths.',
+    description: 'Change edge weights, trace Dijkstra’s algorithm and compare breadth-first search in seven interactive Graph Algorithms lessons. No account required.',
     heading: 'Graph Algorithms',
     type: 'LearningResource',
   },
@@ -36,8 +36,11 @@ export function PageHead({ path, origin }: { path: string; origin: string }) {
     name: path === '/' ? 'PRISM' : page.heading,
     url, image, description: page.description, inLanguage: 'en',
     ...(path === '/'
-      ? { applicationCategory: 'EducationalApplication', operatingSystem: 'Web' }
-      : { learningResourceType: 'Interactive notebook', isAccessibleForFree: true }),
+      ? { applicationCategory: 'EducationalApplication', operatingSystem: 'Web',
+          featureList: ['Interactive course notebooks', 'Active recall', 'Study planning', 'Model experiments'] }
+      : { learningResourceType: 'Interactive notebook', isAccessibleForFree: true,
+          teaches: ['Graph traversal', 'Weighted shortest paths', 'Minimum spanning trees'],
+          interactivityType: 'active', isPartOf: { '@type': 'WebApplication', name: 'PRISM', url: origin + '/' } }),
   };
 
   return [
