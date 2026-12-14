@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, BookOpen, Network, Paperclip, Pin, Plus, Sparkles } from 'lucide-react';
+import '../../features/studio/studio.css';
+import { Workflow, PencilRuler, ChartSpline, GraduationCap, ArrowUpRight, BookOpen, Network, Paperclip, Pin, Plus, Sparkles } from 'lucide-react';
 import { series } from './calendar';
 import Productivity, { Streak } from './Productivity';
 import { useQuery } from '@tanstack/react-query';
@@ -180,6 +181,11 @@ export default function DashboardPage({ open, run, busy, picker, account, client
         <button className="secondary" onClick={picker}>
           <Plus size={18} /> Notebook
         </button>
+      </div>
+      <div className="tool-ribbon" aria-label="Study tools">
+        {[[Workflow,'Knowledge compiler','compiler'],[PencilRuler,'Whiteboard','board'],[ChartSpline,'Playgrounds','playground'],[GraduationCap,'Academic hub','semester']].map(([Icon,name,key]) =>
+          <button key={key} disabled={busy} className="secondary" onClick={() => personal(key)}><Icon size={17}/>{name}</button>
+        )}
       </div>
       <Productivity key={data.activity.today} activity={data.activity}
         {...{ metrics, books, client, personal, busy, run }} />

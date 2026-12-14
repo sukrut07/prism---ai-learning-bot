@@ -31,7 +31,7 @@ export default defineConfig(({ command, mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           // Charts and the editor require an online account. Load them only on demand.
-          globIgnores: ['assets/CodeEditor-*', 'assets/editor.worker-*', 'assets/ActivityChart-*'],
+          globIgnores: ['assets/CodeEditor-*', 'assets/editor.worker-*', 'assets/ActivityChart-*', 'assets/Playgrounds-*', 'assets/Studio-*'],
           navigateFallback: '/app.html',
           navigateFallbackAllowlist: [/^\/local\/(library|practice|progress)\/?(\?|$)/],
         },

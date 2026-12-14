@@ -9,6 +9,8 @@ import Notetaker from '../workspace/Notetaker';
 import { MembersButton } from '../workspace/NotebookSharing';
 import Classrooms from '../workspace/Classrooms';
 
+import { studioTools } from '../features/studio/catalog';
+const Studio = lazy(() => import('../features/studio/Studio'));
 const Academy = lazy(() => import('../features/academy/Academy'));
 
 function Planner({ state, act }) {
@@ -193,7 +195,8 @@ export default function NotebookPage({ id, feature, initial, client, account, op
           {active === 'timer' && <StudyTimer account={account.name} state={state} act={act} />}
           {active === 'notes' && <Notetaker book={id} initial={initial} />}
           {active === 'classrooms' && <Classrooms />}
-          {!['learn', 'planner', 'timer', 'notes', 'classrooms'].includes(active) && (
+          {Object.hasOwn(studioTools, active) && <Studio {...{active,id,base,book,open,client,act,initial,state,go,busy}} />}
+          {!Object.hasOwn(studioTools, active) && !['learn', 'planner', 'timer', 'notes', 'classrooms'].includes(active) && (
             <NotebookTools
               key={active}
               {...{ active, book, base, busy, initial, queueCanvas, state, act, go }}

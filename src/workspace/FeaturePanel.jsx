@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 
+import { studioTools } from '../features/studio/catalog';
+
 export const features = {
+  ...studioTools,
   learn: 'Learning path',
   planner: 'Academic planner',
   revision: 'Revision',
@@ -33,6 +36,7 @@ export default function FeaturePanel({ active, onSelect, path }) {
       <nav id="feature-list" aria-label="Dashboard features" hidden={!open}>
         {Object.entries({
           Learning: ['learn', 'aid', 'practice', 'revision', 'roadmap'],
+          'Study tools': Object.keys(studioTools),
           Library: ['sources', 'pdf', 'studio', 'activity'],
           Productivity: ['planner', 'notes', 'timer', 'classrooms', 'recall'],
         }).map(([name, keys]) => (
