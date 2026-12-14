@@ -474,3 +474,106 @@ def test_notebook_membership_permissions_and_revocation(client):
     assert c.get(path + "/shared").status_code == 404
     assert c.get("/api/notebooks").json() == []
     assert c.post(join, json={"code": new_code}).status_code == 404
+
+
+def test_compile_keys_grading_and_ownership(client):
+    c = client
+    account(c)
+    material = "Regression predicts numeric quantities from measured examples. Classification assigns observations to named categories."
+    body = dict(topic="Comparing models", material=material, days=5)
+    created = c.post("/api/compile", json=body)
+    assert created.status_code == 201, created.text
+    path = "/api/notebooks/" + created.json()["id"]
+    state = c.get(path+"/learning").json()
+    assert len(state["tasks"]) == 3 and state["path"]["compiled"]
+    assert len(state["path"]["lessons"]) == 2
+    assert '"answer":' not in c.get(path+"/learning").text
+    assert {e["kind"] for e in c.get(path).json()["entries"]} >= {"source", "slides", "recall", "roadmap"}
+    assert c.post(path+"/final", json=dict(revision=0, answers=[1, 2])).status_code == 409
+    assert c.post(path+"/final", json=dict(revision=1, answers=[1, 2])).json()["total"] == 2
+    copy = "/api/notebooks/" + c.post(path+"/duplicate").json()["id"]
+    for p, revision in [(path, 2), (copy, 1)]:
+        result = c.patch(p+"/learning", json=dict(action="check", concept="unit1", answer=2, revision=revision))
+        assert result.json()["results"]["unit1"]["type"] == "check"
+    account(c)
+    assert c.post(path+"/final", json=dict(revision=3, answers=[1, 2])).status_code == 404
+
+
+def test_board_collaboration_and_vault_boundary(client):
+    c = client
+    owner = account(c)
+    book = c.post("/api/notebooks", json={"title": "Shared"}).json()["id"]
+    path = "/api/notebooks/" + book
+    board, vault = path+"/board", path+"/vault"
+    file = c.post(vault, data={"category": "Report"}, files={"file": ("report.txt", b"owner only")}).json()["id"]
+    assert c.get(vault+"/"+file).content == b"owner only"
+    code = c.post(path+"/invite").json()["code"]
+    member = account(c)
+    c.post("/api/notebooks/join", json=dict(code=code)).raise_for_status()
+    assert c.get(board).status_code == 404
+    assert c.get(vault).status_code == c.get(vault+"/"+file).status_code == 404
+    assert "report.txt" not in c.get(path+"/shared").text
+    c.post("/api/login", json=owner).raise_for_status()
+    assert c.patch(board,json=dict(change="share",revision=0,challenge="Draw a graph")).is_success
+    c.post("/api/login", json=member).raise_for_status()
+    assert c.patch(board,json=dict(change="clear",revision=1)).status_code == 403
+    stroke = dict(change="draw",revision=1,mark=dict(color="#121212",tool="Line",points=[[3,2],[5,6]]))
+    assert c.patch(board,json=stroke).json()["marks"][0]["author"] == member["name"]
+    assert c.patch(board,json=stroke).status_code == 409
+    c.post("/api/login", json=owner).raise_for_status()
+    assert c.patch(board,json=dict(change="close",revision=2)).is_success
+    c.post("/api/login", json=member).raise_for_status()
+    assert c.get(board).status_code == 404
+
+
+def test_playground_and_mentor_contracts(client, monkeypatch):
+    c = client
+    p = notebook(c)
+    assert c.post(p+"/sql",json={"sql":"SELECT COUNT(*) FROM scores"}).json()["rows"] == [[6]]
+    assert c.post(p+"/sql",json={"sql":"SELECT * FROM users"}).status_code == 422
+    assert c.post(p+"/sql",json={"sql":"UPDATE scores SET score=99"}).status_code == 422
+    assert c.post(p+"/train",json=dict(model="KNN",size=200,noise=0.1)).status_code == 422
+    for model in ("KNN","K-means","Linear regression","Logistic regression","Decision tree","Random forest","Neural network","PCA"):
+        result = c.post(p+"/train",json=dict(model=model,size=4,noise=.15)).json()
+        assert result["points"] and isinstance(result["score"],float)
+    body = dict(mode="Council",roles=["Professor","Practitioner"],prompt="Graph traversal")
+    monkeypatch.setattr(tools,"generate",lambda *args: {"sections":[dict(heading="Professor",text="Only one")]})
+    assert c.post(p+"/mentor", json=body).status_code == 502
+    monkeypatch.setattr(tools,"generate",lambda *args: {"sections":[dict(heading=r,text="Example") for r in body["roles"]]})
+    assert len(c.post(p+"/mentor",json=body).json()["sections"]) == 2
+
+
+def test_opt_in_study_providers(client, monkeypatch):
+    c = client
+    p = notebook(c)
+    scene = dict(scene="Sorting", objective="Count swaps", parameter=6, rate=.1, steps=10)
+    monkeypatch.setattr(tools, "generate", lambda *args: scene)
+    request = dict(mode="Playground", prompt="Sort six values")
+    assert c.post(p + "/scene", json=request).json() == scene
+    scene["steps"] = 500
+    assert c.post(p + "/scene", json=request).status_code == 502
+    scene.update(steps=10, scene="Unsupported")
+    assert c.post(p + "/scene", json=request).status_code == 422
+
+    monkeypatch.setattr(tools, "gemini", lambda data: {"candidates": [{"content": {"parts": [
+        {"text": '{"transcript":"x=1","feedback":"Check sign","steps":["Simplify"]}'}
+    ]}}]})
+    assert c.post(p + "/board/read", json={"png": "abcd"}).json()["transcript"] == "x=1"
+    monkeypatch.setattr(tools, "request_json", lambda *args, **kwargs: [
+        {"id": "demo/open"}, {"id": "demo/closed", "private": True}])
+    assert c.get(p + "/datasets?q=graph").json() == [{"id": "demo/open", "downloads": 0}]
+    monkeypatch.setattr(tools, "request_json", lambda *args, **kwargs: {"tree": [
+        {"path": "course/main.py", "type": "blob"}, {"path": "data.db", "type": "blob"}]})
+    assert c.get(p + "/repository?repo=demo/course").json()["files"] == ["course/main.py"]
+
+    unit = dict(title="Vectors", text="A vector has magnitude and direction.", example="Displacement",
+                mistake="Ignoring direction", questions=[dict(prompt="Two plus two?", answer=4, reason="Add")] * 3)
+    monkeypatch.setattr(tools, "generate", lambda *args: {"lessons": [unit] * 3})
+    monkeypatch.setattr(tools, "videos", lambda query: {"links": [{"title": "Vectors", "id": "example"}]})
+    course = dict(topic="Vectors", ai=True, playlist=True)
+    book = c.post("/api/compile", json=course).json()["id"]
+    path = c.get("/api/notebooks/" + book + "/learning").json()["path"]
+    assert path["resources"][0]["concepts"] == ["unit1"]
+    assert path["lessons"][0]["questions"][0] == "Two plus two?"
+    unit["questions"][0]["answer"] = 1.5
+    assert c.post("/api/compile", json=course).status_code == 502
