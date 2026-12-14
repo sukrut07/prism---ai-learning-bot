@@ -1,0 +1,9 @@
+{
+ "manifest_version": 3,
+ "name": "PRISM study selection",
+ "version": "1.0.0",
+ "description": "Open selected text in your PRISM workspace for review.",
+ "permissions": ["contextMenus", "storage"],
+ "background": {"service_worker": "selection.js"},
+ "options_page": "options.html"
+}

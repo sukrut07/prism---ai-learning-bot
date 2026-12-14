@@ -158,6 +158,7 @@ export default function DashboardPage({ open, run, busy, picker, account, client
       </p>
     );
   if (!data) return <p>Loading study desk…</p>;
+  const clip = new URLSearchParams(window.location.hash.slice(1)).get('clip')?.slice(0, 2000);
   const { books, metrics, queue, recent, assignments, alerts } = data;
   const visible = books.filter((b) => !b.archive);
   const latest = visible.find((b) => b.updated);
@@ -182,6 +183,10 @@ export default function DashboardPage({ open, run, busy, picker, account, client
           <Plus size={18} /> Notebook
         </button>
       </div>
+      {clip && <section className="desk-panel">
+        <h2>Study selection</h2><p>{clip}</p>
+        <button className="action" onClick={()=>run(async()=>open((await api('/notebooks/default','POST')).id,'research',{mode:'Explanation',prompt:clip}))}>Review for explanation</button>
+      </section>}
       <div className="tool-ribbon" aria-label="Study tools">
         {[[Workflow,'Knowledge compiler','compiler'],[PencilRuler,'Whiteboard','board'],[ChartSpline,'Playgrounds','playground'],[GraduationCap,'Academic hub','semester']].map(([Icon,name,key]) =>
           <button key={key} disabled={busy} className="secondary" onClick={() => personal(key)}><Icon size={17}/>{name}</button>
