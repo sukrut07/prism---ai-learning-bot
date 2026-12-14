@@ -68,7 +68,8 @@ export default function Academy({ state, act, go, book, run, base, initial, dupl
     (e) => e.content.sections && (e.content.concept === id || (source && e.content.source === source.id)),
   );
   const tabs = ['Lesson'];
-  if (lesson.simulation) tabs.push('Videos', 'Simulation');
+  if (lesson.simulation || path.compiled) tabs.push('Videos');
+  if (lesson.simulation) tabs.push('Simulation');
   if (act && lesson.questions.length) tabs.push('Practice');
   if (lesson.challenge) tabs.push('Code');
   if (act && source) tabs.push('Creations');
@@ -102,6 +103,15 @@ export default function Academy({ state, act, go, book, run, base, initial, dupl
           </>
         )}
       </div>
+      {path.compiled && <div className="studio-banner">
+        <strong>{path.days} days · {path.level}</strong> · {path.project}
+        <div className="actions">
+          <button className="action" onClick={()=>go('cortex')}>Skills & final assessment</button>
+          <button onClick={()=>go('playground')}>Playgrounds</button>
+          <button onClick={()=>go('codework')}>Code workshop</button>
+          <button onClick={()=>go('revision')}>Flashcards</button>
+        </div>
+      </div>}
       <Tree
         {...{ path, state }}
         choose={(key) => {

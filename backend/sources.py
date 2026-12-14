@@ -102,3 +102,13 @@ def source_pdf(book:str, source:str, owned=Depends(notebook), db=Depends(databas
     sections=[{"heading":p["location"],"text":p["text"]} for p in row["content"]["passages"]]
     return Response(pdf(row["title"],sections),media_type="application/pdf",headers={
         "Content-Disposition":f'attachment; filename="study-{source}.pdf"'})
+
+
+@router.post("/extract")
+def extract_for_study(book: str, file: UploadFile = File(), owned=Depends(notebook)):
+    """Preview study text without publishing a source in a shared notebook."""
+    raw = file.file.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise HTTPException(413, "The file limit is 5 MB.")
+    rows = passages(Path(file.filename or "notes.txt").name, raw)
+    return {"text": "\n".join(row["text"] for row in rows)[:24000]}

@@ -30,6 +30,7 @@ export default function Videos({ state, lesson, base, act }) {
   const links = [...curated, ...results];
   return (
     <>
+      {state.path.compiled && <p><a href={'https://www.youtube.com/results?search_query='+encodeURIComponent(state.path.subject+' '+lesson.title)} target="_blank" rel="noreferrer">Find videos for this lesson ↗</a></p>}
       {curated.length > 0 && (
         <p>Follow the weighted graph example to see how {lesson.title} connects to shortest paths.</p>
       )}
