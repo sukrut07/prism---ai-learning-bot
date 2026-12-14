@@ -25,6 +25,10 @@ sessions = Table("sessions", meta, Column("token", String(64), primary_key=True)
 books = Table("notebooks", meta, Column("id", String(40), primary_key=True),
               Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
               Column("title", String(120), nullable=False))
+studio_data = Table("studio_data", meta,
+    Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True),
+    Column("kind", String(32), primary_key=True),
+    Column("content", JSON, nullable=False), Column("revision", Integer, nullable=False))
 items = Table("entries", meta, Column("id", String(64), primary_key=True),
               Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False),
               Column("kind", String(40), nullable=False), Column("title", String(200), nullable=False),

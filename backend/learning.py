@@ -10,6 +10,8 @@ from .db import books, database, items, study
 from .notebooks import notebook, entry
 from .practice import mastery
 from .computation import execute
+from .compiler import assessment
+from .db import studio_data
 
 router = APIRouter(prefix="/api/notebooks/{book}")
 
@@ -171,8 +173,7 @@ def change(book: str, body: Action, owned=Depends(notebook), db=Depends(database
         elif action == "review" and body.concept:
             reviewed = state.setdefault("reviewed", {})
             reviewed.setdefault(body.concept, int(time.time()))
-        elif action in ("practice", "check") and path.get("id") in templates:
-            template = templates[path["id"]]
+        elif action in ("practice", "check") and (template := assessment(db, book, path)):
             lesson = next((l for l in template.lessons if l.id == body.concept), None)
             if not lesson:
                 raise HTTPException(422, "Choose a graph lesson.")
@@ -191,6 +192,9 @@ def duplicate(book: str, owned=Depends(notebook), db=Depends(database)):
     initialize(db, new, {"path": state.get("path")})
     rows = db.execute(select(items).where(items.c.book == book, items.c.kind.in_(
         ["source", "slides", "diagram", "document", "roadmap", "recall", "audio", "video"]))).mappings().all()
+    keys = db.scalar(select(studio_data.c.content).where(studio_data.c.book == book, studio_data.c.kind == "keys"))
+    if keys:
+        db.execute(insert(studio_data).values(book=new, kind="keys", content=keys, revision=1))
     mapping = {r["id"]: uuid4().hex for r in rows}
     for row in rows:
         content = dict(row["content"])
