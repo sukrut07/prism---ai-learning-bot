@@ -248,7 +248,10 @@ def test_sample_evidence_and_reset(client):
     assert c.patch(copy+"/learning",json=data).json()["results"]["dijkstra"]["correct"]
     data.update(revision=2,answer=5)
     assert c.patch(copy+"/learning",json=data).json()["results"]["dijkstra"]["met"]
-    assert c.patch(url,json={"revision":3,"action":"reset"}).is_success
+    c.patch(url, json=dict(revision=3, action="save", key="studio-lecture", value="notes")).raise_for_status()
+    c.post(p + "/final", json=dict(revision=4, answers=[0] * 7)).raise_for_status()
+    reset = c.patch(url, json={"revision": 5, "action": "reset"}).json()
+    assert "final" not in reset and reset["saved"]["studio-lecture"] == "notes"
     desk=c.get("/api/dashboard").json()
     assert desk["metrics"]["correct"]==2 and len(desk["books"])==2
     account(c)

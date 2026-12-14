@@ -118,7 +118,8 @@ def change(book: str, body: Action, owned=Depends(notebook), db=Depends(database
     elif action == "reset":
         if not state.get("demo"):
             raise HTTPException(422, "Only the sample can be reset.")
-        for field in ("history", "results", "recommendation", "recovery", "resume", "reviewed", "saved", "completed"):
+        state["saved"] = {k: v for k, v in state.get("saved", {}).items() if k.startswith("studio-")}
+        for field in ("history", "results", "recommendation", "recovery", "resume", "reviewed", "final", "completed"):
             state.pop(field, None)
         for row in db.execute(select(items).where(items.c.book == book, items.c.kind == "recall")).mappings():
             if row["content"].get("seed"):

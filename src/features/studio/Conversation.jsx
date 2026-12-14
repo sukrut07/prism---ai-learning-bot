@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ask, Material, Sections, practice, useJob, read, store } from './Common';
-import { api } from '../../workspace/api';
 
 function Microphone({ receive, continuous = false }) {
   const active = useRef(null),
@@ -66,13 +65,13 @@ function Lecture({ base, state, act, busy }) {
   const job = useJob(),
     start = useRef(Date.now()),
     offset = useRef(rows.at(-1)?.seconds || 0);
-  const add = (kind, value) => {
+  const add = (kind, value, typed = false) => {
     if (!value.trim()) return;
     setRows((prev) => [
       ...prev,
       { kind, value, seconds: offset.current + Math.floor((Date.now() - start.current) / 1000) },
     ]);
-    setLine('');
+    if (typed) setLine('');
   };
   const transcript = rows
     .map(
@@ -98,7 +97,7 @@ function Lecture({ base, state, act, busy }) {
       </label>
       <div className="actions">
         {['Note', 'Definition', 'Doubt'].map((k) => (
-          <button key={k} disabled={!line.trim()} onClick={() => add(k, line)}>
+          <button key={k} disabled={!line.trim()} onClick={() => add(k, line, true)}>
             {k}
           </button>
         ))}
@@ -355,12 +354,33 @@ function Dialogue({ active, base, book, act, state, initial, busy }) {
       'Explain the core idea aloud without notes.',
       'Apply the idea to a classroom decision. What changes?',
       'State an assertion, a reason and whether the reason explains the assertion.',
+      'Choose a real application. Describe the inputs, constraints and expected result.',
+      'Find a counterexample where the usual approach fails. Propose a repair.',
     ];
     show([
       ...practice(prompt),
       ...tasks.map((text, i) => ({
-        heading: ['Numerical', 'MCQ', 'Coding', 'Viva', 'Case study', 'Assertion and reason'][i],
-        text: prompt + '\n' + text,
+        heading: [
+          'Numerical',
+          'MCQ',
+          'Coding',
+          'Viva',
+          'Case study',
+          'Assertion and reason',
+          'Application',
+          'Challenge',
+        ][i],
+        text:
+          difficulty +
+          ' · ' +
+          prompt +
+          '\n' +
+          text +
+          {
+            Introductory: ' Use one concrete example.',
+            Standard: ' Explain each step.',
+            Advanced: ' Compare two methods and defend your choice.',
+          }[difficulty],
       })),
     ]);
   }
