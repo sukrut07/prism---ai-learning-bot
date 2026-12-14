@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import DependencyMap, { mapImports } from './DependencyMap';
 import { api } from '../../workspace/api';
 import { useJob, tabs } from './Common';
 
@@ -403,27 +404,25 @@ function Hygiene() {
     </>
   );
 }
-function Repo({ base }) {
+const exampleFiles = {
+  'main.py': 'import model\nprint(model.score(4))',
+  'model.py': 'def score(x):\n    return x * 2',
+};
+function Repo({ base, book, client, id }) {
   const [repo, setRepo] = useState(''),
     [paths, setPaths] = useState([]),
-    [files, setFiles] = useState({
-      'main.py': 'import model\nprint(model.score(4))',
-      'model.py': 'def score(x):\n    return x * 2',
+    [files, setFiles] = useState(() => {
+      const saved = book.entries.filter((e) => e.kind === 'source' && e.content.git_sha).slice(0, 24);
+      if (!saved.length) return exampleFiles;
+      return Object.fromEntries(
+        saved.map((e) => [e.title, e.content.passages.map((p) => p.text).join('\n')]),
+      );
     }),
-    [name, choose] = useState('main.py');
+    [name, choose] = useState(() => Object.keys(files)[0]);
   const job = useJob();
   const names = Object.keys(files);
-  const deps = (n) =>
-    names.filter(
-      (m) =>
-        m !== n &&
-        files[n]
-          .split('\n')
-          .some(
-            (line) =>
-              /\b(import|require|from)\b/.test(line) && line.includes(m.split('/').at(-1).split('.')[0]),
-          ),
-    );
+  const map = useMemo(() => mapImports(files), [files]);
+  const deps = (n) => map.imports.get(n);
   const incoming = names.filter((m) => deps(m).includes(name));
   return (
     <>
@@ -483,8 +482,17 @@ function Repo({ base }) {
             const path = new FormData(e.target).get('file');
             job.run(async () => {
               const data = await api(base + '/github', 'POST', { repo, path });
-              setFiles((old) => ({ ...old, [path]: data.content.passages.map((p) => p.text).join('\n') }));
-              choose(path);
+              const text = data.content.passages.map((p) => p.text).join('\n');
+              setFiles((old) =>
+                Object.fromEntries([
+                  [data.title, text],
+                  ...Object.entries(old === exampleFiles ? {} : old)
+                    .filter(([key]) => key !== data.title)
+                    .slice(0, 23),
+                ]),
+              );
+              choose(data.title);
+              client.invalidateQueries({ queryKey: ['book', id] });
             });
           }}
         >
@@ -502,8 +510,10 @@ function Repo({ base }) {
       {job.feedback}
       <h3>Dependency walkthrough</h3>
       <p>
-        Approximate connections from import lines and filenames. Start with a file that no other file imports.
+        Arrows point from each file to its likely imports. Select a file to inspect it. The map uses filenames
+        and import lines from up to 24 files.
       </p>
+      <DependencyMap map={map} selected={name} choose={choose} />
       {names.map((n) => (
         <div key={n} className="actions">
           <button aria-pressed={name === n} onClick={() => choose(n)}>
@@ -522,7 +532,7 @@ function Repo({ base }) {
       <article className="study-piece">
         <h3>{name}</h3>
         <p>
-          {incoming.length ? 'Called from ' + incoming.join(', ') : 'Possible entry point'} · Trace the inputs
+          {incoming.length ? 'Imported by ' + incoming.join(', ') : 'Possible entry point'} · Trace the inputs
           passed to {deps(name).join(', ') || 'each function'}.
         </p>
         <pre className="transcript">{files[name]}</pre>

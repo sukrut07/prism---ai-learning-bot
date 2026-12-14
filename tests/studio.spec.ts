@@ -52,6 +52,10 @@ test('build a course and use its study tools without provider keys', async ({ pa
   await page.getByRole('button', { name: 'Reveal answer' }).first().click();
   await expect(page.getByText('5 via C.')).toBeVisible();
   await tool('Code workshop');
+  const map = page.getByLabel('File dependency map');
+  await expect(map.locator('.react-flow__edge')).toHaveCount(1);
+  await map.getByText('model.py').click();
+  await expect(page.getByText('Imported by main.py', { exact: false })).toBeVisible();
   await button('SQL').click();
   await button('Run query').click();
   await expect(page.getByText('Query plan')).toBeVisible();
@@ -73,5 +77,9 @@ test('build a course and use its study tools without provider keys', async ({ pa
   await button('Store document').click();
   await expect(page.getByRole('link', { name: /proof.txt/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto('/workspace#clip=Fuzzy+logic');
+  await button('Review for explanation').click();
+  await expect(page.getByLabel('Research tool')).toHaveValue('Explanation');
+  await expect(page.getByLabel('Project idea, claim or paper excerpts')).toHaveValue('Fuzzy logic');
   expect(errors).toEqual([]);
 });
