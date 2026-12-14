@@ -82,3 +82,9 @@ Signed-in users can POST to `/api/compile` with a topic, days (1–120), level, 
 | GET /datasets?q=topic | Search public Hugging Face dataset metadata. |
 | GET or POST /vault | List file metadata or upload a multipart file and category. Each file is limited to 5 MB. |
 | GET or DELETE /vault/{key} | Download or remove a private file. Only file keys are accepted. |
+
+## Trace a course through the API
+
+With a signed-in session, POST `/api/compile` using `{"topic":"Machine learning from scratch","days":30,"level":"Beginner"}`. The response supplies the new notebook ID. Read `/api/notebooks/{book}/learning` for the path and revision. Use the returned revision for a learning update. On a 409 response, fetch the latest state before deciding whether to repeat the edit. Fetch the notebook itself to inspect the generated source and slide entries.
+
+The running application publishes its schema at [OpenAPI JSON](http://127.0.0.1:8765/openapi.json). The [evidence verifier](scripts/verify_submission.py) checks referenced paths against this schema. A matching path alone does not verify permissions, payload semantics or provider behaviour.

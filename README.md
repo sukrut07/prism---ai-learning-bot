@@ -10,6 +10,20 @@
 
 Use the **sun and moon** to change themes and the **grid** button to hide or restore the landing grid. Press **⌘ K** or **Ctrl K** on the home page to find a destination. Try typing “flashcards” and pressing Enter. In the signed-in workspace, the same shortcut searches notebooks.
 
+## Review the project in three minutes
+
+Start with the [timed demo](submission/DEMO_GUIDE.md) or [reviewer overview](submission/PROJECT_OVERVIEW.md). The central question is whether a learner can test a prediction, spot a mistake and find the next exercise in the same notebook.
+
+| What to inspect | Where to look |
+| --- | --- |
+| Reproduce the path change from 4 to 3 | [Graph walkthrough](#can-two-edges-cost-less-than-one) and [simulation code](src/simulations/graph.ts) |
+| Match a claim to a test | [35-row evidence index](submission/FEATURE_EVIDENCE.csv) and [review questions](submission/JUDGING_CRITERIA_MATRIX.md) |
+| Inspect an actual export | [Eight-slide PowerPoint](evidence/sample_outputs/graph-algorithms.pptx) |
+| Understand the AI and its limits | [Model card](ML_MODEL_CARD.md), [data sources](DATASET_CARD.md) and [tool registry](TOOL_REGISTRY.md) |
+| Prepare the submission | [Checklist](submission/SUBMISSION_CHECKLIST.md), [assistance disclosure](submission/AI_ASSISTANCE.md) and [machine-readable overview](submission/submission.json) |
+
+The demo runs locally without provider keys. The repository records no verified public deployment URL or demo video. See [implementation status](IMPLEMENTATION_STATUS.md) for dependencies and outstanding checks.
+
 ## Why PRISM stands out
 
 A student can finish reading Dijkstra’s algorithm and still struggle to explain why a longer route takes less time. PRISM gives the student a graph to experiment with and a separate question to check their reasoning. If the check reveals a gap, PRISM can point back to weighted paths or priority queues and then return to the original lesson.

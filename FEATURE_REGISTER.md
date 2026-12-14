@@ -52,3 +52,7 @@ The [short index](seo/llms.txt) and [extended project guide](seo/llms-full.txt) 
 ## Landing navigation
 
 The home bar offers quick find (Ctrl/Cmd + K), sample and workspace links, direct access to the local library, practice and progress, and a compact menu on narrower screens. The light and dark theme preference applies across the app. The grid switch affects only the home page. Preferences persist in browser storage where available.
+
+## Traceability
+
+The [feature evidence matrix](submission/FEATURE_EVIDENCE.csv) maps representative workflows to files, endpoint paths, test names and known limits. Start with PUB01 for public exploration, LRN01 for compilation, COL02 for board permissions and ML02 for numerical experiments. A fixture checks a provider contract. A missing-provider test checks how the application behaves without credentials. Neither measures live response quality.

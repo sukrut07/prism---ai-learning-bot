@@ -1,5 +1,13 @@
 # Local evaluation
 
+## Discovery and submission evidence · 14 December 2026
+
+Using the application baseline [fb9cb24](https://github.com/sukrut07/prism---ai-learning-bot/commit/fb9cb24719f3c2b7b8bfe4cd2981aa8b4a6de48e) with the new public descriptions and discovery checks, lint, type checking, the production build, 29 backend tests and 8 frontend tests passed locally. Chrome completed 16 development workflows and 18 compiled workflows, including the same 16. [Reproduction commands](TESTING.md) cover both runs.
+
+The compiled discovery test checks the public structured data, the app’s feature list, the sample’s teaching topics and its connection to the canonical app URL. The three text guides link to feature evidence. The sitemap contains two public URLs. This verifies generated responses locally. It does not establish search visibility or an evaluation score.
+
+The [sample deck](evidence/sample_outputs/graph-algorithms.pptx) came from the account sample export endpoint using a temporary SQLite database. Opening the file with python-pptx confirmed eight slides. The [manifest](submission/evidence_manifest.json) identifies five screenshots, the deck and the feature matrix by SHA-256. The verifier checks 35 rows against the application’s 64 API paths. Two rows are marked for manual review.
+
 ## AI study aid layout · 14 December 2026
 
 The [notebook workflow](tests/notebook.spec.ts) checks that all ten tools sit to the right of the editor on desktop. It opens the isolated code tool with the keyboard, switches back to passage search at 390 CSS pixels, verifies the draft and checks for horizontal overflow. The desktop panel and active state were also inspected in both themes.

@@ -19,3 +19,9 @@ Both browser runs use installed Chrome on macOS or Linux. The compiled suite inc
 `npm run e2e` expects the Vite frontend at 127.0.0.1:5173 and the API at 127.0.0.1:8765. Run it against a development or test database. The browser test creates a unique account and notebook. Pytest uses temporary databases. Provider fixtures validate success and failure handling independently of live accounts.
 
 The Academy browser suite exercises the public preview, login, lesson navigation, embedded video URL, simulation, practice, Monaco, slide download, recovery, mobile refresh, keyboard palette, calendar replanning and local recall. The backend suite verifies native slide contents, user isolation, stale revisions, provider fixtures, seed idempotence and manifest validation. Run both suites after editing [curriculum content](docs/CONTENT_AUTHORING.md).
+
+## Check documentation and submission evidence
+
+After installing the backend dependencies, run `.venv/bin/python scripts/verify_submission.py` from the project root. The checker validates evidence hashes, the eight-slide archive, unique feature IDs, source paths, test names, endpoint paths against the FastAPI schema and local Markdown links. It checks the presence of named tests. Use the commands above to execute them. External URLs and anchor targets need separate review.
+
+To repeat the course and access checks, run `.venv/bin/python -m pytest -q backend/tests/test_workspace.py -k "compile or board or playground or provider"`. For the public site build, run `PRISM_E2E_BUILT=1 npx playwright test tests/discovery.spec.ts` after building. The discovery checks compare the canonical origin, rendered schema and public guides with the two expected sitemap entries.

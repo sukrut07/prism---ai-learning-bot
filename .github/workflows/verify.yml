@@ -38,6 +38,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: .venv/bin/python -m pytest -q backend/tests
+      - name: Verify submission evidence and documentation links
+        run: .venv/bin/python scripts/verify_submission.py
       - run: npm run build
       - name: Test compiled site, migrations, offline mode and notebook workflows
         run: npm run e2e:built

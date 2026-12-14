@@ -28,3 +28,7 @@ The local worker uses SQL leases, so Redis credentials are unnecessary for this 
 ## Upgrade to 3.0
 
 Back up the database and run `python -m alembic upgrade head` before starting web and worker processes. Verify `009_studio` with `python -m alembic current`. Include backend/templates in the deployed image. Check /api/health, /sample and /workspace, then register a test user and open the Academy. The sample requires no external API keys. YouTube playback uses the viewer’s network. Configure live providers separately using the variables above.
+
+## Release evidence
+
+The [submission record](submission/submission.json) leaves the hosted address unset until a deployment has been checked. Localhost and the CI example domain are development settings. Before recording a public address, test the landing page and sample signed out, verify that generated links point to the release origin, and check a private route in a fresh session. Follow the [discovery checks](seo/README.md) and record the deployed commit, migration revision and provider availability separately.
