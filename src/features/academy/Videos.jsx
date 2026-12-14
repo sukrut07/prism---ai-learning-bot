@@ -32,7 +32,7 @@ export default function Videos({ state, lesson, base, act }) {
     <>
       {state.path.compiled && <p><a href={'https://www.youtube.com/results?search_query='+encodeURIComponent(state.path.subject+' '+lesson.title)} target="_blank" rel="noreferrer">Find videos for this lesson ↗</a></p>}
       {curated.length > 0 && (
-        <p>Follow the weighted graph example to see how {lesson.title} connects to shortest paths.</p>
+        <p>Watch alongside {lesson.title}. Confirm that each video fits your objective.</p>
       )}
       {act && (
         <form onSubmit={search}>

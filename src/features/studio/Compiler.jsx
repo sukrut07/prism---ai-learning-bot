@@ -18,6 +18,7 @@ export function Compiler({ base, book, open }) {
         material,
         level: form.get('level'),
         ai: !!form.get('ai'),
+        playlist: !!form.get('playlist'),
       });
       open(result.id, 'learn');
     });
@@ -80,6 +81,10 @@ export function Compiler({ base, book, open }) {
         </label>
         <label>
           <input type="checkbox" name="ai" /> Send objective and reading to Gemini for tailored lessons
+        </label>
+        <label>
+          <input type="checkbox" name="playlist" /> Search YouTube with the objective and distribute suggested
+          videos across lessons
         </label>
         <p>
           Without Gemini, use either starter subject above or supply your own reading. Reading courses test

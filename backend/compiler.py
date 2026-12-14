@@ -23,6 +23,13 @@ class Course(BaseModel):
     level: Literal["Beginner", "Intermediate", "Advanced"] = "Beginner"
     material: str = Field(default="", max_length=40000)
     ai: bool = False
+    playlist: bool = False
+
+
+class CourseQuestion(Question):
+    prompt: str = Field(min_length=1, max_length=3000, pattern=r"\S")
+    answer: int = Field(strict=True, ge=-1_000_000_000, le=1_000_000_000)
+    reason: str = Field(min_length=1, max_length=1500, pattern=r"\S")
 
 
 class Unit(BaseModel):
@@ -30,7 +37,7 @@ class Unit(BaseModel):
     text: str = Field(min_length=10, max_length=1800)
     example: str = Field(min_length=1, max_length=1000)
     mistake: str = Field(min_length=1, max_length=500)
-    questions: list[Question] = Field(min_length=3, max_length=5)
+    questions: list[CourseQuestion] = Field(min_length=3, max_length=5)
 
 
 class Outline(BaseModel):
@@ -43,17 +50,18 @@ def extract(text):
     step = max(1, (len(lines) + 6) // 7)
     for i in range(0, len(lines), step):
         chunk = " ".join(lines[i:i+step])[:1600]
-        words = list(dict.fromkeys(re.findall(r"\b[A-Za-z]{4,}\b", chunk)))
+        terms = re.findall(r"\b[A-Za-z]{4,64}\b", chunk)
+        words = list({word.casefold(): word for word in terms}.values())
         if len(words) < 3:
             continue
         keys = sorted(words, key=len, reverse=True)[:3]
         questions = []
-        for j, word in enumerate(keys):
+        for word in keys:
             match = re.search(r"\b" + re.escape(word) + r"\b", chunk)
             excerpt = chunk[max(0, match.start()-90):match.start()] + "____" + chunk[match.end():match.end()+90]
             choices = sorted(keys, key=lambda k: (len(k), k.casefold()))
             options = "  ".join(f"{n}. {term}" for n, term in enumerate(choices, 1))
-            questions.append(Question(prompt=f"Which word completes this passage? {excerpt}  {options}",
+            questions.append(CourseQuestion(prompt=f"Which word completes this passage? {excerpt}  {options}",
                                       answer=choices.index(word)+1, reason=f"The original passage uses “{word}”."))
         units.append(Unit(title=f"Reading {len(units)+1} · {keys[0][:65]}", text=chunk,
                           example=f"Explain the connection between {keys[0]} and {keys[1]} in your own words.",
@@ -121,10 +129,13 @@ def compile_notebook(body: Course, user=Depends(current), db=Depends(database), 
         else:
             raise HTTPException(422, "Choose machine learning or graph algorithms, add reading material, or enable Gemini for this topic.")
     units = None if template else generate_units(body)
+    videos = tools.videos(body.topic + " " + body.level + " tutorial")["links"] if body.playlist else []
     db.execute(insert(books).values(id=book, owner=user["id"], title=body.topic))
     path = seed(db, book, template) if template else custom_course(db, book, body, units)
     lessons = path["lessons"]
     path.update(compiled=True, level=body.level, days=body.days)
+    for i, video in enumerate(videos):
+        path["resources"].append({**video, "concepts": [lessons[i % len(lessons)]["id"]]})
     start = datetime.now(zone).date()
     tasks, slides = [], []
     for i, lesson in enumerate(lessons):

@@ -81,8 +81,8 @@ function Plot({ points, label }) {
     </div>
   );
 }
-function Model({ mode, base, log }) {
-  const [size, setSize] = useState(5),
+function Model({ mode, base, log, preset }) {
+  const [size, setSize] = useState(preset?.parameter ?? 5),
     [noise, setNoise] = useState(0.22),
     [data, setData] = useState(null);
   const job = useJob();
@@ -181,12 +181,12 @@ function Model({ mode, base, log }) {
     </>
   );
 }
-function Experiment({ mode, log }) {
-  const [rate, setRate] = useState(0.1),
-    [n, setN] = useState(10),
-    [t, setT] = useState(10),
+function Experiment({ mode, log, preset }) {
+  const [rate, setRate] = useState(preset?.rate ?? 0.1),
+    [n, setN] = useState(preset?.steps ?? 10),
+    [t, setT] = useState(preset?.steps ?? 10),
     [playing, play] = useState(false),
-    [param, setParam] = useState(5),
+    [param, setParam] = useState(preset?.parameter ?? 5),
     [metric, setMetric] = useState('Parameter');
   useEffect(() => {
     if (!playing) return;
@@ -398,6 +398,8 @@ function Experiment({ mode, log }) {
 export default function Playgrounds({ base, initial, act, state, go }) {
   const [mode, setMode] = useState(initial.scene || scenes[0]),
     [error, setError] = useState('');
+  const job = useJob();
+  const [preset, setPreset] = useState(null);
   function log(row) {
     store(
       act,
@@ -411,7 +413,18 @@ export default function Playgrounds({ base, initial, act, state, go }) {
         className="actions"
         onSubmit={(e) => {
           e.preventDefault();
-          const result = resolve(new FormData(e.target).get('topic'));
+          const prompt = new FormData(e.target).get('topic');
+          setError('');
+          setPreset(null);
+          if (e.nativeEvent.submitter?.value === 'ai') {
+            job.run(async () => {
+              const data = await api(base + '/scene', 'POST', { mode: 'simulation', prompt });
+              setPreset(data);
+              setMode(data.scene);
+            });
+            return;
+          }
+          const result = resolve(prompt);
           if (result == null) {
             setError('Choose a supported simulation from the list below.');
             return;
@@ -424,14 +437,22 @@ export default function Playgrounds({ base, initial, act, state, go }) {
           Concept
           <input required name="topic" placeholder="Try sorting or neural networks" />
         </label>
-        <button className="secondary">Build playground</button>
+        <button className="secondary" disabled={job.pending}>
+          Build playground
+        </button>
+        <button className="action" value="ai" disabled={job.pending}>
+          Configure with Gemini
+        </button>
       </form>
+      {job.feedback}
+      {preset && <p className="studio-banner">{preset.objective}</p>}
       {error && <p role="alert">{error}</p>}
       <label>
         Simulation
         <select
           value={mode}
           onChange={(e) => {
+            setPreset(null);
             setMode(e.target.value);
             setError('');
           }}
@@ -442,9 +463,9 @@ export default function Playgrounds({ base, initial, act, state, go }) {
         </select>
       </label>
       {Object.hasOwn(models, mode) ? (
-        <Model key={mode} {...{ base, mode, log }} />
+        <Model key={mode + JSON.stringify(preset)} {...{ base, mode, log, preset }} />
       ) : (
-        <Experiment key={mode} {...{ mode, log }} />
+        <Experiment key={mode + JSON.stringify(preset)} {...{ mode, log, preset }} />
       )}
       {!!read(state, 'experiments').length && (
         <button className="text-button" onClick={() => go('research', { mode: 'Experiment tracker' })}>
