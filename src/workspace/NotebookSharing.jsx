@@ -6,6 +6,8 @@ import { Copy, Link2, RefreshCw, Users, X } from 'lucide-react';
 import { api } from './api';
 import './sharing.css';
 
+const Board = React.lazy(() => import('../features/studio/Board'));
+
 function Invite({ code, change, busy }) {
   const [notice, setNotice] = useState('');
   const url = new URL('/workspace#join=' + code, window.location.origin);
@@ -121,6 +123,7 @@ export function MembersButton({ book }) {
 }
 
 export function SharedNotebook({ id }) {
+  const [showBoard, setShowBoard] = useState(false);
   const client = useQueryClient();
   const navigate = useNavigate();
   const base = '/notebooks/' + id;
@@ -157,6 +160,9 @@ export function SharedNotebook({ id }) {
       {failure && <p role="alert">{failure}</p>}
       <div className="desk-panel">
         <h2>Study materials</h2>
+        <details onToggle={e => setShowBoard(e.currentTarget.open)}><summary>Collaborative whiteboard</summary>
+          {showBoard && <React.Suspense fallback="Loading board…"><Board base={base} viewer /></React.Suspense>}
+        </details>
         {!data.materials.length && <p>When the owner adds sources or study materials, they’ll appear here.</p>}
         {data.materials.map(item => (
           <details key={item.id}>
