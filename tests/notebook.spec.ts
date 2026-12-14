@@ -20,7 +20,24 @@ test('private notebook from source to export and assessment',async({page})=>{
   await page.getByRole('button',{name:'Add source'}).click();await expect(page.getByRole('heading',{name:'lecture.txt'})).toBeVisible();
 
   await openFeature(page,'AI study aid');
-  await page.getByLabel('Question or topic').fill('Dijkstra');await page.getByRole('button',{name:'Find source passages',exact:true}).click();
+  const tools = page.getByRole('region', { name: 'AI tools' });
+  const prompt = page.getByLabel('Question or topic');
+  await expect(tools.getByRole('button')).toHaveCount(10);
+  const input = await prompt.boundingBox();
+  expect((await tools.boundingBox())!.x).toBeGreaterThan(input!.x + input!.width);
+  await prompt.fill('Dijkstra');
+  await tools.getByRole('button', { name: 'Run code in isolation' }).press('Enter');
+  await expect(page.getByLabel('Standard input')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  const picker = page.getByRole('combobox', { name: 'AI tool' });
+  await expect(picker).toHaveValue('execute');
+  await expect(picker.locator('option')).toHaveCount(10);
+  await picker.selectOption('passages');
+  await expect(prompt).toHaveValue('Dijkstra');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.setViewportSize({width:1280,height:720});
+  await expect(tools.getByRole('button', { pressed: true })).toHaveText('Find source passages');
+  await page.getByRole('button',{name:'Find source passages',exact:true}).click();
   await page.getByRole('link',{name:/Page 2/}).first().click();await expect(page.locator('.record details[open]').getByText(/Dijkstra finds shortest paths/)).toBeVisible();
   await openFeature(page,'Creation studio');
   await page.getByRole('combobox',{name:'Source',exact:true}).selectOption({label:'lecture.txt'});

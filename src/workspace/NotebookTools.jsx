@@ -1,21 +1,48 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useRef, useState } from 'react';
+import {
+  BookOpenText, Calculator, Check, FileCode2, PanelsTopLeft, Route,
+  ScrollText, Sparkles, Table2, Terminal, Video,
+} from 'lucide-react';
 import { api } from './api';
 import { QRCodeSVG } from 'qrcode.react';
 import Result from './Result';
 const Legacy = lazy(() => import('../Legacy'));
 const CodeEditor = lazy(() => import('./CodeEditor'));
 const modes = {
-  canvas: 'Ask Smart Canvas',
-  passages: 'Find source passages',
-  tutor: 'Ask Gemini',
-  roadmap: 'Plan a learning roadmap',
-  papers: 'Find research papers',
-  videos: 'Find educational videos',
-  math: 'Calculate an expression',
-  dataset: 'Profile CSV data',
-  diagnostics: 'Check Python syntax',
-  execute: 'Run code in isolation',
+  canvas: { label: 'Ask Smart Canvas', Icon: PanelsTopLeft },
+  passages: { label: 'Find source passages', Icon: BookOpenText },
+  tutor: { label: 'Ask Gemini', Icon: Sparkles },
+  roadmap: { label: 'Plan a learning roadmap', Icon: Route },
+  papers: { label: 'Find research papers', Icon: ScrollText },
+  videos: { label: 'Find educational videos', Icon: Video },
+  math: { label: 'Calculate an expression', Icon: Calculator },
+  dataset: { label: 'Profile CSV data', Icon: Table2 },
+  diagnostics: { label: 'Check Python syntax', Icon: FileCode2 },
+  execute: { label: 'Run code in isolation', Icon: Terminal },
 };
+
+function AidTools({ mode, setMode }) {
+  return (
+    <section className="aid-tools" aria-label="AI tools">
+      <h3>AI tools</h3>
+      <div className="aid-options">
+        {Object.entries(modes).map(([key, { label, Icon }]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={mode === key}
+            aria-label={mode === key ? 'Selected · ' + label : label}
+            onClick={() => setMode(key)}
+          >
+            <Icon size={17} aria-hidden="true" />
+            {label}
+            {mode === key && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function NotebookTools({
   active,
@@ -31,7 +58,15 @@ export default function NotebookTools({
   go,
 }) {
   const id = book.id;
-  const [mode, setMode] = useState(initial.mode || 'passages');
+  const [mode, setMode] = useState(Object.hasOwn(modes, initial.mode) ? initial.mode : 'passages');
+  const aidForm = useRef(null);
+  function chooseTool(key) {
+    setMode(key);
+    if (aidForm.current.getBoundingClientRect().top < 0) {
+      aidForm.current.scrollIntoView({ block: 'start' });
+    }
+  }
+  const [prompt, setPrompt] = useState(initial.prompt || '');
   const [pdfSource, setPdfSource] = useState('');
   const [capture, setCapture] = useState(null);
   const [search, setSearch] = useState('');
@@ -66,10 +101,11 @@ export default function NotebookTools({
     .reverse();
   matching.sort((a, b) => Number(b.id === initial.key) - Number(a.id === initial.key));
   const filtered = matching.slice(0, limit);
-  return (
+  const content = (
     <>
       {active === 'aid' && (
         <form
+          ref={aidForm}
           className="desk-panel"
           onSubmit={(e) => {
             e.preventDefault();
@@ -89,14 +125,14 @@ export default function NotebookTools({
           }}
         >
           <h2>AI study aid</h2>
-          <div className="actions">
-            {Object.entries(modes).map(([k, v]) => (
-              <button key={k} type="button" aria-pressed={k === mode} onClick={() => setMode(k)}>
-                {k === mode ? 'Selected · ' : ''}
-                {v}
-              </button>
-            ))}
-          </div>
+          <label className="aid-picker">
+            AI tool
+            <select value={mode} onChange={(e) => setMode(e.target.value)}>
+              {Object.entries(modes).map(([key, { label }]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
           {coding ? (
             <Suspense fallback={<p>Loading code editor…</p>}>
               <CodeEditor
@@ -107,12 +143,15 @@ export default function NotebookTools({
             </Suspense>
           ) : (
             <label>
-              {mode === 'dataset'
-                ? 'CSV with column headers'
-                : ['execute', 'diagnostics'].includes(mode)
-                  ? 'Source code'
-                  : 'Question or topic'}
-              <textarea required name="prompt" defaultValue={initial.prompt} maxLength="24000" rows="4" />
+              {mode === 'dataset' ? 'CSV with column headers' : 'Question or topic'}
+              <textarea
+                required
+                name="prompt"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                maxLength="24000"
+                rows="4"
+              />
             </label>
           )}
           {mode === 'roadmap' && (
@@ -143,7 +182,7 @@ export default function NotebookTools({
             </label>
           )}
           <button className="action" disabled={busy || (mode === 'canvas' && job?.book === id)}>
-            {modes[mode]}
+            {modes[mode].label}
           </button>
         </form>
       )}
@@ -367,5 +406,13 @@ export default function NotebookTools({
         </section>
       )}
     </>
+  );
+
+  if (active !== 'aid') return content;
+  return (
+    <div className="aid-layout">
+      <AidTools mode={mode} setMode={chooseTool} />
+      <div className="dashboard-stream">{content}</div>
+    </div>
   );
 }

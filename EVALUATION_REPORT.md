@@ -1,5 +1,11 @@
 # Local evaluation
 
+## AI study aid layout · 14 December 2026
+
+The [notebook workflow](tests/notebook.spec.ts) checks that all ten tools sit to the right of the editor on desktop. It opens the isolated code tool with the keyboard, switches back to passage search at 390 CSS pixels, verifies the draft and checks for horizontal overflow. The desktop panel and active state were also inspected in both themes.
+
+Lint, type checking, 29 backend tests, 8 frontend tests, the production build and all 16 development browser workflows passed.
+
 ## Study tools · 14 December 2026
 
 Lint, type checks, dependency checks, the production build, 29 backend tests and 8 frontend tests passed. Chrome passed 16 development workflows and 18 compiled workflows including those same 16. The [study tools test](tests/studio.spec.ts) creates a four-lesson course, opens the final, verifies the gradient descent result, trains KNN and saves the run. It also checks drawing persistence, lecture notes, a transformed question, an import diagram, practice SQL, a scheduled task, a grade estimate, a private upload on a narrow screen and the browser-selection handoff.

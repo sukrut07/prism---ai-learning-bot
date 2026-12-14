@@ -33,6 +33,8 @@ The study timer separates mode and duration fields, the clock and its controls, 
 
 ## Study Desk and Academy
 
+**AI study aid** keeps its ten tools in a sticky right-hand panel alongside the question editor and notebook activity. The selected tool has a checkmark and a lime highlight. When space is limited, the same choices appear in a dropdown above the editor. Draft questions survive switches to the code editor and back during the same visit.
+
 The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Select **+ Create notebook** below the search box to name and open a new private notebook. A search term becomes the suggested title. Cancel or Escape returns to the same search. Notebook navigation uses collapsible groups on the left.
 
 Graph Algorithms includes seven lessons, a prerequisite DAG, editable algorithm playback, two programming exercises, curated media, an eight-slide deck, diagrams, comparison sheets, a week-long schedule and 20 cards. Machine Learning Fundamentals includes four lessons and a regression simulator. Reading status and grading are separate. The public preview is read-only. The account sample can be reset or copied.
