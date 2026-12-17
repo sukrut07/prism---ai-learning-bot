@@ -1,3 +1,4 @@
+import CardNav from './CardNav';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
@@ -232,6 +233,12 @@ function Shell({ client }) {
           >
             Study desk
           </Link>
+        )}
+        {account && (
+          <CardNav
+            visit={visit}
+            onTool={(feature) => (context ? open(context, feature) : run(() => personal(feature)))}
+          />
         )}
         {account && <Notifications account={account} open={open} />}
         <button onClick={props.picker}>
