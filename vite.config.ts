@@ -8,7 +8,11 @@ export default defineConfig(({ command, mode }) => {
   const origin = siteOrigin(env.PUBLIC_SITE_URL || `http://127.0.0.1:${localPort}`);
 
   return {
-    server: { proxy: { '/api': 'http://127.0.0.1:8765' } },
+    server: {
+      proxy: { '/api': 'http://127.0.0.1:8765' },
+      // Preserve Vite's default denials and keep local data and assessment keys private.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend/**', '*.sqlite*'] },
+    },
     plugins: [
       discoveryPlugin(origin),
       VitePWA({

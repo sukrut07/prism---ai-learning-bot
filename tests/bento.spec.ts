@@ -1,0 +1,35 @@
+import { test, expect } from '@playwright/test';
+
+test('Magic Bento supports keyboard shortcuts, notebook actions and narrow screens', async ({ page }) => {
+  await page.request.post('/api/auth/demo/leo');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/workspace');
+  const grid = page.locator('.magic-grid');
+  const columns = () => grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  await expect(grid).toBeVisible();
+  expect(await columns()).toBe(4);
+  const tile = grid.getByRole('button', { name: 'Smart Start' });
+  await tile.hover();
+  await expect(grid).toHaveAttribute('data-lit', 'true');
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Tab');
+  await tile.focus();
+  await expect(tile.locator('.tile-hint')).toHaveCSS('opacity', '1');
+  await tile.press('Enter');
+  await expect(page.locator('.smart')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/workspace?view=library');
+  await page.getByLabel('Search library').fill('Graph');
+  const card = grid.locator('.book-cover').first();
+  await expect(card).toHaveCSS('animation-name', 'none');
+  await card.locator('summary').click();
+  await card.getByRole('button', { name: 'Pin', exact: true }).click();
+  await expect(card.getByRole('button', { name: 'Unpin' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pinned', exact: true }).click();
+  await page.getByLabel('Dark theme').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await columns()).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await card.locator('.book-link').click();
+  await expect(page.locator('.desk-title h1')).toContainText('Graph');
+});

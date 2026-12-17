@@ -88,3 +88,51 @@ Signed-in users can POST to `/api/compile` with a topic, days (1–120), level, 
 With a signed-in session, POST `/api/compile` using `{"topic":"Machine learning from scratch","days":30,"level":"Beginner"}`. The response supplies the new notebook ID. Read `/api/notebooks/{book}/learning` for the path and revision. Use the returned revision for a learning update. On a 409 response, fetch the latest state before deciding whether to repeat the edit. Fetch the notebook itself to inspect the generated source and slide entries.
 
 The running application publishes its schema at [OpenAPI JSON](http://127.0.0.1:8765/openapi.json). The [evidence verifier](scripts/verify_submission.py) checks referenced paths against this schema. A matching path alone does not verify permissions, payload semantics or provider behaviour.
+
+## Learning copilot
+
+All career requests except verification require a session. The server derives the learner from the cookie.
+
+| Operation | Endpoint |
+|---|---|
+| Skills, totals per exercise, availability and current link token | GET /api/career |
+| Signed-in local reading search with the same request and scopes as preview. General searches Academy readings. Returns answer and up to three sources, or an empty list when unmatched. | POST /api/career/tutor/reading |
+| Academic question and up to six prior messages | POST /api/career/tutor |
+| Grade code in the isolated runner | POST /api/career/grade/{skill} |
+| Practice a zero-based answer choice | POST /api/career/interview/{skill}?choice=0 |
+| Create or rotate a link, or revoke it with false | POST /api/career/share?enabled=true |
+| Read a live printable résumé | GET /api/career/verify/{token} |
+
+The verification page returns 404 for invalid or revoked tokens. Keep the complete URL private except when intentionally sharing it.
+
+### Study context
+
+`POST /api/career/tutor/preview` accepts the same request as `POST /api/career/tutor` and returns the ranked excerpts locally. Set `scope` to `general` (default), `workspace` or an owned notebook ID. A foreign notebook returns 404. The authenticated career profile lists only notebooks the learner owns. The API selects current excerpts again at send time.
+
+Use a [teaching mode](FEATURE_REGISTER.md#context-aware-academic-tutor) in `mode`, with optional `marks` (2, 5 or 10), `diagram` (flowchart, mind map or architecture) and `track` (python or computer-science). The response includes `answer`, optional numbered `sources` in display order, and validated `nodes` and `edges` for diagrams. Edges use zero-based node indices.
+
+## Adaptive pathways
+
+The base path is `/api/pathway`. GET on the base returns current evidence, questions, report, project, review and revision. POST requests that edit the pathway include that revision. After HTTP 409 reload the current state before retrying. The API never accepts a client-supplied score or owner.
+
+| POST suffix | Inputs and effect |
+|---|---|
+| /demo | Public, stateless replay of up to 50 skill, level and choice triples |
+| /answer | Skill, level and zero-based choice. Saves the outcome |
+| /role | One of the returned role names. Clears the previous role's interview report |
+| /report | Current topic answers including aptitude, project response and optional résumé |
+| /review, /defense | Public repository or sample, then ordered answers for the latest snapshot |
+| /project, /milestone, /assess | Topic and optional AI flag, milestone index or reflection text |
+| /schedule | Creates a planner notebook for path, recovery or project |
+| /publish | Explicit flag to extend the revocable career link |
+| /debug | Python text for static analysis only, no revision |
+| /studio | Topic and reading or owned notebook ID, optional AI flag. Creates a new course without modifying the pathway |
+| /academy/{skill} | Opens or creates a private reading course without modifying the pathway |
+
+## Identity and résumé sharing
+
+- GET /api/auth/options returns Firebase and demo availability flags.
+- POST /api/auth/firebase takes email, password and action (login or register). It accepts only completed Firebase password exchanges. The response contains a local alias and sets the PRISM session cookie. Provider tokens stay on the server.
+- POST /api/auth/demo/{profile} creates an independent session for maya, leo or ira when enabled. The sample data is explicitly labeled.
+- POST /api/pathway/publish accepts revision, enabled and optional experience. Detailed disclosure requires both switches. The existing résumé endpoint resolves current settings on every read. Turning off basic Skill DNA sharing also clears experience disclosure.
+- The career profile may include resumeOrigin for phone links. GET /api/career/verify/{token} returns no-store HTML. Invalid, revoked and expired demo records return 404.

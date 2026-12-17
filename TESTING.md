@@ -25,3 +25,7 @@ The Academy browser suite exercises the public preview, login, lesson navigation
 After installing the backend dependencies, run `.venv/bin/python scripts/verify_submission.py` from the project root. The checker validates evidence hashes, the eight-slide archive, unique feature IDs, source paths, test names, endpoint paths against the FastAPI schema and local Markdown links. It checks the presence of named tests. Use the commands above to execute them. External URLs and anchor targets need separate review.
 
 To repeat the course and access checks, run `.venv/bin/python -m pytest -q backend/tests/test_workspace.py -k "compile or board or playground or provider"`. For the public site build, run `PRISM_E2E_BUILT=1 npx playwright test tests/discovery.spec.ts` after building. The discovery checks compare the canonical origin, rendered schema and public guides with the two expected sitemap entries.
+
+## Ryze Hacks evidence
+
+Use a disposable development database for the dashboard journey. To create new captures separately, run `PRISM_CAPTURE=1 npx playwright test tests/pathway.spec.ts`. This intentionally replaces the three local Ryze PNGs. Review the new captures and update their hashes in the evidence manifest if accepting them. Normal test runs leave the reviewed captures alone.

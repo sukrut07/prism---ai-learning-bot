@@ -1,3 +1,4 @@
+import {Trial} from '../dashboard/SkillMap';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -30,6 +31,7 @@ export default function Sample() {
         <main>
           <p>Starter Academy / Read-only preview</p>
           <h1>Graph Algorithms</h1>
+          <Trial/>
           {error && (
             <p role="alert">
               {error} <button onClick={() => location.reload()}>Retry</button>

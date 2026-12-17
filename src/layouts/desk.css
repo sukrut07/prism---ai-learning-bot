@@ -44,13 +44,12 @@
     .action,
     .secondary,
     .feature-toggle,
-    .aid-options button,
     .book-link,
     .queue-link,
     .text-button,
     .resume-strip,
     .react-flow__controls-button
-  ):not(.productivity button, header button, .feature-panel button, .timeline button, .picker-list button) {
+  ):not(.dna button, .productivity button, header button, .feature-panel button, .timeline button, .picker-list button) {
   background: var(--paper);
   border: 1px solid;
   border-radius: 4px;
@@ -393,81 +392,6 @@
 @media(max-width:760px){.notifications .desk-panel{position:fixed;right:6vw;top:112px}}
 
 
-.aid-layout {
-  container-type: inline-size;
-  display: flex;
-  align-items: flex-start;
-  gap: 22px;
-  min-width: 0;
-}
-.aid-layout > .dashboard-stream {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.aid-layout h2 {
-  margin: 0 0 18px;
-}
-.desk .aid-picker {
-  display: none;
-}
-.aid-tools {
-  order: 1;
-  flex: 0 0 254px;
-  position: sticky;
-  top: 12px;
-  overflow: hidden;
-  border: var(--stroke);
-  border-radius: 5px;
-  background: var(--surface);
-  box-shadow: 4px 4px var(--ink);
-}
-.desk .aid-tools h3 {
-  margin: 0;
-  padding: 9px 14px;
-  font: inherit;
-  font-weight: 750;
-  color: #19191b;
-  background: #d8cbfa;
-  border-bottom: var(--stroke);
-}
-.aid-options {
-  max-height: calc(100dvh - 80px);
-  overflow-y: auto;
-  padding: 6px;
-}
-.aid-options button {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 17px 1fr 16px;
-  gap: 8px;
-  align-items: center;
-  text-align: left;
-  min-height: 42px;
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid transparent;
-  background: transparent;
-  font-size: 14px;
-  line-height: 1.3;
-}
-.aid-options button:hover {
-  background: color-mix(in srgb, var(--lavender) 25%, transparent);
-}
-.aid-options button[aria-pressed='true'] {
-  background: var(--lime);
-  color: #19191b;
-  border-color: currentColor;
-  font-weight: 700;
-}
-.aid-options button:focus-visible {
-  outline-offset: -2px;
-}
-@container (max-width: 635px) {
-  .aid-tools {
-    display: none;
-  }
-  .desk .aid-picker {
-    display: block;
-  }
+@media (min-width: 851px) {
+  .desk .aid-picker { display: none; }
 }

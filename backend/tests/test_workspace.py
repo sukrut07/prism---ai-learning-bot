@@ -580,3 +580,136 @@ def test_opt_in_study_providers(client, monkeypatch):
     assert path["lessons"][0]["questions"][0] == "Two plus two?"
     unit["questions"][0]["answer"] = 1.5
     assert c.post("/api/compile", json=course).status_code == 502
+
+
+def test_career_evidence_isolation(client, monkeypatch):
+    from backend import career
+    c = client
+    root = "/api/career"
+    assert c.get(root).status_code == 401
+    owner = account(c)
+    initial = c.get(root).json()
+    assert initial["token"] is None
+    assert all(not {"key", "explanation", "cases"} & set(item) for item in initial["lessons"])
+    assert c.post(root+"/interview/loops?choice=0").json()["correct"]
+    token = c.post(root+"/share?enabled=true").json()["token"]
+    url = root+"/verify/"+token
+    assert "Loops" not in c.get(url).text
+    body = {"language": "Python", "code": "private solution", "passed": True}
+    monkeypatch.setenv("CODE_RUNNER_URL", "")
+    assert c.post(root+"/grade/loops", json=body).status_code == 503
+    assert c.get(root).json()["lessons"][0]["attempts"] == 0
+
+    def runner(code, language, stdin):
+        assert code == body["code"] and language == "Python"
+        total = sum(n for n in map(int, stdin.split()) if n > 0 and n % 2 == 0)
+        return {"accepted": passing, "stdout": str(total), "answer": stdin}
+
+    monkeypatch.setattr(career, "execute", runner)
+    passing = False
+    assert c.post(root+"/grade/loops", json=body).json() == {"passed": 0, "total": 3}
+    assert "Loops" not in c.get(url).text
+    passing = True
+    assert c.post(root+"/grade/loops", json=body).json() == {"passed": 3, "total": 3}
+    assert c.get(root).json()["lessons"][0]["verified"]
+    account(c)
+    assert c.get(root).json()["token"] is None
+    assert not c.get(root).json()["lessons"][0]["verified"]
+    c.post(root+"/share?enabled=false")
+    public = c.get(url).text
+    assert owner["name"] in public and "Loops" in public and "1/3" in public
+    assert body["code"] not in public and "attempts" not in public
+    c.post("/api/login", json=owner)
+    c.post(root+"/share?enabled=false")
+    assert c.get(url).status_code == 404
+
+
+def test_groq_tutor_provider(client, monkeypatch):
+    import httpx
+    from backend import career
+    path = "/api/career/tutor"
+    body = {"question": "What is refraction?", "history": [{"role":"user", "content":"Teach optics"}]}
+    assert client.post(path, json=body).status_code == 401
+    account(client)
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    assert client.post(path, json=body).status_code == 503
+    monkeypatch.setenv("GROQ_API_KEY", "private-key")
+    monkeypatch.setenv("GROQ_MODEL", "test-model")
+
+    def respond(url, headers, json, timeout):
+        assert url == "https://api.groq.com/openai/v1/chat/completions" and headers["Authorization"] == "Bearer private-key"
+        assert json["messages"][1] == body["history"][0]
+        assert json["model"] == "test-model" and json["max_completion_tokens"] == 1800
+        return httpx.Response(200, json=result, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(career.httpx, "post", respond)
+    result = {"choices":[{"finish_reason":"stop","message":{"content":"Light bends."}}]}
+    assert client.post(path, json=body).json() == {"answer":"Light bends."}
+    result["choices"][0]["finish_reason"] = "length"
+    assert client.post(path, json=body).status_code == 502
+    result["choices"] = []
+    failure = client.post(path, json=body)
+    assert failure.status_code == 502 and "private-key" not in failure.text
+
+
+def test_tutor_context_and_modes_provider(client, monkeypatch):
+    import httpx
+    import json as codec
+    from backend import career, tutor
+
+    path = "/api/career/tutor"
+    preview = path+"/preview"
+    body = {"question": "Dijkstra routes and syllabus"}
+    assert client.post(preview, json=body).status_code == 401
+    base = notebook(client)
+    book = base.split("/")[-1]
+    assert client.post(preview, json=body).json() == []
+    body["scope"] = book
+    client.patch(base+"/learning", json={"revision":1, "action":"check","concept":"dijkstra","answer":10}).raise_for_status()
+    client.put("/api/notes/"+str(uuid4()),json={"title":"Dijkstra", "body":"my-private-route", "book":book,"revision":0}).raise_for_status()
+    client.put("/api/notes/"+str(uuid4()),json={"title":"Other", "body":"outside-notebook","revision":0}).raise_for_status()
+    client.post(base+"/sources",files={"file":("syllabus.txt", b"Dijkstra routes and syllabus unit 9")}).raise_for_status()
+    refs = client.post(preview,json=body).json()
+    assert {"Note","History","Syllabus","Source","Roadmap"} <= {r["kind"] for r in refs}
+    assert "my-private-route" in str(refs) and "unit 9" in str(refs)
+    assert "outside-notebook" not in str(refs) and "needs review" in str(refs)
+    assert all(len(r["text"]) <= 750 for r in refs) and len(refs)<=10
+    workspace = client.post(preview,json={**body,"scope":"workspace"}).json()
+    assert any(r["kind"]=="CodeLab" for r in workspace)
+
+    sent = []
+    answer = 'According to [1]...'
+    def respond(url, headers, json, timeout):
+        sent.append(json["messages"])
+        if "Diagram mode" in sent[-1][0]["content"]:
+            assert json["response_format"] == {"type":"json_object"}
+        else:
+            assert "response_format" not in json
+        result = {"choices":[{"finish_reason":"stop","message":{"content":answer}}]}
+        return httpx.Response(200, json=result, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("GROQ_API_KEY","stub")
+    monkeypatch.setattr(career.httpx,"post",respond)
+    for mode in tutor.MODES:
+        if mode=="Diagram":
+            continue
+        response = client.post(path,json={**body,"mode":mode,"marks":10})
+        assert response.json()["sources"] == client.post(preview,json={**body,"mode":mode}).json()
+        assert mode+" mode" in sent[-1][0]["content"]
+        if mode=="Exam":
+            assert "10 marks" in sent[-1][0]["content"]
+        assert "my-private-route" in sent[-1][-1]["content"]
+        assert "my-private-route" not in sent[-1][0]["content"]
+    graph = {"answer":"Route","nodes":["A","B"],"edges":[[0,1]]}
+    answer = codec.dumps(graph)
+    for diagram in ["flowchart","mind map","architecture"]:
+        assert client.post(path,json={**body,"mode":"Diagram","diagram":diagram}).json()["edges"]==[[0,1]]
+        assert diagram in sent[-1][0]["content"]
+    answer = codec.dumps({**graph,"edges":[[0,20]]})
+    assert client.post(path,json={**body,"mode":"Diagram"}).status_code==502
+    assert client.post(path,json={**body,"marks":7}).status_code==422
+    assert client.post(path,json={**body,"mode":"Admin"}).status_code==422
+    account(client)
+    assert client.post(preview,json=body).status_code==404
+    assert client.post(path,json=body).status_code==404
+    assert "my-private-route" not in client.post(preview,json={**body,"scope":"workspace"}).text

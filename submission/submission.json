@@ -1,7 +1,7 @@
 {
   "name": "PRISM",
   "category": "AI in education",
-  "description": "Interactive academic notebooks with source lookup, simulations and independent checks.",
+  "description": "Adaptive learning and career practice with Skill DNA, interactive academic notebooks, source-grounded tutoring and repository defense.",
   "repository": "https://github.com/sukrut07/prism---ai-learning-bot",
   "public_preview_path": "/sample",
   "deployment_url": null,
@@ -12,5 +12,9 @@
   "manifest": "evidence_manifest.json",
   "deck": "evidence/sample_outputs/graph-algorithms.pptx",
   "baseline_commit": "fb9cb24719f3c2b7b8bfe4cd2981aa8b4a6de48e",
-  "verification": "https://github.com/sukrut07/prism---ai-learning-bot/actions/runs/49219482640"
+  "verification": "https://github.com/sukrut07/prism---ai-learning-bot/actions/runs/49219482640",
+  "event": "Ryze Hacks 2026",
+  "local_verification": "EVALUATION_REPORT.md",
+  "demo_file": "evidence/PRISM-Ryze.mp4",
+  "captions": "evidence/PRISM-Ryze.srt"
 }

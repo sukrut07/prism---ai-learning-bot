@@ -1,19 +1,21 @@
-# Release and submission review
+# Ryze Hacks 2026 release checklist
 
-## Repository evidence
+[Official overview](https://ryzehacks.devpost.com/) · [Rules](https://ryzehacks.devpost.com/rules) · [Register with Ryze](https://ryzeapp.org/hackathon)
 
-- [x] [Demo sequence](DEMO_GUIDE.md), [feature index](FEATURE_EVIDENCE.csv) and [evidence hashes](evidence_manifest.json) are included.
-- [x] The sample PowerPoint was exported through the application and reopened as eight slides.
-- [x] [Verification report](../EVALUATION_REPORT.md) separates application tests from external service checks.
-- [x] [Model assumptions](../ML_MODEL_CARD.md) and [data sources](../DATASET_CARD.md) describe the experiment limits.
+The published deadline is 17 December 2026, 11:45 pm PST, equivalent to 18 December 2026, 1:15 pm IST. A local build is not a submitted entry.
 
-## Before submitting
+## Local evidence
 
-- [ ] Confirm the current event, eligibility, track, deadlines, rules, team details and submission ID in the organizer portal.
-- [ ] Verify the release commit and its CI run. Repeat the demo from a clean checkout. Confirm public repository access from a signed-out browser.
-- [ ] Review Git history for sensitive content and confirm permissions for all assets, demo inputs and dependencies.
-- [ ] Set the production origin, migrate a backed-up database and test the actual hosted preview, privacy boundaries and provider configuration.
-- [ ] Record the demo, check its duration, captions and sharing permissions. Add confirmed links and the event ID to [submission.json](submission.json).
-- [ ] Review the [assistance disclosure](AI_ASSISTANCE.md) with the team before sending it.
+- [x] [Problem, audience, solution and tools](DEVPOST.md) and [AI disclosure](AI_ASSISTANCE.md).
+- [x] [Five-criterion map](JUDGING_CRITERIA_MATRIX.md), [tests](../EVALUATION_REPORT.md), [screenshots](../evidence/) and [demo guide](DEMO_GUIDE.md).
+- [x] Public preview and signed-in workflows tested on development and compiled builds.
+- [x] Local Git history begins inside the build window. Self-confirm when work actually began and that the project is new.
 
-A completed software test cannot confirm event eligibility or a submitted entry.
+## Required before sending
+
+- [ ] Confirm student status on December 10, age 13–22, one team of one to four students and eligibility under the organizer rules. If under 18, ensure a parent or guardian knows. Check the division of the oldest member.
+- [ ] Each team member needs a Ryze account. Register once via the team lead, join the event on Devpost and list all members. Enter the actual Ryze submission ID in the Devpost form. Keep it outside Git.
+- [ ] Check permission for team work, credited assets, data and AI use. Confirm you can explain the implementation. Use only consented or synthetic data and keep keys out of published material.
+- [ ] Publish the reviewed source revision or a working application. Confirm it opens signed out and matches the recording. The current public repository URL alone does not establish release parity.
+- [ ] Upload the [video](../evidence/PRISM-Ryze.mp4) to YouTube or Vimeo, include [captions](../evidence/PRISM-Ryze.srt), then check playback signed out. Supply that URL on Devpost.
+- [ ] Review the project description and tools list, choose applicable tracks and opt in to relevant prizes. The team lead submits one entry before the deadline and confirms receipt.

@@ -1,6 +1,12 @@
+import MagicBento, { Stamp } from './MagicBento';
+import { NotebookPen, Files, BookMarked, LibraryBig } from 'lucide-react';
+import Insights from './Insights';
+import FeaturePanel from '../../workspace/FeaturePanel';
+import { dashboards } from '../../workspace/navigation';
+import Career from './Career';
 import React, { useState } from 'react';
 import '../../features/studio/studio.css';
-import { Workflow, PencilRuler, ChartSpline, GraduationCap, ArrowUpRight, BookOpen, Network, Paperclip, Pin, Plus, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Network, Paperclip, Pin, Plus, Sparkles } from 'lucide-react';
 import { series } from './calendar';
 import Productivity, { Streak } from './Productivity';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +45,10 @@ function SmartStart({ books, open, run, busy }) {
       }
       if (mode === 'Upload') return open(target, 'sources');
       if (mode === 'Slides' && source) {
-        await api(base + '/artifacts', 'POST', { kind: 'slides', source: source.id });
+        await api(base + '/artifacts', 'POST', {
+          kind: 'slides',
+          source: source.id,
+        });
         return open(target, 'studio');
       }
       if (mode === 'Videos' || mode === 'Find passages') {
@@ -143,7 +152,7 @@ function SmartStart({ books, open, run, busy }) {
   );
 }
 
-export default function DashboardPage({ open, run, busy, picker, account, client }) {
+export default function DashboardPage({ view, visit, context, open, run, busy, picker, account, client }) {
   const [filter, setFilter] = useState('Recent'),
     [query, setQuery] = useState(''),
     [offset, setOffset] = useState(0);
@@ -161,6 +170,8 @@ export default function DashboardPage({ open, run, busy, picker, account, client
   const clip = new URLSearchParams(window.location.hash.slice(1)).get('clip')?.slice(0, 2000);
   const { books, metrics, queue, recent, assignments, alerts } = data;
   const visible = books.filter((b) => !b.archive);
+  const home = view === 'home';
+  const selected = books.find((b) => b.id === context)?.id || '';
   const latest = visible.find((b) => b.updated);
   function resume(b) {
     open(b.id, b.resume?.tab === 'Document' ? 'sources' : undefined, b.resume || {});
@@ -172,205 +183,298 @@ export default function DashboardPage({ open, run, busy, picker, account, client
     });
   const demo = (name) =>
     run(async () => open((await api('/notebooks/demo?template=' + name, 'POST')).id, 'learn'));
-  const personal = (feature) => run(async () => open((await api('/notebooks/default', 'POST')).id, feature));
+  const personal = (feature) =>
+    selected
+      ? open(selected, feature)
+      : run(async () => open((await api('/notebooks/default', 'POST')).id, feature));
   return (
-    <div className="overview">
-      <div className="section-head desk-head">
-        <h1>Study desk.</h1>
-        <Streak activity={data.activity} />
-        <a className="smart-jump" href="#smart-start"><Sparkles size={17} /> Smart Start ↓</a>
-        <button className="secondary" onClick={picker}>
-          <Plus size={18} /> Notebook
-        </button>
-      </div>
-      {clip && <section className="desk-panel">
-        <h2>Study selection</h2><p>{clip}</p>
-        <button className="action" onClick={()=>run(async()=>open((await api('/notebooks/default','POST')).id,'research',{mode:'Explanation',prompt:clip}))}>Review for explanation</button>
-      </section>}
-      <div className="tool-ribbon" aria-label="Study tools">
-        {[[Workflow,'Knowledge compiler','compiler'],[PencilRuler,'Whiteboard','board'],[ChartSpline,'Playgrounds','playground'],[GraduationCap,'Academic hub','semester']].map(([Icon,name,key]) =>
-          <button key={key} disabled={busy} className="secondary" onClick={() => personal(key)}><Icon size={17}/>{name}</button>
+    <div className="feature-layout workspace-layout">
+      <FeaturePanel
+        active={view}
+        visit={visit}
+        books={books}
+        busy={busy}
+        context={selected}
+        setContext={(value) => visit(view, value, true)}
+        onSelect={personal}
+      />
+      <div className="overview dashboard-stream">
+        <div className="section-head desk-head">
+          <h1>{home ? 'Study desk.' : dashboards[view][0]}</h1>
+          <Streak activity={data.activity} />
+
+          <button className="secondary" onClick={picker}>
+            <Plus size={18} /> Notebook
+          </button>
+        </div>
+        {clip && (
+          <section className="desk-panel">
+            <h2>Study selection</h2>
+            <p>{clip}</p>
+            <button
+              className="action"
+              onClick={() =>
+                run(async () =>
+                  open((await api('/notebooks/default', 'POST')).id, 'research', {
+                    mode: 'Explanation',
+                    prompt: clip,
+                  }),
+                )
+              }
+            >
+              Review for explanation
+            </button>
+          </section>
+        )}
+        <Career key={account.name} username={account.name} {...{ open, demo, view, visit }} />
+        <Productivity
+          key={data.activity.today}
+          activity={data.activity}
+          {...{ view, visit, metrics, books, client, personal, busy, run }}
+        />
+        {view === 'start' && <SmartStart {...{ open, run, busy }} books={visible} />}
+        {view === 'academy' && (
+          <div className="desk-grid">
+            {[
+              [
+                'graphs',
+                'Graph Algorithms',
+                'Follow seven lessons from your first graph to a minimum spanning tree.',
+                'Explore sample notebook ↗',
+              ],
+              [
+                'ml',
+                'Machine Learning Fundamentals',
+                'Explore models, loss functions and gradient descent through interactive lessons.',
+                'Start machine learning ↗',
+              ],
+            ].map(([key, title, description, cta]) => (
+              <section className="academy-card" key={key}>
+                <div className="eyebrow">PRISM STARTER ACADEMY</div>
+                <Network size={60} strokeWidth={1.5} />
+                <h2>{title}</h2>
+                <p>{description}</p>
+                <button className="action" disabled={busy} onClick={() => demo(key)}>
+                  {cta}
+                </button>
+              </section>
+            ))}
+          </div>
+        )}
+        {home && (
+          <>
+            <Insights account={account} activity={data.activity} visit={visit}>
+              {['start', 'skills', 'daily', 'tutor'].map((key, i) => {
+                const [name, Icon] = dashboards[key];
+                return (
+                  <button
+                    className="book-link launch-tile"
+                    aria-label={name}
+                    key={key}
+                    onClick={() => visit(key)}
+                  >
+                    <Stamp icon={Icon} caption={['Plan', 'Assess', 'Schedule', 'Ask'][i]} />
+                    <strong>{name}</strong>
+                    <span className="tile-hint">
+                      {['Build a study plan', 'Explore skill gaps', 'Organise today', 'Ask a question'][i]}
+                    </span>
+                  </button>
+                );
+              })}
+            </Insights>
+            {latest && (
+              <button className="resume-strip" onClick={() => resume(latest)}>
+                <BookOpen /> Continue learning{' '}
+                <strong>
+                  {latest.title} {latest.lesson && ' / ' + latest.lesson}{' '}
+                  {latest.resume?.tab && ' · ' + latest.resume.tab}
+                </strong>
+                <ArrowUpRight />
+              </button>
+            )}
+            <div className="stats">
+              {[
+                [metrics.assessed, 'Concepts assessed'],
+                [
+                  metrics.checks ? Math.round((metrics.correct * 100) / metrics.checks) + '%' : '—',
+                  'Independent accuracy',
+                ],
+                [metrics.reviewed, 'Lessons reviewed'],
+                [Math.floor(metrics.seconds / 60) + 'm', 'Focus time'],
+                [
+                  series(data.activity, 7).reduce((total, day) => total + day.actions, 0),
+                  'Activities · last 7 days',
+                ],
+              ].map(([v, label]) => (
+                <div key={label}>
+                  <b>{v}</b>
+                  {label}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        <div className={home ? 'desk-grid' : 'desk-single'}>
+          {(home || view === 'library') && (
+            <section className={home ? 'desk-panel' : 'book-shelf'}>
+              {home && <h2>Notebooks</h2>}
+              <div className="actions">
+                {['Recent', 'Pinned', 'Archived'].map((f) => (
+                  <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <input
+                aria-label="Search library"
+                placeholder="Search notebooks"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <Shelf
+                {...{ home, books, shared: data.sharedBooks, filter, query, open, resume, update, run }}
+              />
+              {!visible.length && (
+                <button className="secondary" onClick={() => personal('aid')}>
+                  Open Study desk
+                </button>
+              )}
+              <button className="text-button" onClick={picker}>
+                Manage notebooks
+              </button>
+            </section>
+          )}
+          {(home || view === 'briefing') && (
+            <section className="desk-panel">
+              {home && <h2>Daily briefing</h2>}
+              {!queue.length && !assignments.length && (
+                <p>Your queue is clear. Schedule a study session or start a lesson.</p>
+              )}
+              {queue.map((q, i) => (
+                <button
+                  key={i}
+                  className="queue-link"
+                  onClick={() => open(q.book, q.feature || (q.concept ? 'learn' : 'planner'), q)}
+                >
+                  {q.kind} · {q.title} ↗<br />
+                  {q.due || q.minutes + ' min'}
+                </button>
+              ))}
+              {assignments.map((a) => (
+                <details key={a.id}>
+                  <summary>
+                    {a.title} · {a.due}
+                  </summary>
+                  <p>{a.material}</p>
+                </details>
+              ))}
+              {(data.resources || []).map((r) => (
+                <button
+                  key={r.title}
+                  className="queue-link"
+                  onClick={() => open(r.book, 'learn', { concept: r.concept, tab: 'Videos' })}
+                >
+                  For {r.reason} · {r.title} ↗
+                </button>
+              ))}
+              {alerts.map((a, i) => (
+                <p key={i}>Smart Canvas · {a.error || a.state}</p>
+              ))}
+              <div className="actions">
+                {[
+                  ['planner', 'Planner'],
+                  ['timer', 'Focus timer'],
+                  ['classrooms', 'Classrooms'],
+                  ['sources', 'Quick capture'],
+                  ['notes', 'Notes'],
+                ].map(([k, l]) => (
+                  <button key={k} onClick={() => personal(k)}>
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+        {view === 'recent' && (
+          <section className="desk-panel">
+            {!recent.length && <p>No creations on this page yet.</p>}
+            {recent.map((r) => (
+              <button
+                key={r.id}
+                className="queue-link"
+                onClick={() => open(r.book, 'activity', { key: r.id })}
+              >
+                {r.kind} · {r.title} ↗
+              </button>
+            ))}
+            <div className="actions">
+              <button disabled={!offset} onClick={() => setOffset(offset - 8)}>
+                Previous
+              </button>
+              <button disabled={recent.length < 8} onClick={() => setOffset(offset + 8)}>
+                More
+              </button>
+            </div>
+          </section>
         )}
       </div>
-      <Productivity key={data.activity.today} activity={data.activity}
-        {...{ metrics, books, client, personal, busy, run }} />
-      <div className="desk-grid" id="smart-start">
-        <SmartStart {...{ open, run, busy }} books={visible} />
-        <section className="academy-card">
-          <div className="eyebrow">PRISM STARTER ACADEMY</div>
-          <Network size={60} strokeWidth={1.5} />
-          <h2>Graph Algorithms</h2>
-          <p>Follow seven lessons from your first graph to a minimum spanning tree.</p>
-          <button className="action" disabled={busy} onClick={() => demo('graphs')}>
-            Explore sample notebook ↗
-          </button>
-          <button className="text-button" onClick={() => demo('ml')}>
-            Machine Learning Fundamentals ↗
-          </button>
-        </section>
-      </div>
-      {latest && (
-        <button className="resume-strip" onClick={() => resume(latest)}>
-          <BookOpen /> Continue learning{' '}
-          <strong>
-            {latest.title} {latest.lesson && ' / ' + latest.lesson}{' '}
-            {latest.resume?.tab && ' · ' + latest.resume.tab}
-          </strong>
-          <ArrowUpRight />
-        </button>
-      )}
-      <div className="stats">
-        {[
-          [metrics.assessed, 'Concepts assessed'],
-          [
-            metrics.checks ? Math.round((metrics.correct * 100) / metrics.checks) + '%' : '—',
-            'Independent accuracy',
-          ],
-          [metrics.reviewed, 'Lessons reviewed'],
-          [Math.floor(metrics.seconds / 60) + 'm', 'Focus time'],
-          [series(data.activity, 7).reduce((total, day) => total + day.actions, 0), 'Activities · last 7 days'],
-        ].map(([v, label]) => (
-          <div key={label}>
-            <b>{v}</b>
-            {label}
-          </div>
-        ))}
-      </div>
-      <div className="desk-grid">
-        <section className="desk-panel">
-          <h2>Notebooks</h2>
-          <div className="actions">
-            {['Recent', 'Pinned', 'Archived'].map((f) => (
-              <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                {f}
-              </button>
-            ))}
-          </div>
-          <input
-            aria-label="Search library"
-            placeholder="Search notebooks"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {books
-            .filter(
-              (b) =>
-                b.archive === (filter === 'Archived') &&
-                (filter !== 'Pinned' || b.pin) &&
-                b.title.toLowerCase().includes(query.toLowerCase()),
-            )
-            .map((b) => (
-              <article className="book-row" key={b.id}>
-                <button className="book-link" onClick={() => resume(b)}>
-                  {b.pin && <Pin size={16} />}
-                  {b.title}
-                  {b.demo ? ' · sample' : ''} ↗
-                </button>
-                <details>
-                  <summary>Options</summary>
-                  <div className="actions">
-                    <button onClick={() => update(b, 'pin')}>{b.pin ? 'Unpin' : 'Pin'}</button>
-                    <button
-                      onClick={() => {
-                        const value = window.prompt('Notebook name', b.title);
-                        if (value) update(b, 'rename', value);
-                      }}
-                    >
-                      Rename
-                    </button>
-                    <button
-                      onClick={() =>
-                        run(async () => open((await api('/notebooks/' + b.id + '/duplicate', 'POST')).id))
-                      }
-                    >
-                      Duplicate
-                    </button>
-                    <button onClick={() => update(b, 'archive')}>{b.archive ? 'Restore' : 'Archive'}</button>
-                  </div>
-                </details>
-              </article>
-            ))}
-          {filter === 'Recent' && data.sharedBooks
-            .filter(b => b.title.toLowerCase().includes(query.toLowerCase()))
-            .map(b => (
-              <article className="book-row" key={b.id}>
-                <button className="book-link" onClick={() => open(b.id, 'shared')}>
-                  {b.title} · Shared by {b.owner} ↗
-                </button>
-              </article>
-            ))}
-          {!visible.length && (
-            <button className="secondary" onClick={() => personal('aid')}>
-              Open Study desk
-            </button>
-          )}
-          <button className="text-button" onClick={picker}>
-            Manage notebooks
-          </button>
-        </section>
-        <section className="desk-panel">
-          <h2>Daily briefing</h2>
-          {!queue.length && !assignments.length && (
-            <p>Your queue is clear. Schedule a study session or start a lesson.</p>
-          )}
-          {queue.map((q, i) => (
-            <button
-              key={i}
-              className="queue-link"
-              onClick={() => open(q.book, q.feature || (q.concept ? 'learn' : 'planner'), q)}
-            >
-              {q.kind} · {q.title} ↗<br />
-              {q.due || q.minutes + ' min'}
-            </button>
-          ))}
-          {assignments.map((a) => (
-            <details key={a.id}>
-              <summary>
-                {a.title} · {a.due}
-              </summary>
-              <p>{a.material}</p>
-            </details>
-          ))}
-          {(data.resources||[]).map(r=><button key={r.title} className="queue-link"
-            onClick={()=>open(r.book,'learn',{concept:r.concept,tab:'Videos'})}>
-            For {r.reason} · {r.title} ↗
-          </button>)}
-          {alerts.map((a, i) => (
-            <p key={i}>Smart Canvas · {a.error || a.state}</p>
-          ))}
-          <div className="actions">
-            {[
-              ['planner', 'Planner'],
-              ['timer', 'Focus timer'],
-              ['classrooms', 'Classrooms'],
-              ['sources', 'Quick capture'],
-              ['notes', 'Notes'],
-            ].map(([k, l]) => (
-              <button key={k} onClick={() => personal(k)}>
-                {l}
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
-      {(recent.length > 0 || offset > 0) && (
-        <section className="desk-panel">
-          <h2>Recent creations</h2>
-          {recent.map((r) => (
-            <button key={r.id} className="queue-link" onClick={() => open(r.book, 'activity', { key: r.id })}>
-              {r.kind} · {r.title} ↗
-            </button>
-          ))}
-          <div className="actions">
-            <button disabled={!offset} onClick={() => setOffset(offset - 8)}>
-              Previous
-            </button>
-            <button disabled={recent.length < 8} onClick={() => setOffset(offset + 8)}>
-              More
-            </button>
-          </div>
-        </section>
-      )}
     </div>
   );
+}
+
+function Shelf({ home, books, shared, filter, query, open, resume, update, run }) {
+  const items = books
+    .filter((b) => b.archive === (filter === 'Archived') && (filter !== 'Pinned' || b.pin))
+    .map((b) => ({ b, owned: true }));
+  if (filter === 'Recent') items.push(...shared.map((b) => ({ b, owned: false })));
+  const matches = items.filter(({ b }) => b.title.toLowerCase().includes(query.toLowerCase()));
+  if (!matches.length)
+    return (
+      <p role="status">
+        {query ? 'No matching notebooks.' : 'No ' + filter.toLowerCase() + ' notebooks yet.'}
+      </p>
+    );
+  const cards = matches.map(({ b, owned }, i) => (
+    <article className={home ? 'book-row' : 'book-cover'} key={b.id}>
+      <button className="book-link" onClick={() => (owned ? resume(b) : open(b.id, 'shared'))}>
+        {!home && (
+          <Stamp
+            icon={b.pin ? BookMarked : [NotebookPen, Files, LibraryBig, BookOpen][i % 4]}
+            caption={owned ? (b.archive ? 'Archived' : b.pin ? 'Pinned' : 'Notebook') : 'Shared'}
+          />
+        )}
+        <span>
+          {b.pin && <Pin size={16} />}
+          {b.title}
+          {owned ? (b.demo ? ' · sample' : '') : ' · Shared by ' + b.owner} {home && '↗'}
+        </span>
+      </button>
+      {owned && (
+        <details>
+          <summary>Options</summary>
+          <div className="actions">
+            <button onClick={() => update(b, 'pin')}>{b.pin ? 'Unpin' : 'Pin'}</button>
+            <button
+              onClick={() => {
+                const value = window.prompt('Notebook name', b.title);
+                if (value) update(b, 'rename', value);
+              }}
+            >
+              Rename
+            </button>
+            <button
+              onClick={() =>
+                run(async () => open((await api('/notebooks/' + b.id + '/duplicate', 'POST')).id))
+              }
+            >
+              Duplicate
+            </button>
+            <button onClick={() => update(b, 'archive')}>{b.archive ? 'Restore' : 'Archive'}</button>
+          </div>
+        </details>
+      )}
+    </article>
+  ));
+  return home ? cards : <MagicBento label="Notebook collection">{cards}</MagicBento>;
 }

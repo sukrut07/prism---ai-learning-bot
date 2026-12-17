@@ -1,5 +1,65 @@
 # Local evaluation
 
+## Magic Bento · 17 December 2026
+
+The [browser test](tests/bento.spec.ts) opens Smart Start with the keyboard, searches for a demo notebook, pins it, filters the shelf and opens the notebook in dark mode at 390 px with reduced motion. Captures from a temporary database show the [Study desk spotlight](docs/images/bento-desk.png), [notebook covers](docs/images/bento-library.png) and [mobile Options menu](docs/images/bento-mobile.png). Chrome reported no horizontal page overflow on the library at 320, 390, 768, 920 or 1120 px. Mobile checks used viewport emulation.
+
+All 23 development and 25 compiled Playwright tests passed against isolated databases. The separate discovery run passed all four checks. Lint, type checking, nine frontend tests, 41 backend tests, the nine-test backend subset and the production build passed. The build still warns about large bundles and pytest reports a Starlette deprecation warning.
+
+## Guided workspace and phone résumé · 17 December 2026
+
+The earlier [dashboard screenshot](docs/images/insight-full.png) and [phone layout](docs/images/insight-phone.png) use a synthetic Leo demo account. See the [identity tests](backend/tests/test_identity.py), [QR round trip](tests/resume.spec.ts) and [sidebar interaction checks](tests/sidebar.spec.ts).
+
+- FastAPI passed 41 tests with one Starlette test client deprecation warning. The focused suite passed nine checks. Firebase registration, sign-in, incorrect issuer rejection and isolation used fixtures for the exchange and verification. No live Firebase project was configured.
+- Lint, TypeScript, nine frontend tests and the production build passed. npm audit reported zero vulnerabilities. The editor and 3D chunks still trigger size warnings.
+- Chrome passed 22 development workflows on an isolated Vite and API pair, and 24 compiled workflows. The four compiled discovery checks passed separately. The development rerun waited for the mobile drawer to mount before measuring timer controls and added a mobile tooltip assertion.
+- Chrome read a generated QR image in a separate signed-out context, opened the opt-in record at 390 px and confirmed revocation. A second check used the LAN reader from the same machine. The demo showed 3h 15m of synthetic focus sessions. The record returned 200 before revocation and 404 after. Account, notebook and API documentation routes returned 404 on the reader. The demo was signed out afterward. Physical phone connectivity and live camera capture remain untested.
+
+## Workspace navigation · 17 December 2026
+
+The [current Study Desk](docs/images/workspace-sidebar.png) uses one left sidebar for 20 workspace views, 25 notebook features and ten AI tool shortcuts. The [sidebar test](tests/sidebar.spec.ts) checks the destination count, filtering, keyboard selection, saved notebook context, reload, browser history and the mobile drawer. The [notebook test](tests/notebook.spec.ts) checks that AI tools are on the left and the draft survives switching between text and code. The [productivity tests](tests/productivity.spec.ts) follow the new paths from charts and heatmap to planner and verify badge selection.
+
+The development suite passed 21 Chrome tests using separate Vite and API ports to leave the running workspace untouched. A concurrent repeat run had hit the registration rate limit, so the final suite ran on its own test database without extra registration traffic. The production build passed 23 Chrome tests, including the public sample, private notebook, cross-account sharing and revocation, and offline recall. The four compiled discovery checks also passed separately. Lint, TypeScript, nine frontend tests, 39 backend tests and the focused nine backend checks passed. The backend still reports a Starlette test client deprecation warning. Vite reports large chunks for the editor and 3D scene. The browser tests use isolated databases and provider fixtures.
+
+A separate layout check opened the 20 workspace views at 390, 920 and 1366 pixels with no page-level horizontal overflow observed. This check covers initial rendering. It does not establish accessibility compliance or live provider quality. The earlier demo recording and reports below show the previous navigation.
+
+## Ryze Hacks 2026 · 17 December 2026
+
+| Check | Local result |
+|---|---|
+| FastAPI tests | 39 passed, one Starlette TestClient deprecation warning |
+| Lint, TypeScript, Vite production build | Passed |
+| Frontend tests | 9 passed |
+| Development Chrome | 20 passed |
+| Compiled Chrome | 22 passed, including the same 20 |
+| Focused compiler, board, playground and provider checks | 9 passed, included in backend count |
+| Compiled discovery | 4 passed, included in browser count |
+
+The latest run covers keyboard operation of queue and stack recovery, the transfer question, trial reset, prerequisite order and cited local search, including foreign notebook denial. The npm audit reported zero vulnerabilities. The [walkthrough](evidence/PRISM-Ryze.mp4) used a disposable account and local providers disabled on the compiled app. FFmpeg decoded the complete 104.641-second file. FFprobe identified 1280 × 720 H.264, AAC and embedded captions. [Separate captions](evidence/PRISM-Ryze.srt) are available for hosting.
+
+[Browser tests](tests/pathway.spec.ts) checked anonymous diagnostic rerouting, saved grade after refresh, dark mode, repository analysis and defense, a report, project milestones, dated tasks, 390px layout and a generated lesson. The [API checks](backend/tests/test_pathway.py) cover optimistic revisions, cross-account isolation, hidden defense keys, selective publishing, server grading, local fallbacks and static analysis without executing a submitted program. SQLite revision 011 was upgraded, downgraded and upgraded on a disposable database before upgrading the local application.
+
+The [Skill DNA](evidence/ryze-skill-dna.png), [sample repository review](evidence/ryze-review.png) and [interview report](evidence/ryze-report.png) captures are from the development browser run with a test learner. The sample is inspected by the actual static analyzer. GitHub transport, Groq and Judge0 use fixtures for automated checks. Live quota, model quality, speech, PostgreSQL and external hosting were not verified. The existing submission deck and CI link describe the earlier baseline. The new rows are local working-tree evidence.
+
+
+## Groq provider change · 17 December 2026
+
+The tutor now uses Groq Chat Completions. Provider fixtures covered the authorization header, model override, history, study context, diagram JSON, truncated and empty responses, and missing credentials. A live Groq request requires a configured key and was not attempted.
+
+## Context-aware tutor · 17 December 2026
+
+Lint, type checking, the production build, 32 backend tests and 9 frontend tests passed. Chrome passed 18 development and 20 compiled workflows with 18 in common. The separate discovery suite and submission checks also passed.
+
+The tutor tests used a private Graph Algorithms notebook, notes, a syllabus upload and a learning check. They verified scope filtering, a separate account's denied access, mode instructions, exam length validation and malformed graph rejection. At 390 px the browser previewed real local excerpts, selected a 10-mark exam, drew a simulated mind map, opened its reference and cleared chat on context change. Provider fixtures verify request and rendering behavior. Live model accuracy, citation quality, speech playback and microphone capture remain unverified.
+
+## Career practice · 17 December 2026
+
+Lint, type checking, 31 backend tests, 9 frontend tests and the production build passed. Chrome passed 17 development workflows and 19 compiled workflows, including the same 17. The standalone compiled discovery checks and submission verifier also passed.
+
+Local checks covered account isolation, revoking a public résumé, incorrect submissions, an unavailable runner and a passing submission. A simulated tutor endpoint exercised follow-up context, missing credentials and malformed output. A runner fixture checked that only accepted submissions with the expected output earn credit. An independent local comparison checked 100 generated batches per exercise. Neither external service was contacted for live grading or chat.
+
+The mobile browser check opened Monaco at 390 px, answered an interview question and confirmed that an anonymous reviewer lost access after revocation. The development server denied direct access to the Python case definitions. The SQLite migration reached `010_career` on a disposable database, rolled back to `009_studio` and upgraded again. PostgreSQL remains untested.
+
 ## Discovery and submission evidence · 14 December 2026
 
 Using the application baseline [fb9cb24](https://github.com/sukrut07/prism---ai-learning-bot/commit/fb9cb24719f3c2b7b8bfe4cd2981aa8b4a6de48e) with the new public descriptions and discovery checks, lint, type checking, the production build, 29 backend tests and 8 frontend tests passed locally. Chrome completed 16 development workflows and 18 compiled workflows, including the same 16. [Reproduction commands](TESTING.md) cover both runs.

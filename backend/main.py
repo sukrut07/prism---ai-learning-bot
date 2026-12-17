@@ -4,10 +4,10 @@ from collections import defaultdict, deque
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from . import frontend
-from . import auth, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, sharing, compiler, board, playgrounds, mentors, vault
+from . import auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, sharing, compiler, board, playgrounds, mentors, vault, career, pathway
 
 app = FastAPI(title="PRISM academic workspace",version="3.0")
-for module in (auth, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, sharing, compiler, board, playgrounds, mentors, vault):
+for module in (auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, sharing, compiler, board, playgrounds, mentors, vault, career, pathway):
     app.include_router(module.router)
 
 recent = defaultdict(deque)
@@ -21,7 +21,7 @@ async def guard(request: Request, call_next):
             return JSONResponse({"detail":"Origin rejected."},403)
         if int(request.headers.get("content-length","0") or 0)>5_100_000:
             return JSONResponse({"detail":"Request is too large."},413)
-        key = (request.client.host,request.url.path in ("/api/login","/api/register"))
+        key = (request.client.host,request.url.path in ("/api/login","/api/register") or request.url.path.startswith("/api/auth/"))
         bucket=recent[key]
         now=time.monotonic()
         while bucket and bucket[0]<now-60:

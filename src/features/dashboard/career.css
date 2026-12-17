@@ -1,0 +1,140 @@
+.academic .career {
+  margin-bottom: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.career-body {
+  border-top: var(--stroke);
+  padding-top: 20px;
+  margin-top: 16px;
+}
+.career-path,
+.career-scores {
+  display: grid;
+  grid-template-columns: minmax(180px, 27%) minmax(0, 1fr);
+  gap: 24px;
+}
+.career-scores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.career aside,
+.career-scores > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: var(--stroke);
+  border-radius: 16px;
+}
+.career aside button {
+  text-align: left;
+}
+.career progress,
+.career select {
+  width: 100%;
+  accent-color: #629015;
+}
+.career [role='log'] p,
+.career pre {
+  white-space: pre-wrap;
+  border-left: 4px solid var(--lavender);
+  padding: 8px 14px;
+}
+.career [role='status']:not(:empty) {
+  padding: 14px;
+  margin-top: 12px;
+  background: #dbfa85;
+  color: #151918;
+  border-radius: 10px;
+}
+.career .actions input {
+  min-width: 0;
+  flex: 1 1 250px;
+}
+.career a {
+  color: inherit;
+  text-decoration: underline;
+}
+.academic .career button[aria-pressed='true'] {
+  background: #dbfa85;
+  color: #151918;
+}
+@media (max-width: 760px) {
+  .career-path,
+  .career-scores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .career .actions {
+    flex-wrap: wrap;
+  }
+}
+.tutor-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tutor-options label {
+  flex: 1 1 190px;
+  min-width: 0;
+  font-weight: 700;
+}
+.tutor-options select {
+  display: block;
+  margin-top: 6px;
+  max-width: 100%;
+}
+.copilot textarea {
+  width: 100%;
+  margin-top: 12px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.copilot article,
+.copilot details {
+  padding: 14px;
+  margin: 14px 0;
+  border: 1px solid;
+  border-radius: 14px;
+}
+.copilot article:nth-child(odd) {
+  margin-left: 8%;
+  background: color-mix(in srgb, var(--lavender) 18%, transparent);
+}
+.copilot details p {
+  white-space: pre-wrap;
+}
+.tutor-map {
+  margin: 12px 0;
+  overflow: auto;
+  max-height: 440px;
+}
+.tutor-map svg {
+  display: block;
+  max-width: none;
+  margin: auto;
+}
+.tutor-map div {
+  color: #171717;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 600 14px/16px system-ui;
+  overflow-wrap: anywhere;
+  height: 100%;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-radius: 14px;
+}
+.copilot .tutor-citation {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline;
+  border: none;
+  padding: 0 3px;
+}
+.copilot details p:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

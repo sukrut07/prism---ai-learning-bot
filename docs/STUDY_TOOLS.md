@@ -68,4 +68,4 @@ The extension passes up to 2,000 characters in a URL fragment. It can appear in 
 
 ## Running the tools
 
-Install the updated Python dependencies and migrate to `009_studio` using the [deployment guide](../DEPLOYMENT.md). The built-in courses, local quizzes, file diagrams, SQL and model training work with the local PRISM API and no provider credentials. Gemini, YouTube search and Judge0 require separate configuration. GitHub and Hugging Face discovery require network access. See the [verification report](../EVALUATION_REPORT.md) for test coverage.
+Install the updated Python dependencies and migrate to `011_pathways` using the [deployment guide](../DEPLOYMENT.md). The built-in courses, local quizzes, file diagrams, SQL and model training work with the local PRISM API and no provider credentials. Gemini, YouTube search and Judge0 require separate configuration. GitHub and Hugging Face discovery require network access. See the [verification report](../EVALUATION_REPORT.md) for test coverage.

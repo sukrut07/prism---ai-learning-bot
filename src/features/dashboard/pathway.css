@@ -1,0 +1,294 @@
+.academic .dna {
+  color-scheme: dark;
+  --ink: #eef4ff;
+  --surface: #182434;
+  --paper: #101a27;
+  background: radial-gradient(ellipse at 76% 36%, #20344b 0%, transparent 47%), #0e1724;
+  color: #eef4ff;
+  border: 1px solid #334557;
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: 12px 4%;
+  padding: clamp(18px, 3vw, 38px);
+  margin: 16px 0;
+  box-shadow: 0 12px 30px #07172921;
+  overflow-wrap: anywhere;
+}
+.dna-copy {
+  align-self: center;
+}
+.academic .dna-label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #8cf0d5;
+  font-weight: 800;
+}
+.academic .dna h2 {
+  color: #fff;
+  font-size: clamp(25px, 3vw, 42px);
+  margin: 14px 0 18px;
+  letter-spacing: -0.04em;
+}
+.dna h2 span {
+  color: #7de5c0;
+}
+.academic .dna p,
+.academic .dna label {
+  color: #d4dfef;
+  line-height: 1.5;
+  margin: 14px 0;
+  font-size: 16px;
+}
+.academic .dna label {
+  font-size: 13px;
+}
+.academic .dna select {
+  display: block;
+  background: #1d2a3e;
+  color: white;
+  border: 1px solid #536580;
+  border-radius: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+.academic .dna .dna-small,
+.dna details {
+  font-size: 13px;
+  color: #b6c5d8;
+}
+.dna-path,
+.dna-buttons {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.academic .dna button,
+.academic .dna a {
+  background: #1d2c40;
+  color: #f1f6ff;
+  border: 1px solid #485c76;
+  padding: 10px 14px;
+  font:
+    600 14px/1.3 'DM Sans Variable',
+    sans-serif;
+  border-radius: 9px;
+  box-shadow: none;
+  cursor: pointer;
+  min-width: 0;
+  white-space: normal;
+}
+.academic .dna button:hover,
+.academic .dna a:hover {
+  border-color: #93edc8;
+  transform: none;
+}
+.academic .dna .dna-primary,
+.academic .dna .dna-path button[aria-pressed='true'] {
+  background: #92f2ce;
+  color: #102624;
+  border-color: #92f2ce;
+}
+.academic .dna .dna-path button {
+  border-radius: 25px;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.dna-map {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  aspect-ratio: 1;
+  place-self: center;
+  container-type: inline-size;
+}
+.dna-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #53657b;
+  stroke-width: 0.52;
+}
+.dna-map .lit {
+  stroke: #8befce;
+  stroke-width: 1;
+}
+.academic .dna .dna-map button:hover,
+.academic .dna .dna-map button,
+.dna-center {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 23%;
+  aspect-ratio: 1;
+  padding: 0;
+  background: #182738;
+  color: #edeff8;
+  font-size: clamp(11px, 3.6cqw, 16px);
+  border: 2px solid var(--tone);
+}
+.academic .dna .dna-map button[aria-pressed='true'] {
+  outline: 3px solid #90efc7;
+  outline-offset: 4px;
+}
+.dna-map strong {
+  color: var(--tone);
+  font-size: clamp(14px, 5.4cqw, 24px);
+}
+.academic .dna .dna-center {
+  left: 50%;
+  top: 50%;
+  width: 29%;
+  --tone: #b2d1ff;
+  background: #253c5a;
+  font-size: clamp(9px, 2.8cqw, 14px);
+}
+.dna-bottom {
+  grid-column: 1/-1;
+  border-top: 1px solid #33465b;
+  padding-top: 16px;
+}
+.dna-bottom details {
+  margin-top: 16px;
+}
+.dna-check {
+  background: #172638;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.trial {
+  margin: 18px 0;
+}
+.trial > summary {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.academic .career :is(.os-form, .intel) label {
+  display: block;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.career :is(.os-form, .intel) :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 6px 0;
+}
+.career .os-form fieldset {
+  min-width: 0;
+  border: 1px solid #8d91a1;
+  margin: 16px 0;
+  border-radius: 12px;
+  padding: 12px;
+}
+.career .os-form legend {
+  font-weight: 700;
+  max-width: 100%;
+  white-space: normal;
+}
+.career .score-report {
+  padding: 20px;
+  background: #142332;
+  color: #f5f7ff;
+  border-radius: 18px;
+  margin: 16px 0;
+  color-scheme: dark;
+}
+.career .score-report progress {
+  accent-color: #65e3a1;
+  display: block;
+  margin: 4px 0 12px;
+}
+.career .intel pre,
+.repo-tree {
+  max-height: 360px;
+  overflow: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+.career .intel details {
+  margin: 14px 0;
+}
+.career .intel summary {
+  font-weight: bold;
+}
+.repo-tree ul {
+  padding-left: 1rem;
+  list-style: none;
+}
+.repo-tree button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.academic .career .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  .academic .dna {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dna-map {
+    max-width: 330px;
+  }
+  .academic .dna .dna-buttons > * {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+.academic .career .score-report :is(h3, h4, p) {
+  color: #eef6ff;
+}
+.queue-lab {
+  border-block: 1px solid #536580;
+  padding: 18px 0;
+  margin-top: 14px;
+}
+.queue-row {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+  max-width: 550px;
+}
+.queue-row code {
+  display: block;
+  color: #bdd1e7;
+  font-size: 13px;
+}
+.queue-row div {
+  display: flex;
+  gap: 5px;
+}
+.queue-row b {
+  display: grid;
+  place-items: center;
+  background: #92f2ce;
+  color: #122030;
+  width: clamp(24px, 6vw, 40px);
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.queue-row:nth-child(2) b {
+  background: #c5baff;
+}
+.academic .dna button:focus-visible {
+  outline: 3px solid #ffdd82;
+  outline-offset: 4px;
+}

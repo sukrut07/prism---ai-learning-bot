@@ -1,3 +1,4 @@
+import { visit } from './navigation';
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
@@ -15,6 +16,7 @@ test('preview, explore, practice, export, independently check and resume', async
   await page.getByLabel('Password').fill('test-prism-password');
   await button('Create account').click();
   await expect(page.getByRole('heading', { name: 'Study desk.' })).toBeVisible();
+  await visit(page, 'AI Academy');
   await page.getByRole('button', { name: /Explore sample notebook/ }).click();
   await expect(page.locator('.react-flow__node')).toHaveCount(7);
   await page.locator('.react-flow__node').filter({ hasText: 'Dijkstra' }).click();
@@ -64,6 +66,7 @@ test('Smart Start creates a private path and preserves a completed day', async (
   await page.getByLabel('Username').fill('u' + randomUUID().slice(0, 8));
   await page.getByLabel('Password').fill('test-prism-password');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await visit(page, 'Smart Start');
   await page.getByLabel('Topic or question').fill('Java');
   await page.getByLabel('Days', { exact: true }).fill('4');
   await page.getByRole('button', { name: 'Build learning path' }).click();

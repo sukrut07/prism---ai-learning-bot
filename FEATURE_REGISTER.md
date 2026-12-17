@@ -9,6 +9,19 @@
 | Partially implemented | Roadmaps have editable daily tasks. CodeLab has a single-file Monaco editor, Python AST checks and runner support. PowerPoint has editable source-derived slides and source-based text editing. Slides, media and diagrams use limited layouts. Live-provider validation requires a configured environment |
 | Planned | Semantic/vector retrieval, streamed tutoring, full academic profile and onboarding, rich canvas layout and chart editing, calibrated student mastery models, broader exam subjects, full science simulation library, Google Drive/Calendar and private GitHub OAuth, general cross-device offline reconciliation, production deployment and operational load tests |
 
+## Magic Bento dashboard
+
+[Study desk](docs/images/bento-desk.png) combines the adaptive recommendation, seven-day chart and four shortcuts. [Notebooks](docs/images/bento-library.png) shows filtered private and shared notebooks as illustrated covers. Expand Options on an owned notebook to pin, rename, duplicate or archive it. The compact list on Study desk still supports these actions.
+
+The [local React component](src/features/dashboard/MagicBento.jsx) uses four columns, 12 px gaps, 20 px corners and a 200 px minimum row height. Narrow layouts switch to two columns or one. The 300 px spotlight, border glow, click ripple and entrance animation respect reduced motion. Shortcut hints appear on hover and keyboard focus, and stay visible on touch-only screens. Stars, tilt and magnetism are off.
+
+## Guided navigation and learning evidence
+
+- All 55 sidebar destinations have individual help popovers for hover, keyboard focus and touch. The Study Desk uses actual activity totals for a patterned seven-day chart and a prerequisite recommendation beside an original CSS 3D and SVG illustration. Select a skill bar on the résumé to open its practice node.
+- Local login remains available. Optional Firebase email/password sign-up and sign-in use a server exchange and verified project tokens. Three one-click profiles provision independent private workspaces with synthetic history. Demo data is labeled on shared records. A demo link expires when its session ends.
+- Public résumé links support downloadable QR codes, live camera scanning and local decoding of uploaded photos. The scanner opens only the verification path on this installation. Basic publication covers username, passed labs and dates. The first checkbox adds earned skill coverage and eligible Code Defense data. The second adds practice gaps, unassessed topics and aggregate focus time, sessions and lesson reviews. Scores reflect exercises, never years of employment.
+- [Account tests](backend/tests/test_identity.py) and [QR workflow](tests/resume.spec.ts) cover account separation, optional disclosure and revocation. [Deployment notes](DEPLOYMENT.md#phone-verification) explain phone connectivity.
+
 ## Daily planning and productivity
 
 The signed-in Study Desk shares tasks with personal notebooks. Browse weeks, jump to overdue work, add study tasks, assignments or exams, edit dates and titles, complete, reopen or delete tasks. A daily progress bar tracks the selected date. The focus ring uses saved timer sessions and an account goal of 5–480 minutes.
@@ -33,7 +46,9 @@ The study timer separates mode and duration fields, the clock and its controls, 
 
 ## Study Desk and Academy
 
-**AI study aid** keeps its ten tools in a sticky right-hand panel alongside the question editor and notebook activity. The selected tool has a checkmark and a lime highlight. When space is limited, the same choices appear in a dropdown above the editor. Draft questions survive switches to the code editor and back during the same visit.
+The searchable **Features** sidebar lists 20 workspace views and 25 notebook features. Ten additional shortcuts open individual AI tools directly. Desktop users can collapse the panel or individual groups. At 850 pixels and below, Features opens a modal drawer with Escape dismissal. Selecting a notebook under **Notebook tools use** sets the target for notebook shortcuts. Opening a workspace view from an owned notebook keeps its ID in the URL. Shared readers retain the read-only interface.
+
+**AI study aid** keeps its ten tools in the left sidebar. On small screens the same choices also appear in a dropdown above the editor. Draft questions survive switching to the code editor and back within the study aid. The selected dashboard or notebook tool is encoded in the URL. The planner date and unsaved form contents are session UI state and can reset on reload.
 
 The Study Desk opens after sign-in. It aggregates notebook activity, due cards, assessment evidence, classroom assignments, tasks, focus sessions and recent artifacts. The searchable palette opens on Ctrl/Cmd + K. Select **+ Create notebook** below the search box to name and open a new private notebook. A search term becomes the suggested title. Cancel or Escape returns to the same search. Notebook navigation uses collapsible groups on the left.
 
@@ -56,3 +71,51 @@ The home bar offers quick find (Ctrl/Cmd + K), sample and workspace links, direc
 ## Traceability
 
 The [feature evidence matrix](submission/FEATURE_EVIDENCE.csv) maps representative workflows to files, endpoint paths, test names and known limits. Start with PUB01 for public exploration, LRN01 for compilation, COL02 for board permissions and ML02 for numerical experiments. A fixture checks a provider contract. A missing-provider test checks how the application behaves without credentials. Neither measures live response quality.
+
+## Study Desk career practice
+
+Groq tutor supports follow-up questions and mock interviews with a Groq key. Roadmap CodeLab contains six original PRISM exercises aligned with selected [Python](https://roadmap.sh/python) and [computer science](https://roadmap.sh/computer-science) topics. These are curated subsets. The app does not import roadmap.sh accounts or sync completion.
+
+Skill DNA measures the fraction of these labs passed per track. The next step prioritizes unfinished attempts, suggests interview review after two unsuccessful submissions and advances after a pass. Each skill includes a practice question with feedback. Chat, drafts and interview answers do not earn credit. Chat and drafts last for the current desk visit.
+
+A revocable link displays the username, per-track totals, passed tasks and first passing dates. The printable record verifies unproctored test results only. It cannot certify identity, authorship, employability or compliance. See [setup](DEPLOYMENT.md).
+
+## Context-aware academic tutor
+
+Open **Study Desk → Groq tutor**. Choose **My workspace** to use personal notes, the selected CodeLab track and owned notebooks. Choose a single notebook to limit retrieval to that notebook and its linked notes. **No private material** is the default. Changing context clears prior turns. Upload a syllabus or paper through notebook Sources. Lesson objectives also supply a course outline.
+
+**Preview excerpts** works without an API key. The server ranks text windows by keyword overlap and includes up to ten excerpts from notes, sources, documents, lesson objectives, review and assessment summaries, and roadmap milestones. The workspace includes CodeLab progress. Workspace search filters unrelated notebook text. A selected notebook can supply surrounding context even without an exact match. Each response retains the supplied excerpts for inspection. Select a numbered reference to read the corresponding passage. Verify claims against the original, as a model can misinterpret a source.
+
+| Mode | Interaction |
+|---|---|
+| Answer | Worked explanation with references when material is available |
+| Socratic | Hints and guiding questions |
+| Exam | Select a 2, 5 or 10 mark response |
+| Beginner | Analogies and definitions |
+| Mathematics | Stepwise calculations, units and checks |
+| Diagram | Flowcharts, mind maps and architecture diagrams rendered from validated graph data |
+| Code | Explanations, pseudocode and execution traces. Use CodeLab for actual runs |
+| Viva | One question at a time with follow-up feedback, optional browser speech and dictation |
+| Research | Compare methods and limitations from uploaded papers |
+| Revision | Key facts, formula sheets and recall prompts |
+
+## Ryze Hacks 2026
+
+**Skill DNA recovery.** A missed queue check opens a keyboard-operated queue and stack comparison. A printer scenario checks transfer. Passing the foundation and application checks in the prerequisite unlocks the next recommendation. Resetting the public trial clears the activity. See [browser checks](tests/pathway.spec.ts).
+
+**Local tutor search.** Signed-in learners can retrieve up to three cited passages from Academy readings or their own selected material. TF-IDF ranks sentences in their original language. No provider receives the query or local conversation turns from this action. Conversation and translation require Groq. See [retrieval](backend/reading.py) and [access tests](backend/tests/test_pathway.py).
+
+| Surface | Working behavior | Scope and limits |
+|---|---|---|
+| AI Academy | Existing Graph Algorithms and ML lessons plus private Python, SQL, Git and Design reading tracks | Simulations and curated media belong to the two authored templates. Other courses use text exercises |
+| Tutor | Ten modes, automatic language selection and ten explicit reply languages, owner-scoped source retrieval | Groq is required for conversation. Excerpt preview works independently. Retrieval uses keywords |
+| Roadmaps | Role goals, linked skill nodes, 21 graded items across six skills and aptitude, three difficulty bands, recovery and dated plans | Three target roles. Prerequisite routing uses two successful foundation/application checks. Plans are snapshots |
+| CodeLab | Monaco, six exercises, complexity targets, Groq hints, Python AST feedback and isolated grading | Explicit loop depth is a heuristic. No local execution or unearned runner passes |
+| Code Intelligence | Tree, import graph, selected source, static function descriptions, Python route summaries, duplicate body and unreachable statement checks, defensive hygiene suggestions, import cleanup diff, contract tests and README | Public GitHub only. Up to 4,000 paths, 12 eligible files, 40 KB per file. Large tree responses over 4 MB are rejected. JS/TS matching is lexical. Python findings are advisory. Generated tests check signatures, not full behavior |
+| Career Studio | Role-based questions, DSA and aptitude, optional résumé keyword gaps, project explanation rubric and a schedulable recovery plan | One scored question per topic per round. Communication uses four English cues. Voice interviews are a separate Groq conversation |
+| Skill DNA and passport | One point per topic check, Academy mastery milestone and completed associated lab. Role coverage averages target topics. Public links can optionally display scores and current repository defense | Defense tests recall of paths and imports from a snapshot. No proof of authorship. Sample defense stays private. Changing a repository replaces its review |
+| Generative AI Studio | Course, quizzes, flashcards, editable artifacts and mind map from pasted material or owned sources | Local English cloze checks or validated Groq draft. Up to 16,000 input characters. Verify generated content |
+| ProjectForge | Role and gap informed project, component diagram, milestones, planner handoff and reflection rubric | One active project. Reflection checks milestone completion and text cues, with no verified credit |
+| Productivity Hub | Existing calendar, focus tracking, revision, analytics and one-click plan scheduling | Scheduling creates a separate editable notebook. Later changes do not sync back |
+
+No-login trials use transient answers and never change persisted evidence. Results in the sample Academy are excluded from ordinary Study Desk metrics. The Skill DNA graph counts server-graded Academy mastery across owned, unarchived courses, deduplicated by concept within a topic.

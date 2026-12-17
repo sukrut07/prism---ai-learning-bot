@@ -2,6 +2,7 @@ import React, { lazy, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../workspace/api';
 import { updateLearning } from '../shared/study';
+import { aidLinks } from '../workspace/navigation';
 import FeaturePanel, { features } from '../workspace/FeaturePanel';
 import NotebookTools from '../workspace/NotebookTools';
 import StudyTimer from '../workspace/StudyTimer';
@@ -80,7 +81,10 @@ function useCanvas(base, refresh) {
     return () => events.close();
   }, [job, base]);
   async function queueCanvas(prompt) {
-    const result = await api(base + '/jobs', 'POST', { prompt, request_id: crypto.randomUUID() });
+    const result = await api(base + '/jobs', 'POST', {
+      prompt,
+      request_id: crypto.randomUUID(),
+    });
     sessionStorage.setItem(storageKey, result.id);
     setJob(result.id);
     setStatus('queued');
@@ -88,10 +92,13 @@ function useCanvas(base, refresh) {
   return { job, status, queueCanvas };
 }
 
-export default function NotebookPage({ id, feature, initial, client, account, open, run, busy }) {
+export default function NotebookPage({ visit, id, feature, initial, client, account, open, run, busy }) {
   const base = '/notebooks/' + id;
   const detail = useQuery({ queryKey: ['book', id], queryFn: () => api(base) });
-  const learning = useQuery({ queryKey: ['learning', id], queryFn: () => api(base + '/learning') });
+  const learning = useQuery({
+    queryKey: ['learning', id],
+    queryFn: () => api(base + '/learning'),
+  });
   const { job, status, queueCanvas } = useCanvas(base, detail.refetch);
   const book = detail.data,
     state = learning.data;
@@ -110,12 +117,8 @@ export default function NotebookPage({ id, feature, initial, client, account, op
       </p>
     );
   if (!book || !state) return <p>Opening notebook…</p>;
-  const active =
-    Object.hasOwn(features, feature) && (feature !== 'learn' || state.path)
-      ? feature
-      : state.path
-        ? 'learn'
-        : 'aid';
+  const aid = Object.hasOwn(aidLinks, feature);
+  const active = aid ? 'aid' : Object.hasOwn(features, feature) ? feature : state.path ? 'learn' : 'aid';
   const go = (key, options) => open(id, key, options);
   function act(action) {
     return run(async () => {
@@ -146,23 +149,33 @@ export default function NotebookPage({ id, feature, initial, client, account, op
     });
   return (
     <>
-      <div className="desk-title notebook-heading">
-        <div>
-          <p>{state.demo ? 'Starter Academy / Sample' : 'Notebook'}</p>
-          <h1>{book.title}</h1>
-        </div>
-        <MembersButton book={book} />
-      </div>
-      {status && (
-        <p role="status">
-          Smart Canvas · {status}{' '}
-          {job && <button onClick={() => run(() => api(base + '/jobs/' + job, 'DELETE'))}>Cancel</button>}
-        </p>
-      )}
-      <div className="feature-layout">
-        <FeaturePanel active={active} path={state.path} onSelect={go} />
+      <div className="feature-layout workspace-layout">
+        <FeaturePanel active={aid ? feature : active} onSelect={go} notebook visit={visit} busy={busy} />
         <div className="dashboard-stream">
-          {active === 'learn' && (
+          <div className="desk-title notebook-heading">
+            <div>
+              <p>{state.demo ? 'Starter Academy / Sample' : 'Notebook'}</p>
+              <h1>{book.title}</h1>
+            </div>
+            <MembersButton book={book} />
+          </div>
+          {status && (
+            <p role="status">
+              Smart Canvas · {status}{' '}
+              {job && <button onClick={() => run(() => api(base + '/jobs/' + job, 'DELETE'))}>Cancel</button>}
+            </p>
+          )}
+          {active === 'learn' && !state.path && (
+            <section className="desk-panel">
+              <h2>Learning path</h2>
+              <p>This notebook has no lessons yet. Build a new course or open an Academy notebook.</p>
+              <div className="actions">
+                <button onClick={() => go('compiler')}>Compile a course</button>
+                <button onClick={() => visit('academy')}>Browse Academy</button>
+              </div>
+            </section>
+          )}
+          {active === 'learn' && state.path && (
             <Academy
               {...{ state, book, act, go, base, initial, busy }}
               run={mutate}
@@ -176,7 +189,10 @@ export default function NotebookPage({ id, feature, initial, client, account, op
                 e.preventDefault();
                 const goal = new FormData(e.target).get('goal');
                 mutate(async () => {
-                  const next = await api(base + '/replan', 'POST', { goal, revision: state.revision });
+                  const next = await api(base + '/replan', 'POST', {
+                    goal,
+                    revision: state.revision,
+                  });
                   client.setQueryData(['learning', id], next);
                 });
               }}
@@ -195,15 +211,42 @@ export default function NotebookPage({ id, feature, initial, client, account, op
           {active === 'timer' && <StudyTimer account={account.name} state={state} act={act} />}
           {active === 'notes' && <Notetaker book={id} initial={initial} />}
           {active === 'classrooms' && <Classrooms />}
-          {Object.hasOwn(studioTools, active) && <Studio {...{active,id,base,book,open,client,act,initial,state,go,busy}} />}
-          {!Object.hasOwn(studioTools, active) && !['learn', 'planner', 'timer', 'notes', 'classrooms'].includes(active) && (
-            <NotebookTools
-              key={active}
-              {...{ active, book, base, busy, initial, queueCanvas, state, act, go }}
-              job={job ? { book: id } : null}
-              run={mutate}
+          {Object.hasOwn(studioTools, active) && (
+            <Studio
+              {...{
+                active,
+                id,
+                base,
+                book,
+                open,
+                client,
+                act,
+                initial,
+                state,
+                go,
+                busy,
+              }}
             />
           )}
+          {!Object.hasOwn(studioTools, active) &&
+            !['learn', 'planner', 'timer', 'notes', 'classrooms'].includes(active) && (
+              <NotebookTools
+                key={active}
+                {...{
+                  active,
+                  book,
+                  base,
+                  busy,
+                  initial: aid ? { ...initial, mode: feature.slice(4) } : initial,
+                  queueCanvas,
+                  state,
+                  act,
+                  go,
+                }}
+                job={job ? { book: id } : null}
+                run={mutate}
+              />
+            )}
         </div>
       </div>
     </>

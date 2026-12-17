@@ -1,0 +1,61 @@
+.resume-code,
+.scan-resume {
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.resume-code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  background: repeating-linear-gradient(135deg, #aa92ff16 0 5px, transparent 5px 11px);
+}
+.resume-code svg {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.resume-code > div {
+  flex: 1 1 220px;
+}
+.scan-resume summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+.scan-resume svg {
+  vertical-align: middle;
+}
+.scan-resume video {
+  max-width: 100%;
+  max-height: 300px;
+  margin-top: 12px;
+}
+.scan-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.scan-actions > button,
+.scan-actions > label {
+  position: relative;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 10px;
+  cursor: pointer;
+}
+.scan-actions input[type='file'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  max-width: 100%;
+  height: 100%;
+}
+.scan-actions label:focus-within {
+  outline: 3px solid #896adb;
+}

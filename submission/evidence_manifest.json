@@ -32,8 +32,33 @@
     },
     {
       "path": "submission/FEATURE_EVIDENCE.csv",
-      "sha256": "081e4cd89977b3607d1ffc54dac3d10366d934c36684aaabdc7819dbf9877ab2",
-      "bytes": 12753
+      "bytes": 15374,
+      "sha256": "9c4ab45b9f8d2ff757cabc606770ded20a17e1c7d632b612c8d2b23fd8b6daf3"
+    },
+    {
+      "path": "evidence/ryze-report.png",
+      "bytes": 74227,
+      "sha256": "e1b120be38d242076553c98f3089611240081d19a9946772904470771f41e5e8"
+    },
+    {
+      "path": "evidence/ryze-review.png",
+      "bytes": 152103,
+      "sha256": "fadc8ae1a14d2f9424dc053ee503343104485f21b5c206cf984a37effabbb2ad"
+    },
+    {
+      "path": "evidence/ryze-skill-dna.png",
+      "bytes": 251753,
+      "sha256": "fc651240807ed6553e7d0bffa44f92ecf1f9f7ddc5fd82a8d1656494502d9e9e"
+    },
+    {
+      "path": "evidence/PRISM-Ryze.mp4",
+      "bytes": 4474039,
+      "sha256": "9f95c7705c481048a2c9f35cb183720b7b95e443507a5e079fc907c2e80693b0"
+    },
+    {
+      "path": "evidence/PRISM-Ryze.srt",
+      "bytes": 2275,
+      "sha256": "b94f4177275dee44e116ec8891ea3dbad5f57b66a031833b0b801b0afee93cae"
     }
   ]
 }

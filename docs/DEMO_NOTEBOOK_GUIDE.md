@@ -1,6 +1,6 @@
 # Starter Academy walkthrough
 
-Open **Explore sample notebook** on the public home page. The preview supports the learning tree, reading, code examples, curated resources and simulations. Sign in, select **Explore sample notebook** on the Study Desk, then use **Make private copy** to start a personal record. The sample has its own reset control. The public preview saves no activity.
+Open **Explore sample notebook** on the public home page. The preview supports the learning tree, reading, code examples, curated resources and simulations. Sign in, select **AI Academy → Explore sample notebook** on the Study Desk, then use **Make private copy** to start a personal record. The sample has its own reset control. The public preview saves no activity.
 
 1. Search the learning tree for Dijkstra or select it in list view. Inspect the prerequisites in Learning GPS.
 2. Read the worked example. Mark the lesson reviewed. In Videos, open the ByteQuest explanation. The external link provides another way to play the video.

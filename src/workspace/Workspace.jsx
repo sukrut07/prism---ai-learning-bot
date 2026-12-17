@@ -5,6 +5,7 @@ import { Bell, Search } from 'lucide-react';
 import { ThemeSwitch } from '../shared/Theme';
 import { api } from './api';
 import { loadDashboard } from '../shared/study';
+import { dashboards } from './navigation';
 import DeskBackdrop from './DeskBackdrop';
 import { SharedNotebook } from './NotebookSharing';
 import NotebookPicker from './NotebookPicker';
@@ -33,7 +34,13 @@ export default function Workspace() {
   const [client] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, staleTime: 15000 } },
+        defaultOptions: {
+          queries: {
+            retry: false,
+            refetchOnWindowFocus: false,
+            staleTime: 15000,
+          },
+        },
       }),
   );
   return (
@@ -45,24 +52,44 @@ export default function Workspace() {
   );
 }
 
-function Notifications({account,open}) {
-  const [visible,setVisible]=useState(false);
-  const {data,error}=useQuery({
-    queryKey:['dashboard',account.name,0],queryFn:()=>loadDashboard(0),enabled:visible
+function Notifications({ account, open }) {
+  const [visible, setVisible] = useState(false);
+  const { data, error } = useQuery({
+    queryKey: ['dashboard', account.name, 0],
+    queryFn: () => loadDashboard(0),
+    enabled: visible,
   });
-  return <details className="notifications" onToggle={e=>setVisible(e.currentTarget.open)}>
-    <summary aria-label="Notifications"><Bell size={18}/></summary>
-    <div className="desk-panel">
-      <strong>Updates</strong>
-      {error&&<p role="alert">{error.message}</p>}
-      {visible&&data&&<>
-        {data.alerts.map((a,i)=><button key={i} onClick={()=>open(a.book,'activity')}>Smart Canvas · {a.error||a.state}</button>)}
-        {data.assignments.map(a=><p key={a.id}>{a.title} · {a.due}</p>)}
-        {data.queue.map((q,i)=><button key={i} onClick={()=>open(q.book,q.feature||(q.concept?'learn':'planner'),q)}>{q.kind} · {q.title}</button>)}
-        {!data.alerts.length&&!data.queue.length&&!data.assignments.length&&<p>All caught up.</p>}
-      </>}
-    </div>
-  </details>;
+  return (
+    <details className="notifications" onToggle={(e) => setVisible(e.currentTarget.open)}>
+      <summary aria-label="Notifications">
+        <Bell size={18} />
+      </summary>
+      <div className="desk-panel">
+        <strong>Updates</strong>
+        {error && <p role="alert">{error.message}</p>}
+        {visible && data && (
+          <>
+            {data.alerts.map((a, i) => (
+              <button key={i} onClick={() => open(a.book, 'activity')}>
+                Smart Canvas · {a.error || a.state}
+              </button>
+            ))}
+            {data.assignments.map((a) => (
+              <p key={a.id}>
+                {a.title} · {a.due}
+              </p>
+            ))}
+            {data.queue.map((q, i) => (
+              <button key={i} onClick={() => open(q.book, q.feature || (q.concept ? 'learn' : 'planner'), q)}>
+                {q.kind} · {q.title}
+              </button>
+            ))}
+            {!data.alerts.length && !data.queue.length && !data.assignments.length && <p>All caught up.</p>}
+          </>
+        )}
+      </div>
+    </details>
+  );
 }
 
 function Shell({ client }) {
@@ -82,7 +109,10 @@ function Shell({ client }) {
     setError('');
     if (invite) navigate(location.pathname + location.search, { replace: true });
   }
-  const { data: account, error: authError } = useQuery({ queryKey: ['me'], queryFn: () => api('/me') });
+  const { data: account, error: authError } = useQuery({
+    queryKey: ['me'],
+    queryFn: () => api('/me'),
+  });
   useEffect(() => {
     if (!account) return;
     let date = new Date().toDateString();
@@ -106,7 +136,13 @@ function Shell({ client }) {
     enabled: !!account && showPicker,
   });
   useEffect(() => {
-    if (authError?.status === 401) navigate('/login', { replace: true, state:{returnTo:location.pathname+location.search+location.hash} });
+    if (authError?.status === 401)
+      navigate('/login', {
+        replace: true,
+        state: {
+          returnTo: location.pathname + location.search + location.hash,
+        },
+      });
     const key = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -119,16 +155,22 @@ function Shell({ client }) {
   }, [authError, navigate, location, showPicker]);
   function open(book, feature, initial = {}) {
     if (book !== id) {
-      client.invalidateQueries({ queryKey: ['book', book],refetchType:'none' });
-      client.invalidateQueries({ queryKey: ['learning', book],refetchType:'none' });
+      client.invalidateQueries({
+        queryKey: ['book', book],
+        refetchType: 'none',
+      });
+      client.invalidateQueries({
+        queryKey: ['learning', book],
+        refetchType: 'none',
+      });
     }
-    client.invalidateQueries({ queryKey: ['books'],refetchType:'none' });
+    client.invalidateQueries({ queryKey: ['books'], refetchType: 'none' });
     client.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'none' });
     setPalette(false);
     setError('');
     const next = new URLSearchParams({ book });
-    if(initial.key)next.set('entry',initial.key)
-    if(initial.tab==='Document')next.set('passage',initial.position||'0')
+    if (initial.key) next.set('entry', initial.key);
+    if (initial.tab === 'Document') next.set('passage', initial.position || '0');
     if (feature) next.set('feature', feature);
     navigate('/workspace?' + next, { state: initial, replace: !!invite });
     window.scrollTo(0, 0);
@@ -146,7 +188,32 @@ function Shell({ client }) {
     }
   }
   const personal = async (feature) => open((await api('/notebooks/default', 'POST')).id, feature);
-  const props = { account, open, busy, run, client, picker: () => setPalette(true) };
+  const requested =
+    params.get('view') || { '#smart-start': 'start', '#productivity-hub': 'daily' }[location.hash];
+  const view = Object.hasOwn(dashboards, requested) ? requested : 'home';
+  const context = id && !shared ? id : params.get('context') || '';
+  function visit(page, selected = context, replace = false) {
+    const next = new URLSearchParams();
+    if (page !== 'home') next.set('view', page);
+    if (selected) next.set('context', selected);
+    setError('');
+    navigate('/workspace' + (next.size ? '?' + next : ''), { replace });
+  }
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('.desk.unified main')?.focus({ preventScroll: true });
+  }, [location.pathname, location.search]);
+  const props = {
+    view,
+    visit,
+    context,
+    account,
+    open,
+    busy,
+    run,
+    client,
+    picker: () => setPalette(true),
+  };
   return (
     <div className="academic feature-dashboard">
       <DeskBackdrop />
@@ -157,7 +224,7 @@ function Shell({ client }) {
         </Link>
         {id && (
           <Link
-            to="/workspace"
+            to={context ? '/workspace?context=' + encodeURIComponent(context) : '/workspace'}
             onClick={() => {
               setError('');
               client.invalidateQueries({ queryKey: ['dashboard'] });
@@ -166,7 +233,7 @@ function Shell({ client }) {
             Study desk
           </Link>
         )}
-        {account&&<Notifications account={account} open={open}/>}
+        {account && <Notifications account={account} open={open} />}
         <button onClick={props.picker}>
           <Search size={16} /> {id ? 'Switch notebook' : 'Find'} ⌘K
         </button>
@@ -198,11 +265,11 @@ function Shell({ client }) {
           error={error || library.error?.message}
           onResult={open}
           onSelect={(book) => open(book.id, book.shared ? 'shared' : undefined)}
-          onJoin={async code => {
+          onJoin={async (code) => {
             const result = await api('/notebooks/join', 'POST', { code });
             open(result.id, result.shared ? 'shared' : undefined);
           }}
-          onTool={(feature) => (id && !shared ? open(id, feature) : run(() => personal(feature)))}
+          onTool={(feature) => (context ? open(context, feature) : run(() => personal(feature)))}
           onCreate={(title, demo) =>
             run(async () => {
               const b = await api('/notebooks' + (demo ? '/demo' : ''), 'POST', demo ? undefined : { title });
@@ -214,7 +281,7 @@ function Shell({ client }) {
         />
       )}
       <div className="desk unified">
-        <main aria-busy={busy}>
+        <main tabIndex={-1} aria-busy={busy}>
           {(error || authError) && (
             <p className="notice" role="alert">
               {error || authError.message} <button onClick={() => window.location.reload()}>Reload</button>
@@ -223,13 +290,21 @@ function Shell({ client }) {
           {busy && <p role="status">Processing…</p>}
           <Suspense fallback={<p>Opening notebook…</p>}>
             {account &&
-              (id && shared ? <SharedNotebook id={id} key={id} /> : id ? (
+              (id && shared ? (
+                <SharedNotebook id={id} key={id} />
+              ) : id ? (
                 <NotebookPage
                   key={id}
                   {...props}
                   id={id}
                   feature={params.get('feature') || legacy.studio}
-                  initial={location.state || {key:params.get('entry'),position:params.get('passage'),tab:params.has('passage')?'Document':undefined}}
+                  initial={
+                    location.state || {
+                      key: params.get('entry'),
+                      position: params.get('passage'),
+                      tab: params.has('passage') ? 'Document' : undefined,
+                    }
+                  }
                 />
               ) : (
                 <DashboardPage {...props} />

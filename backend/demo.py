@@ -24,6 +24,9 @@ def preview():
 
 @router.post("/demo")
 def demo(template: str="graphs", user=Depends(current), db=Depends(database)):
+    return provision(template,user,db)
+
+def provision(template,user,db,commit=True):
     academy = templates.get(template)
     if not academy:
         raise HTTPException(404, "Template not found.")
@@ -36,8 +39,11 @@ def demo(template: str="graphs", user=Depends(current), db=Depends(database)):
         if academy.id == "graphs":
             original_pdf(db, book)
         initialize(db, book, {"path": seed(db, book, academy), "demo": True})
-        db.commit()
+        if commit:
+            db.commit()
     except IntegrityError:
+        if not commit:
+            raise
         db.rollback()
         if not db.scalar(select(study.c.book).join(books).where(study.c.book == book, books.c.owner == user["id"])):
             raise

@@ -1,0 +1,119 @@
+main.auth.sign-in {
+  max-width: 1080px;
+  width: 94%;
+  margin: auto;
+  padding: 4vh 1vw;
+}
+.login-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 26px;
+  margin: 28px 0;
+  align-items: start;
+}
+.sign-in .panel,
+.demo-panel {
+  margin: 0;
+  padding: clamp(18px, 3vw, 40px);
+  border: 2px solid;
+  border-radius: 18px;
+  box-shadow: 5px 5px;
+}
+.sign-in .panel h1 {
+  font-size: clamp(28px, 3.6vw, 45px);
+  margin: 0;
+}
+.sign-in fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.sign-in fieldset label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.sign-in fieldset input {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.demo-panel {
+  background:
+    radial-gradient(#8567bd33 1.2px, transparent 1.2px) 0 0/12px 12px,
+    #e3dafd;
+  color: #19191b;
+  box-shadow: 5px 5px var(--ink);
+}
+.demo-panel h2 {
+  margin: 14px 0 0;
+  font-size: 24px;
+}
+.provider-switch,
+.demo-person {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.provider-switch button,
+.demo-person {
+  color: inherit;
+  background: transparent;
+  border: 1px solid;
+  padding: 10px 15px;
+  border-radius: 10px;
+}
+.provider-switch button[aria-pressed='true'] {
+  background: #dcfa72;
+  color: #19191b;
+}
+.demo-person {
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  background: #fffdf8;
+}
+.demo-person:hover {
+  box-shadow: 3px 3px;
+}
+.demo-person span {
+  display: grid;
+  place-items: center;
+  background: #dafa6b;
+  border-radius: 50%;
+  border: 1px solid;
+  font: 700 17px var(--display);
+  width: 40px;
+  height: 40px;
+}
+.demo-person:nth-of-type(2) span {
+  background: #ffd18b;
+}
+.demo-person:nth-of-type(3) span {
+  background: #a9e7fa;
+}
+.demo-person small {
+  display: block;
+  font-weight: 500;
+}
+.demo-person svg {
+  margin-left: auto;
+}
+.demo-panel .scan-resume {
+  background: #fffdf8;
+  margin-bottom: 0;
+  --paper: #fffdf8;
+}
+@media (max-width: 740px) {
+  .login-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,121 @@
+1
+00:00:00,686 --> 00:00:04,941
+Imagine studying for an interview. You
+finish a lesson, but you still
+
+2
+00:00:04,941 --> 00:00:06,764
+confuse a stack with a queue.
+
+3
+00:00:08,067 --> 00:00:12,322
+PRISM helps students find that gap,
+practise it, and show what
+
+4
+00:00:12,322 --> 00:00:15,226
+changed. Try Skill DNA without an
+account.
+
+5
+00:00:16,065 --> 00:00:20,465
+Which structure removes the oldest item
+first? Let us try stack.
+
+6
+00:00:21,329 --> 00:00:25,954
+The same three requests enter both
+lines. The queue serves A first.
+
+7
+00:00:25,954 --> 00:00:28,675
+The stack serves C, the newest request.
+
+8
+00:00:29,525 --> 00:00:34,504
+Now try a different problem. If A has
+printed, B is next, even when a
+
+9
+00:00:34,504 --> 00:00:35,927
+fourth job arrives.
+
+10
+00:00:36,785 --> 00:00:40,887
+The server checks the answer and
+advances to graph traversal. The
+
+11
+00:00:40,887 --> 00:00:44,491
+percentage measures practice coverage,
+not job readiness.
+
+12
+00:00:46,518 --> 00:00:51,123
+In a private study desk, I can choose a
+target role and save progress.
+
+13
+00:00:52,297 --> 00:00:56,407
+I want to understand shortest paths. I
+can choose a single notebook
+
+14
+00:00:56,407 --> 00:01:00,094
+and inspect the evidence before sending
+anything to a model.
+
+15
+00:01:01,266 --> 00:01:05,729
+Here I use local search. It ranks
+sentences from my reading, with a
+
+16
+00:01:05,729 --> 00:01:09,142
+reference I can open. No paid model
+call is needed.
+
+17
+00:01:10,291 --> 00:01:14,390
+Can I apply what I learned? Code
+Intelligence maps the imports in a
+
+18
+00:01:14,390 --> 00:01:16,440
+project without running its code.
+
+19
+00:01:17,548 --> 00:01:21,926
+Code Defense asks about these exact
+files. I can check where functions
+
+20
+00:01:21,926 --> 00:01:24,393
+live and see which answers need review.
+
+21
+00:01:25,530 --> 00:01:30,074
+ProjectForge takes the recommended
+skill and turns it into a project.
+
+22
+00:01:30,074 --> 00:01:31,957
+I will use campus transport.
+
+23
+00:01:32,807 --> 00:01:36,856
+Once a milestone is done, I can
+schedule the remaining work in my
+
+24
+00:01:36,856 --> 00:01:37,776
+study planner.
+
+25
+00:01:38,871 --> 00:01:42,940
+From a wrong answer to a plan for
+tomorrow. PRISM gives students a
+
+26
+00:01:42,940 --> 00:01:44,641
+next step they can explain.

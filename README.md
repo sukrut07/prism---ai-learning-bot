@@ -6,6 +6,27 @@
 
 [Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Study tools](docs/STUDY_TOOLS.md) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
 
+## Ryze Hacks 2026 · Learning and Career Development OS
+
+[Watch the 1m 45s walkthrough](evidence/PRISM-Ryze.mp4) · [Captions](evidence/PRISM-Ryze.srt) · [Rubric and evidence](submission/JUDGING_CRITERIA_MATRIX.md) · [Devpost draft](submission/DEVPOST.md)
+
+**Try the [no-login demo](http://127.0.0.1:5173/sample)** after [starting PRISM](#run-locally). Expand **Try Skill DNA**, select DSA and answer “Stack” to the first question. Select **Serve next** to compare the queue and stack. Try the printer question with B. Alternatively, follow the Python prerequisite recommendation and pass two checks to return to DSA. Refresh to reset this public session.
+
+![Skill DNA dashboard showing an initial Python result and a role-specific recommendation](evidence/ryze-skill-dna.png)
+
+### A five-minute evaluation
+
+1. Create a local account at [Study Desk](http://127.0.0.1:5173/workspace). Select **Skill DNA & pathways** in Features. Select a target role, complete a skill check and reload. Inspect the score breakdown. Use the moon button for dark mode.
+2. Open **AI Academy** from DSA or ML for interactive lessons, videos, simulations and independent checks. Other nodes open reading courses. **Schedule pathway** adds dated study tasks to a new notebook. Use the productivity hub for planning, focus and review.
+3. In **Groq tutor**, choose a notebook and preview excerpts before sending. Choose **Search locally** for cited passages without a key. With Groq configured, try Socratic mode or a different reply language. **Roadmap CodeLab** offers staged challenges, offline hints and Python diagnostics. A configured Judge0 runner is required to earn lab credit.
+4. Open **Code Intelligence → Try sample project**. Inspect the import graph, proposed changes and generated tests. Submit Code Defense. A public GitHub repository can replace the sample. [View the review capture](evidence/ryze-review.png).
+5. Open **Career Studio**, answer a round and explain a project. Schedule its recovery plan. [Inspect a scored round](evidence/ryze-report.png). **ProjectForge** creates a skill-specific brief and architecture. Check a milestone and schedule the remaining steps.
+6. In **Generative AI Studio**, paste two substantial paragraphs or select a source notebook. Generate a course with checks, a mind map, notes and slides. Open **Skill DNA & résumé** to create a revocable link. Publishing additional scores and repository defense requires a separate opt-in.
+
+The graph measures coverage of specific exercises. It makes no prediction about employability. The public demo supports diagnostics and graph lessons. Personal records, GitHub imports, projects and sharing require an account.
+
+[Adaptive architecture](ARCHITECTURE.md#ryze-hacks-learning-loop) · [Feature boundaries](FEATURE_REGISTER.md#ryze-hacks-2026) · [Verification](EVALUATION_REPORT.md) · [AI disclosure](submission/AI_ASSISTANCE.md) · [Deployment](DEPLOYMENT.md)
+
 ![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
 
 Use the **sun and moon** to change themes and the **grid** button to hide or restore the landing grid. Press **⌘ K** or **Ctrl K** on the home page to find a destination. Try typing “flashcards” and pressing Enter. In the signed-in workspace, the same shortcut searches notebooks.
@@ -17,12 +38,12 @@ Start with the [timed demo](submission/DEMO_GUIDE.md) or [reviewer overview](sub
 | What to inspect | Where to look |
 | --- | --- |
 | Reproduce the path change from 4 to 3 | [Graph walkthrough](#can-two-edges-cost-less-than-one) and [simulation code](src/simulations/graph.ts) |
-| Match a claim to a test | [35-row evidence index](submission/FEATURE_EVIDENCE.csv) and [review questions](submission/JUDGING_CRITERIA_MATRIX.md) |
+| Match a claim to a test | [43-row evidence index](submission/FEATURE_EVIDENCE.csv) and [review questions](submission/JUDGING_CRITERIA_MATRIX.md) |
 | Inspect an actual export | [Eight-slide PowerPoint](evidence/sample_outputs/graph-algorithms.pptx) |
 | Understand the AI and its limits | [Model card](ML_MODEL_CARD.md), [data sources](DATASET_CARD.md) and [tool registry](TOOL_REGISTRY.md) |
 | Prepare the submission | [Checklist](submission/SUBMISSION_CHECKLIST.md), [assistance disclosure](submission/AI_ASSISTANCE.md) and [machine-readable overview](submission/submission.json) |
 
-The demo runs locally without provider keys. The repository records no verified public deployment URL or demo video. See [implementation status](IMPLEMENTATION_STATUS.md) for dependencies and outstanding checks.
+The demo runs locally without provider keys. The recording is local. Public video hosting and deployment remain unverified. See [implementation status](IMPLEMENTATION_STATUS.md) for dependencies and outstanding checks.
 
 ## Why PRISM stands out
 
@@ -52,17 +73,33 @@ After [local setup](#run-locally), open the [public Graph Algorithms notebook](h
 
 ### Turn the preview into a study plan
 
-Open the [Study Desk](http://127.0.0.1:5173/workspace), create an account, choose **Explore sample notebook**, then select **Make private copy**. The copy starts with its own history. In a lesson, select text to make a note, use **Practice** for a guided question, then try **Check** independently.
+Open the [Study Desk](http://127.0.0.1:5173/workspace), create an account, choose **AI Academy → Explore sample notebook**, then select **Make private copy**. The copy starts with its own history. In a lesson, select text to make a note, use **Practice** for a guided question, then try **Check** independently.
 
 Two consecutive correct independent checks satisfy the lesson criterion. A missed Dijkstra check can send you to **Weighted paths** or **Priority queues and min-heaps**. Passing that prerequisite leads back to a different question in the original lesson. Refresh to verify that saved progress resumes.
 
 See the [Academy walkthrough](docs/DEMO_NOTEBOOK_GUIDE.md) for the eight-slide deck, programming exercises and revision schedule.
 
+## Try the dashboard and phone résumé
+
+At [Sign in](http://127.0.0.1:5173/login) choose Maya for machine learning, Leo for backend development or Ira for analytics. Each opens a fresh, isolated demo with clearly labeled sample activity. Use a regular account to return to saved work after signing out. [Firebase setup](DEPLOYMENT.md#firebase-and-demos) is optional.
+
+Hover over an **ⓘ** beside a feature, tab to it or tap it to see its purpose and a first step. Select a bar to inspect that day’s activity. **Open skill map** takes you to the recommended practice. Animated chart fills and the rotating study sculpture respect reduced motion.
+
+![Demo study desk with a tool hint, next exercise and patterned activity chart](docs/images/insight-full.png)
+
+In [Skill DNA & résumé](http://127.0.0.1:5173/workspace?view=passport), choose what evidence to include, then **Create verification link**. Scan the QR with a phone camera or use **Scan a résumé** on the login screen to read a QR photo. The [phone layout](docs/images/insight-phone.png) separates logged study time from assessed skill coverage. [Configure a reachable address](DEPLOYMENT.md#phone-verification) before distributing a code. **Revoke link** invalidates both the code and URL.
+
+## Find a workspace feature
+
+Open **Features** on the left to search the workspace and notebook tools. On phones, tap **Features** to open the same menu. Choose a notebook in **Notebook tools use** before launching a tool, or leave it on your personal study desk. From a notebook, the same sidebar puts its tools first. Bookmark a dashboard or notebook feature to reopen it after signing in.
+
+![Study desk with a searchable navigation sidebar and links to dedicated dashboards](docs/images/workspace-sidebar.png)
+
 ## Plan your day
 
-Open the signed-in [Study Desk](http://127.0.0.1:5173/workspace). Pick a day, select **Add task** and choose a notebook. Try adding “Trace Dijkstra’s algorithm from vertex B” as a study task. Check it off and switch the chart to **Tasks**. The planner shows work by due date, while the chart credits the day you finished it.
+Open the signed-in [Study Desk](http://127.0.0.1:5173/workspace). Choose **Daily planner** under **Productivity**. Pick a day, select **Add task** and choose a notebook. Try adding “Trace Dijkstra’s algorithm from vertex B” as a study task. Check it off, open **Activity trends** and switch the chart to **Tasks**. The planner shows work by due date, while the chart credits the day you finished it.
 
-![Study Desk showing a week of tasks, productivity chart, daily focus goal, study heatmap and badge progress](docs/images/daily.png)
+[Daily planner](http://127.0.0.1:5173/workspace?view=daily) · [Activity trends](http://127.0.0.1:5173/workspace?view=analytics) · [Daily focus](http://127.0.0.1:5173/workspace?view=focus) · [Study heatmap](http://127.0.0.1:5173/workspace?view=heatmap) · [Badges](http://127.0.0.1:5173/workspace?view=badges)
 
 - **Explore your history.** Compare activity, focus time or completed tasks across 7, 14 or 30 days. Select a bar, a focus point or a square on the 13-week heatmap to revisit that date. Arrow keys move between heatmap days and Enter opens the selected plan.
 - **Set a focus goal.** Edit the 50-minute target, then open the timer. Saved focus and stopwatch sessions fill the ring. Breaks do not count.
@@ -145,6 +182,7 @@ Use [.env.example](.env.example) as a reference. Supply server settings through 
 
 | Capability | Requirements |
 | --- | --- |
+| Groq tutor, mock interviews and opt-in project and course drafts | Set `GROQ_API_KEY` in the local `.env` and restart FastAPI. The model is configurable with `GROQ_MODEL`. |
 | Gemini explanations, planning and generation | `GEMINI_API_KEY` and `GEMINI_MODEL` |
 | Live YouTube discovery | `YOUTUBE_API_KEY`. Curated playback also needs network access. |
 | Program execution | Separately isolated Judge0 service with `CODE_RUNNER_URL` and optional `CODE_RUNNER_TOKEN`. The editor can open without execution. |

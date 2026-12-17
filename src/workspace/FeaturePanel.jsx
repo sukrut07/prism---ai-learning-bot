@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { studioTools } from '../features/studio/catalog';
+
+import { dashboards, aidLinks, icons, notebookGroups, workspaceGroups } from './navigation';
+import { PanelLeft, Search, X } from 'lucide-react';
+import './sidebar.css';
+import ToolHelp from './ToolHelp';
 
 export const features = {
   ...studioTools,
@@ -20,46 +25,146 @@ export const features = {
   activity: 'Notebook activity',
 };
 
-export default function FeaturePanel({ active, onSelect, path }) {
-  const [open, setOpen] = useState(() => !matchMedia('(max-width:760px)').matches);
-  return (
-    <div className="feature-panel">
-      <button
-        className="feature-toggle"
-        type="button"
-        aria-controls="feature-list"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        Features <span aria-hidden="true">{open ? '−' : '+'}</span>
-      </button>
-      <nav id="feature-list" aria-label="Dashboard features" hidden={!open}>
-        {Object.entries({
-          Learning: ['learn', 'aid', 'practice', 'revision', 'roadmap'],
-          'Study tools': Object.keys(studioTools),
-          Library: ['sources', 'pdf', 'studio', 'activity'],
-          Productivity: ['planner', 'notes', 'timer', 'classrooms', 'recall'],
-        }).map(([name, keys]) => (
-          <details key={name} open>
+export default function FeaturePanel({
+  active,
+  onSelect,
+  visit,
+  notebook,
+  books,
+  context,
+  setContext,
+  busy,
+}) {
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 850px)').matches);
+  const [collapsed, collapse] = useState(false);
+  const [search, filter] = useState('');
+  const dialog = useRef(null);
+  const current = useRef(null);
+  const [shown, show] = useState(false);
+  useEffect(() => {
+    const media = matchMedia('(max-width: 850px)');
+    function update() {
+      setMobile(media.matches);
+      show(false);
+    }
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (mobile && !shown) return;
+    const item = current.current;
+    if (item && !search) {
+      item.closest('details').open = true;
+      const list = item.closest('nav');
+      const box = item.getBoundingClientRect();
+      if (box.bottom > list.getBoundingClientRect().bottom || box.top < list.getBoundingClientRect().top)
+        list.scrollTop += box.top - list.getBoundingClientRect().top - 70;
+    }
+  }, [active, mobile, shown, collapsed, search]);
+  function openDrawer() {
+    dialog.current.showModal();
+    show(true);
+  }
+  function closeDrawer() {
+    dialog.current?.close();
+    show(false);
+  }
+  function choose(key) {
+    filter('');
+    closeDrawer();
+    if (Object.hasOwn(dashboards, key)) visit(key);
+    else onSelect(key);
+  }
+  const groups = notebook
+    ? { ...notebookGroups, ...workspaceGroups }
+    : { ...workspaceGroups, ...notebookGroups };
+  const matches = Object.entries(groups)
+    .map(([name, keys]) => [
+      name,
+      keys.filter((key) =>
+        (dashboards[key]?.[0] || aidLinks[key]?.[0] || features[key])
+          .toLowerCase()
+          .includes(search.trim().toLowerCase()),
+      ),
+    ])
+    .filter(([, keys]) => keys.length);
+  const content = (
+    <>
+      <div className="rail-search">
+        <Search size={16} />
+        <input
+          type="search"
+          aria-label="Find a feature"
+          placeholder="Find a feature"
+          value={search}
+          onChange={(e) => filter(e.target.value)}
+        />
+      </div>
+      {!notebook && books && (
+        <label className="rail-book">
+          Notebook tools use
+          <select value={context} onChange={(e) => setContext(e.target.value)}>
+            <option value="">Personal study desk</option>
+            {books.map((book) => (
+              <option key={book.id} value={book.id}>
+                {book.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <nav id="feature-list" aria-label="Dashboard features">
+        {!matches.length && <p>No features found.</p>}
+        {matches.map(([name, keys]) => (
+          <details key={name + !!search} open aria-label={name}>
             <summary>{name}</summary>
-            {keys
-              .filter((k) => k !== 'learn' || path)
-              .map((key) => (
-                <button
-                  type="button"
-                  key={key}
-                  aria-pressed={active === key}
-                  onClick={() => {
-                    onSelect(key);
-                    if (matchMedia('(max-width:760px)').matches) setOpen(false);
-                  }}
-                >
-                  {features[key]}
-                </button>
-              ))}
+            {keys.map((key) => {
+              const [label, Icon] = dashboards[key] || aidLinks[key] || [features[key], icons[key]];
+              return (
+                <div key={key} className="rail-item">
+                  <button
+                    type="button"
+                    ref={key === active ? current : null}
+                    disabled={busy}
+                    aria-current={key === active ? 'page' : undefined}
+                    onClick={() => choose(key)}
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                    {label}
+                  </button>
+                  <ToolHelp name={key} label={label} />
+                </div>
+              );
+            })}
           </details>
         ))}
       </nav>
+    </>
+  );
+  return (
+    <div className="feature-panel rail">
+      <button
+        type="button"
+        className="feature-toggle"
+        aria-controls={mobile ? 'feature-dialog' : 'feature-list'}
+        aria-expanded={mobile ? shown : !collapsed}
+        onClick={() => (mobile ? openDrawer() : collapse(!collapsed))}
+      >
+        <PanelLeft size={18} /> Features
+      </button>
+      {mobile ? (
+        <dialog id="feature-dialog" aria-label="Features" ref={dialog} onCancel={() => show(false)}>
+          <div className="rail-title">
+            Features
+            <button aria-label="Close features" onClick={closeDrawer}>
+              <X size={20} />
+            </button>
+          </div>
+          {content}
+        </dialog>
+      ) : (
+        !collapsed && content
+      )}
     </div>
   );
 }

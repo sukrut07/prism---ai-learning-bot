@@ -15,6 +15,7 @@ if engine.dialect.name == "sqlite":
 meta = MetaData()
 users = Table("users", meta, Column("id", String(40), primary_key=True),
               Column("name", String(80), unique=True, nullable=False), Column("password", Text, nullable=False),
+              Column("resume_token", String(64)),
               Column("focus_goal", Integer, nullable=False, server_default="50"))
 visits = Table("study_visits", meta,
                Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
@@ -78,3 +79,15 @@ notebook_invites = Table("notebook_invites", meta,
 notebook_members = Table("notebook_members", meta,
     Column("book", ForeignKey("notebooks.id", ondelete="CASCADE"), primary_key=True),
     Column("person", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True))
+
+skill_attempts = Table("skill_attempts", meta,
+    Column("id", Integer, primary_key=True),
+    Column("owner", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("skill", String(40), nullable=False),
+    Column("passed", Integer, nullable=False),
+    Column("created", BigInteger, nullable=False))
+
+pathways = Table("pathways", meta,
+    Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("revision", Integer, nullable=False),
+    Column("data", JSON, nullable=False))

@@ -1,3 +1,4 @@
+import { visit } from './navigation';
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
@@ -13,6 +14,7 @@ async function register(page: Page, path: string) {
 
 test('viewer joins via a QR link after sign-in, leaves, rejoins by code and loses access on removal', async ({ page, browser }) => {
   const owner = await register(page, '/login');
+  await visit(page, 'AI Academy');
   await page.getByRole('button', { name: /Explore sample notebook/ }).click();
   await page.getByRole('button', { name: 'Members', exact: true }).click();
   const modal = page.getByRole('dialog');

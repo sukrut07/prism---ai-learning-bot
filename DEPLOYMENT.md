@@ -27,8 +27,44 @@ The local worker uses SQL leases, so Redis credentials are unnecessary for this 
 
 ## Upgrade to 3.0
 
-Back up the database and run `python -m alembic upgrade head` before starting web and worker processes. Verify `009_studio` with `python -m alembic current`. Include backend/templates in the deployed image. Check /api/health, /sample and /workspace, then register a test user and open the Academy. The sample requires no external API keys. YouTube playback uses the viewer’s network. Configure live providers separately using the variables above.
+Back up the database and run `python -m alembic upgrade head` before starting web and worker processes. Verify `011_pathways` with `python -m alembic current`. Include backend/templates in the deployed image. Check /api/health, /sample and /workspace, then register a test user and open the Academy. The sample requires no external API keys. YouTube playback uses the viewer’s network. Configure live providers separately using the variables above.
 
 ## Release evidence
 
 The [submission record](submission/submission.json) leaves the hosted address unset until a deployment has been checked. Localhost and the CI example domain are development settings. Before recording a public address, test the landing page and sample signed out, verify that generated links point to the release origin, and check a private route in a fresh session. Follow the [discovery checks](seo/README.md) and record the deployed commit, migration revision and provider availability separately.
+
+## Career practice
+
+The API reads the root `.env` on startup. Existing process variables take precedence. Create a key in the [Groq console](https://console.groq.com/keys). Set `GROQ_API_KEY` and optionally `GROQ_MODEL` (default `llama-3.3-70b-versatile`), then restart the API. The [Groq Chat Completions API](https://console.groq.com/docs/api-reference) receives the question, up to three previous exchanges and, when enabled, up to ten study excerpts of 750 characters each plus labels. Preview runs locally on the API. Browser dictation may use a separate speech provider. Check [model pricing](https://console.groq.com/docs/models) before enabling chat. Keep provider keys out of Vite variables.
+
+Configure the isolated Judge0 server above to grade labs. Without it, learners can still write drafts and answer interview questions. For external reviewers use an HTTPS deployment. Treat verification URLs as bearer links and redact the `/api/career/verify/` path suffix from access logs. Revocation prevents future lookups. Copies already downloaded remain available.
+
+## Ryze Hacks evaluation environment
+
+For a local walkthrough, follow [Run locally](README.md#run-locally). The public graph preview and diagnostic are at /sample. Use a fresh test account at /workspace to save results. No provider is required for the sample repository, diagnostic, interview rubric, reading generator or ProjectForge fallback. For live repository imports allow server HTTPS egress to api.github.com. GitHub's anonymous quota applies. No token or clone is required.
+
+For a hosted evaluation, set the public origin before building, secure the cookie, run the migration to `011_pathways` and serve the web and API on the same HTTPS host. Keep Vite development ports private. Configure managed secrets, request quotas and provider spend limits before opening registration. Restrict database access because it contains notebook excerpts and the latest repository snapshot. Test both link creation and revocation from a second browser. Check the public sample and offline recall after every build. An external deployment is not part of the local test evidence.
+
+## Firebase and demos
+
+Enable Email/Password in the Firebase console under Authentication → Sign-in method. Set FIREBASE_API_KEY to the Firebase Web API key and FIREBASE_PROJECT_ID to the matching project ID in the server environment. Restart FastAPI. Keep these settings out of frontend build variables. The [Firebase Authentication REST API](https://firebase.google.com/docs/reference/rest/auth) receives email/password over HTTPS from the server, and Google Auth [verifies the returned ID token](https://firebase.google.com/docs/auth/admin/verify-id-tokens) before PRISM issues its own cookie. Only use HTTPS for deployed sign-in. Avoid outbound HTTP debug logging and redact query strings.
+
+Firebase users receive a separate pseudonymous PRISM identity derived from project and subject. Existing username accounts are independent. Password reset, multi-factor flows and automatic revocation of existing PRISM sessions after a Firebase account change are outside this integration. The PRISM session lasts up to seven days. Signing out ends it.
+
+Set PRISM_DEMOS=0 to turn off instant accounts. Each demo visit creates an independent database record. Signing out or session expiry ends access and disables the demo résumé. Records remain in storage. Use a disposable database for judging and plan retention and rate limits before public operation.
+
+## Phone verification
+
+For public use, serve PRISM over HTTPS. Leave RESUME_PUBLIC_URL empty when the displayed origin is the public site. Otherwise set it to the trusted public origin serving the same verification endpoint and database. Treat QR images and verification URLs as bearer links. Redact those paths from proxy logs. Revoke links before redistributing sensitive changes.
+
+For a trusted Wi-Fi demo on macOS, start the reader and regular API from the project root in separate terminals. Check that en0 is the intended private interface. The phone must be on the same network and able to reach port 8777. The reader exposes only the token-based GET route. Use test records on a trusted network because this local example uses plain HTTP.
+
+```sh
+.venv/bin/python -m uvicorn backend.phone:app --host "$(ipconfig getifaddr en0)" --port 8777 --no-access-log
+```
+
+```sh
+RESUME_PUBLIC_URL="http://$(ipconfig getifaddr en0):8777" .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8765 --no-access-log
+```
+
+Use the phone’s ordinary camera to open the résumé directly. Browser camera access inside the scanner requires HTTPS or localhost and permission. Photo decoding happens locally with jsQR. If the LAN address changes, restart both processes and regenerate the QR image. Stop the reader after the demo.

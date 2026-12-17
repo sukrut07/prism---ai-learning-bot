@@ -17,7 +17,9 @@ def main():
             DATABASE_URL=f"sqlite:///{folder}/test.sqlite",
             FRONTEND_URL="http://127.0.0.1:8791",
             COOKIE_SECURE="0",
+            FIREBASE_API_KEY="", FIREBASE_PROJECT_ID="", PRISM_DEMOS="1", RESUME_PUBLIC_URL="",
             GEMINI_API_KEY="",
+            GROQ_API_KEY="",
             YOUTUBE_API_KEY="",
             CODE_RUNNER_URL="",
         )

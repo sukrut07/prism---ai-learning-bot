@@ -1,3 +1,4 @@
+import { visit } from './navigation';
 import {expect,test,type Page} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 async function enterNotebook(page:Page){
@@ -12,21 +13,22 @@ async function openFeature(page:Page, name:string){
 test('private notebook from source to export and assessment',async({page})=>{
   await page.goto('/workspace');await page.getByRole('button',{name:'Create an account'}).click();
   await page.getByLabel('Username').fill('test_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
-  await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByRole('button',{name:/Explore sample notebook/}).click();
+  await page.getByRole('button',{name:'Create account',exact:true}).click();await visit(page,'AI Academy');
+  await page.getByRole('button',{name:/Explore sample notebook/}).click();
   await expect(page.locator('.desk-title h1')).toHaveText('Graph Algorithms');
-  await expect(page.getByRole('navigation',{name:'Dashboard features'}).getByRole('button',{name:/lab|benchmark/i})).toHaveCount(0);
+  await expect(page.getByRole('navigation',{name:'Dashboard features'}).getByRole('button',{name:/benchmark/i})).toHaveCount(0);
   await openFeature(page,'Import sources');
   await page.getByLabel('Document ·').setInputFiles({name:'lecture.txt',mimeType:'text/plain',buffer:Buffer.from('Refraction occurs when light enters a different medium.')});
   await page.getByRole('button',{name:'Add source'}).click();await expect(page.getByRole('heading',{name:'lecture.txt'})).toBeVisible();
 
   await openFeature(page,'AI study aid');
-  const tools = page.getByRole('region', { name: 'AI tools' });
+  const tools = page.locator('nav details[aria-label="AI tools"]');
   const prompt = page.getByLabel('Question or topic');
-  await expect(tools.getByRole('button')).toHaveCount(10);
+  await expect(tools.locator('.rail-item')).toHaveCount(10);
   const input = await prompt.boundingBox();
-  expect((await tools.boundingBox())!.x).toBeGreaterThan(input!.x + input!.width);
+  expect((await tools.boundingBox())!.x).toBeLessThan(input!.x);
   await prompt.fill('Dijkstra');
-  await tools.getByRole('button', { name: 'Run code in isolation' }).press('Enter');
+  await tools.getByRole('button', { name: 'Run code in isolation', exact: true }).press('Enter');
   await expect(page.getByLabel('Standard input')).toBeVisible();
   await page.setViewportSize({width:390,height:844});
   const picker = page.getByRole('combobox', { name: 'AI tool' });
@@ -36,8 +38,8 @@ test('private notebook from source to export and assessment',async({page})=>{
   await expect(prompt).toHaveValue('Dijkstra');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({width:1280,height:720});
-  await expect(tools.getByRole('button', { pressed: true })).toHaveText('Find source passages');
-  await page.getByRole('button',{name:'Find source passages',exact:true}).click();
+  await expect(tools.locator('[aria-current=page]')).toHaveText('Find source passages');
+  await page.locator('form').getByRole('button',{name:'Find source passages',exact:true}).click();
   await page.getByRole('link',{name:/Page 2/}).first().click();await expect(page.locator('.record details[open]').getByText(/Dijkstra finds shortest paths/)).toBeVisible();
   await openFeature(page,'Creation studio');
   await page.getByRole('combobox',{name:'Source',exact:true}).selectOption({label:'lecture.txt'});
@@ -90,6 +92,7 @@ test('dashboard timer, roadmap and classroom work inline',async({page})=>{
   );
   expect(minutesTop).toEqual(modeTop);
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('button',{name:'Features',exact:true})).toHaveAttribute('aria-controls','feature-dialog');
   const reset = await page.getByRole('button', { name: 'Reset', exact: true }).boundingBox();
   const history = await page.getByRole('heading', { name: 'Focus history' }).boundingBox();
   expect(history!.y).toBeGreaterThan(reset!.y + reset!.height + 12);

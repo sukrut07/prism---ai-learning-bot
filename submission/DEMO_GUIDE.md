@@ -1,5 +1,11 @@
 # Demonstrate PRISM in under three minutes
 
+The [recorded Ryze walkthrough](../evidence/PRISM-Ryze.mp4) follows Skill DNA, local search, Code Defense and ProjectForge. Use the [criterion map](JUDGING_CRITERIA_MATRIX.md) to repeat those steps.
+
+The signed-in interface now uses a searchable left sidebar. Choose **Skill DNA & pathways**, **Groq tutor**, **Code Intelligence** and **ProjectForge** in sequence to follow the recording. Use **Daily planner** to inspect scheduled milestones. The [current layout](../docs/images/workspace-sidebar.png) replaces the stacked dashboard shown in the recording.
+
+## Alternate live lesson
+
 Start the [local application](../README.md#run-locally). Prepare a public tab at [Graph Algorithms](http://127.0.0.1:5173/sample) and a signed-in tab with a fresh private copy of that notebook. Use a test account. Close personal tabs and notifications before recording. This sequence works without external API keys.
 
 | Time | Show | Suggested narration |
@@ -19,3 +25,7 @@ Leave ten seconds for transitions. If the graph is already edited, reload the pu
 - Download the [eight-slide sample](../evidence/sample_outputs/graph-algorithms.pptx). The slides follow initialization, settling A and C, and a closing reasoning check. Reproduce the export with the Graph Algorithms account sample in Creation studio.
 - Match the final screen against the [computed curve](../docs/images/playground.png). The [browser test](../tests/studio.spec.ts) checks both values.
 - For a live provider demonstration, configure it separately and obtain permission for any uploaded material. A recorded local workflow is evidence of behaviour on that build.
+
+## Ryze Hacks career walkthrough
+
+For a career-focused alternative, use [the evaluation steps](../README.md#a-five-minute-evaluation). Begin with the public diagnostic. In the private tab, demonstrate a Python check, then refresh to show saved progress. Use **Code Intelligence → Try sample project**. Trace the import from `app/main.py` to `app/stats.py`. Compare the suggested import cleanup and answer the defense questions using the files. Open Career Studio, score a round and send recovery tasks to the planner. Show the optional passport setting and revoke the link when finished. Avoid displaying credentials or personal résumés.
