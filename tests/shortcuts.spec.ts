@@ -44,3 +44,20 @@ test('optional setup reviews account and opens selected start page', async ({ pa
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/view=daily/);
 });
+
+test('the optics cover keeps the study tour below the first screen', async ({ page }) => {
+  await page.goto('/');
+  const divider = page.getByRole('link', { name: 'Explore below' });
+  const tour = page.getByRole('region', { name: 'Study tour' });
+  await divider.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[1470, 797], [1920, 1080], [768, 1024], [390, 844], [375, 667], [320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await expect(divider).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator('#study-tour')).not.toBeInViewport();
+    await expect(tour).not.toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Recall deck' })).not.toBeInViewport();
+  }
+  await divider.click();
+  await expect(tour).toBeInViewport();
+});

@@ -43,8 +43,16 @@ function Landing() {
 
   return (
     <div className="landing">
-      <LandingHeader grid={grid} toggleGrid={toggleGrid} />
-      <main><Hero grid={grid} start={() => navigate('/workspace')} /><Showcase/></main>
+      <div className="landing-cover">
+        <LandingHeader grid={grid} toggleGrid={toggleGrid} />
+        <main>
+          <Hero grid={grid} start={() => navigate('/workspace')} />
+          <div className="tour-divider">
+            <a href="#study-tour">Explore below <span aria-hidden="true">↓</span></a>
+          </div>
+        </main>
+      </div>
+      <Showcase />
       <footer><b>prism.</b><span>Learn what matters.</span></footer>
     </div>
   );

@@ -4,7 +4,48 @@
 header{display:flex;align-items:center;padding:16px max(5vw,24px);border-bottom:2px solid var(--ink);background:var(--paper)}
 .brand{display:inline-flex;align-items:center;text-decoration:none;font-size:43px;font-weight:1000;letter-spacing:-4px;line-height:1}.brand img{width:44px;margin-right:8px}.brand span{color:var(--ink)}h1,h2,h3{font-family:var(--display);margin:0}main{max-width:1280px;margin:auto;padding:40px 5vw}
 .landing{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column}
-.landing main{flex:1;width:100%;display:grid;align-content:center;padding-block:clamp(48px,9vh,120px)}
+/* Let the header take its natural height, including when its controls wrap. */
+.landing-cover {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.landing-cover main {
+  flex: 1;
+  width: 100%;
+  margin-block: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding-block: 0 max(16px, env(safe-area-inset-bottom));
+}
+.landing-cover .hero { padding-block: clamp(16px, 4dvh, 48px); }
+.tour-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tour-divider::before, .tour-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--ink);
+}
+.tour-divider a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 15px;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 2px 2px var(--ink);
+  font: bold 12px monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.tour-divider span { font-size: 18px; }
+.tour-divider a:is(:hover,:focus-visible) { color: #19191b; background: var(--lime); }
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
 .grid-bg{position:fixed;inset:0;z-index:-1;background:#faf9f5;pointer-events:none}
 .workspace-link{display:inline-block;margin:14px 0 0 12px;font-weight:650;text-underline-offset:4px}
@@ -28,3 +69,21 @@ footer{border-top:1px solid #99968d;margin:0 max(5vw,24px);padding:18px 0;displa
 .shape-caption,.optic-controls{flex-wrap:wrap}
 .optic-controls{display:flex;gap:8px}
 .source-dot{display:inline-block;width:9px;height:9px;border:1px solid;border-radius:50%}
+
+@media (max-width: 720px) and (max-height: 790px), (max-height: 500px) {
+  .landing-cover .hero { padding-block: 10px; gap: 12px; }
+  .landing-cover .intro h1 { font-size: clamp(32px, 6dvh, 42px); margin-block: 9px; }
+  .landing-cover .intro p { margin-block: 10px; font-size: 14px; }
+  .landing-cover .intro :is(button, a) { font-size: 13px; }
+  .landing-cover .intro button { padding: 10px; }
+  .landing-cover .intro button span { margin-left: 4px; }
+  .landing-cover .workspace-link { margin: 8px 0 0 6px; }
+  .landing-cover .prism-stage { width: min(100%, clamp(120px, calc(70dvh - 170px), 380px)); margin-inline: auto; }
+  .landing-cover .prism-hint { margin-bottom: 5px; font-size: 11px; }
+  .landing-cover main { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  .landing-cover .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-cover .home-bar { padding-block: 6px; }
+  .landing-cover .prism-stage { width: min(100%, 60dvh); }
+}

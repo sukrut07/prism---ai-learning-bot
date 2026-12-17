@@ -148,7 +148,7 @@ function CardSwap() {
 }
 export default function Showcase() {
   return (
-    <div className="showcase">
+    <div className="showcase" id="study-tour" tabIndex={-1}>
       <Carousel />
       <CardSwap />
     </div>

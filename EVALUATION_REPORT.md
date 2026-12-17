@@ -1,5 +1,11 @@
 # Local evaluation
 
+## Full-screen optics cover · 17 December 2026
+
+The [landing test](tests/shortcuts.spec.ts) checks seven viewport sizes from 320 × 568 to 1920 × 1080, including landscape. At [1470 × 797](docs/images/optics-cover.png) the next section began at y = 797. Chrome touch emulation also confirmed the divider link in dark mode on iPhone 13, Pixel 5 and iPad Mini profiles. Physical devices were not tested.
+
+All 28 development and 30 compiled browser tests passed, including preview, private copy and offline recall. Development used isolated ports 5185 and 8785. The separate four discovery checks, 42 backend tests, nine focused backend checks, nine frontend tests, lint, type checking, production build and submission verifier passed. Existing bundle size and Starlette deprecation warnings remain.
+
 ## Classroom checkpoints and study navigation · 17 December 2026
 
 Chrome passed 27 development tests on isolated ports 5185 and 8785 and 29 compiled tests against migrated temporary SQLite. The first development run lost the open player during a metadata edit. The entire suite passed on rerun with the app files unchanged. The separate four-test discovery run also passed. These suites overlap.

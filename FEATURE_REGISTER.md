@@ -1,5 +1,9 @@
 # Feature register
 
+## Landing page
+
+The [optics cover](docs/images/optics-cover.png) fills at least the visible browser height. The header and interactive prism share this space. Scroll past the dashed divider or activate **Explore below** to reach the illustrated study tour and recall deck. When the controls need more space, the page grows to preserve access. See the [viewport checks](tests/shortcuts.spec.ts).
+
 | Status | Scope |
 |---|---|
 | Implemented and tested locally | Account registration, sessions, private notebooks, explicit idempotent legacy recall import, PDF/text passage retrieval, source locators, editable artifact revisions, PPTX/DOCX/SVG exports, graph questions, grading and review scheduling |
