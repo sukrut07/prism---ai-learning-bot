@@ -167,3 +167,5 @@ A fresh temporary SQLite database also reached head and passed a FastAPI TestCli
 The [two-account browser journey](tests/lectures.spec.ts) passed against the production build using an original three-second blue WebM fixture and a synthetic blank camera stream. Chrome loaded the local detector, reset a quiz after loss of presence, rejected player speed and seek changes, and showed the teacher both overdue flags clearing. This checks the missing-face path, not detection accuracy on real people.
 
 The three landing menu checks and the [workspace folder journey](tests/shortcuts.spec.ts) passed in compiled Chrome, including keyboard dismissal and focus restoration.
+
+The illustrated landing page was inspected at 1440 px. The browser reported no horizontal page overflow at 1024, 960, 768, 390 and 320 px.

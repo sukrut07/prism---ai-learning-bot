@@ -129,3 +129,5 @@ The teacher dashboard lives inside Classrooms & Meet. Teachers preview a direct 
 ## Navigation
 
 The workspace Menu uses three animated cards with numbered sections. On phones it opens on the right. Expand a folder by clicking or dragging right, then choose a destination. Notebook tools reuse the current context. The public Local recall menu has separate cards and a compact staggered mobile menu.
+
+The public [illustrated study tour](docs/images/prism-tour.png) sits below the live optics experiment. Its draggable carousel links to the sample, local library and demo accounts. The four-card practice deck rotates every four seconds and pauses on hover, reveal or manual pause. Reduced motion disables automatic rotation on entry.

@@ -1,3 +1,4 @@
+import Showcase from './showcase/Showcase';
 import React, {lazy, Suspense, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation} from 'react-router-dom';
@@ -43,7 +44,7 @@ function Landing() {
   return (
     <div className="landing">
       <LandingHeader grid={grid} toggleGrid={toggleGrid} />
-      <main><Hero grid={grid} start={() => navigate('/workspace')} /></main>
+      <main><Hero grid={grid} start={() => navigate('/workspace')} /><Showcase/></main>
       <footer><b>prism.</b><span>Learn what matters.</span></footer>
     </div>
   );

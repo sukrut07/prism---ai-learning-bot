@@ -16,3 +16,18 @@ test('card menu opens the selected notebook tools and dismisses on mobile', asyn
   await page.keyboard.press('Escape');
   await expect(launch).toBeFocused();
 });
+
+test('hero study tour, recall answers and keyboard controls',async({page})=>{
+ await page.goto('/');
+ const tour=page.getByRole('region',{name:'Study tour'});
+ await tour.press('ArrowRight');
+ await expect(tour.getByText('Make a study set',{exact:false})).toBeVisible();
+ await tour.press('ArrowLeft');
+ await expect(tour.getByRole('button',{name:'Take a lesson'})).toHaveAttribute('aria-pressed','true');
+ const deck=page.getByRole('region',{name:'Recall deck'});
+ await deck.getByText('Pause rotation').click();
+ await deck.getByText('Reveal').click();
+ await expect(deck.getByText(/ANSWER/)).toHaveCount(1);
+ await deck.getByText('Next ↗').click();
+ await expect(deck.getByText('Reveal')).toBeVisible();
+});
