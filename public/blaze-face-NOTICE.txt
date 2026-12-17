@@ -1,0 +1,4 @@
+MediaPipe BlazeFace short range, float16, version 1 (Google).
+https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
+https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector
+Used for an optional local face-position estimate. No face recognition.

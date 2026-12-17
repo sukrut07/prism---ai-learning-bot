@@ -123,3 +123,5 @@ No-login trials use transient answers and never change persisted evidence. Resul
 ## Classroom checkpoints
 
 Teachers publish one question per 120 seconds of video, including any shorter final part. The server checks room access, playback intervals and answers, awards ten points per passed checkpoint, and computes UTC streaks. Members see class standings and their own responses. Only the teacher gets named missing-work flags and other members’ written submissions. See [classroom API](backend/lectures.py).
+
+The teacher dashboard lives inside Classrooms & Meet. Teachers preview a direct HTTPS recording, write checks for the generated timeline and inspect responses. Students can enable an on-device MediaPipe face-position check for a ten-second reset, finish work without a camera, or replay completed recordings for revision. The browser restricts seeking and playback speed during assessed playback. This is a study aid, not proctoring or DRM.

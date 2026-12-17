@@ -1,0 +1,71 @@
+.room-board {
+  border-top: 2px solid;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.room-board video {
+  display: block;
+  max-height: 55vh;
+  width: 100%;
+  background: #111;
+  border: 2px solid;
+  border-radius: 12px;
+  margin: 12px auto;
+}
+.room-board fieldset,
+.room-card,
+.teacher-report {
+  min-width: 0;
+  border: 2px solid;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  margin: 16px 0;
+  box-shadow: 3px 3px var(--ink);
+}
+.teacher-report {
+  background: color-mix(in srgb, #b89aff 22%, var(--paper));
+}
+.room-board h4 {
+  font: 750 18px var(--display);
+  margin: 22px 0 12px;
+}
+.room-board summary {
+  font-weight: 800;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.room-board li {
+  padding: 9px;
+}
+.room-board progress {
+  display: block;
+  width: 100%;
+  height: 14px;
+  accent-color: #9066ea;
+}
+.room-board label,
+.room-board small,
+.camera-check output {
+  display: block;
+  margin: 12px 0;
+}
+.room-board input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.room-board .class-flag,
+.camera-check output[data-warning='true'] {
+  background: #ffb4a3;
+  border: 2px solid;
+  color: #19191b;
+  padding: 10px;
+  font-weight: 800;
+}
+.camera-check {
+  margin-top: 20px;
+  border-top: 1px dashed;
+  padding-top: 16px;
+}
