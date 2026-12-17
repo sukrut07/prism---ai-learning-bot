@@ -3,7 +3,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { api } from './api';
 import { ResumeScanner } from './ResumeQR';
+import Stepper from './Stepper';
 import './login.css';
+
+const pages = {
+  'Study desk': '/workspace',
+  Notebooks: '/workspace?view=library',
+  'AI Academy': '/workspace?view=academy',
+  'Daily planner': '/workspace?view=daily',
+};
 
 export default function Login() {
   const [register, setRegister] = useState(false),
@@ -11,9 +19,26 @@ export default function Login() {
     [busy, setBusy] = useState(false);
   const [options, setOptions] = useState({}),
     [firebase, switchProvider] = useState(false);
+  const [step, setStep] = useState(0),
+    [page, setPage] = useState('Study desk'),
+    [handle, setHandle] = useState('');
+  const form = React.useRef(null);
+  function go(next) {
+    if (next > 0 && !step) {
+      if (firebase && !options.firebase) {
+        setError('Choose an available sign-in method.');
+        return;
+      }
+      if (!form.current.reportValidity()) return;
+      setHandle(new FormData(form.current).get(firebase ? 'email' : 'name'));
+    }
+    setError('');
+    setStep(next);
+  }
   const navigate = useNavigate();
   const target = useLocation().state?.returnTo;
-  const destination = /^\/(workspace|notebooks)([/?#]|$)/.test(target) ? target : '/workspace';
+  const returning = /^\/(workspace|notebooks)([/?#]|$)/.test(target);
+  const destination = returning ? target : pages[page];
   useEffect(() => {
     api('/auth/options')
       .then(setOptions)
@@ -26,6 +51,7 @@ export default function Login() {
       await api(path, 'POST', body);
       navigate(destination, { replace: true });
     } catch (e) {
+      setStep(0);
       setError(e.message);
     } finally {
       setBusy(false);
@@ -33,7 +59,12 @@ export default function Login() {
   }
   function submit(e) {
     e.preventDefault();
+    if (step === 1) {
+      go(2);
+      return;
+    }
     const fields = Object.fromEntries(new FormData(e.currentTarget));
+    delete fields.startPage;
     const action = register ? 'register' : 'login';
     authenticate(firebase ? '/auth/firebase' : '/' + action, firebase ? { ...fields, action } : fields);
   }
@@ -44,74 +75,112 @@ export default function Login() {
         prism.
       </Link>
       <div className="login-grid">
-        <form className="panel" onSubmit={submit}>
+        <form ref={form} className="panel" onSubmit={submit}>
           <h1>{register ? 'Create an account' : 'Welcome back.'}</h1>
-          <p>Keep your notebooks, source documents and study progress together.</p>
-          <div className="provider-switch">
-            {['Local', 'Firebase'].map((name, i) => (
-              <button
-                type="button"
-                key={name}
-                disabled={busy}
-                aria-pressed={firebase === !!i}
-                onClick={() => {
-                  switchProvider(!!i);
-                  setError('');
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {firebase && !options.firebase ? (
-            <p>
-              Firebase needs a project ID and API key on the server. Use local sign-in or try a demo below.
-            </p>
-          ) : (
-            <fieldset key={String(firebase)} disabled={busy}>
-              {firebase ? (
+          <Stepper step={step} go={go} disabled={busy} />
+          <div className="step-body" hidden={step !== 0}>
+            <p>Go straight to your desk or choose where to start.</p>
+            <div className="provider-switch">
+              {['Local', 'Firebase'].map((name, i) => (
+                <button
+                  type="button"
+                  key={name}
+                  disabled={busy}
+                  aria-pressed={firebase === !!i}
+                  onClick={() => {
+                    switchProvider(!!i);
+                    setError('');
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            {firebase && !options.firebase ? (
+              <p>
+                Firebase needs a project ID and API key on the server. Use local sign-in or try a demo below.
+              </p>
+            ) : (
+              <fieldset key={String(firebase)} disabled={busy}>
+                {firebase ? (
+                  <label>
+                    Email
+                    <input name="email" type="email" autoComplete="email" required maxLength="254" />
+                  </label>
+                ) : (
+                  <label>
+                    Username
+                    <input
+                      name="name"
+                      autoComplete="username"
+                      required
+                      minLength="3"
+                      maxLength="80"
+                      pattern="[a-zA-Z0-9_.\-]+"
+                    />
+                  </label>
+                )}
                 <label>
-                  Email
-                  <input name="email" type="email" autoComplete="email" required maxLength="254" />
-                </label>
-              ) : (
-                <label>
-                  Username
+                  Password
                   <input
-                    name="name"
-                    autoComplete="username"
+                    name="password"
+                    type="password"
+                    autoComplete={register ? 'new-password' : 'current-password'}
+                    minLength={firebase ? 6 : 10}
+                    maxLength="128"
                     required
-                    minLength="3"
-                    maxLength="80"
-                    pattern="[a-zA-Z0-9_.\-]+"
                   />
                 </label>
+                <button className="action" disabled={busy}>
+                  {register ? 'Create account' : 'Sign in'}
+                </button>
+                <button type="button" className="text-button" onClick={() => go(1)}>
+                  Continue to setup →
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    setRegister(!register);
+                    setError('');
+                  }}
+                >
+                  {register ? 'Use existing account' : 'Create an account'}
+                </button>
+              </fieldset>
+            )}
+          </div>
+          {step > 0 && (
+            <div className="step-body" key={step}>
+              {step === 1 ? (
+                <>
+                  <h2>Where would you like to start?</h2>
+                  {returning ? (
+                    <p>PRISM will return you to the page you requested.</p>
+                  ) : (
+                    Object.keys(pages).map((name) => (
+                      <label className="start-choice" key={name}>
+                        <input type="radio" name="startPage" checked={page === name} onChange={() => setPage(name)} /> {name}
+                      </label>
+                    ))
+                  )}
+                </>
+              ) : (
+                <>
+                  <h2>Ready to study?</h2>
+                  <p>
+                    {firebase ? 'Firebase' : 'Local'} · {handle}
+                  </p>
+                  <p>Opening {returning ? 'your requested page' : page}.</p>
+                </>
               )}
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={register ? 'new-password' : 'current-password'}
-                  minLength={firebase ? 6 : 10}
-                  maxLength="128"
-                  required
-                />
-              </label>
+              <button type="button" className="text-button" disabled={busy} onClick={() => go(step - 1)}>
+                Back
+              </button>
               <button className="action" disabled={busy}>
-                {register ? 'Create account' : 'Sign in'}
+                {step === 1 ? 'Continue' : register ? 'Create account' : 'Sign in'}
               </button>
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => {
-                  setRegister(!register);
-                  setError('');
-                }}
-              >
-                {register ? 'Use existing account' : 'Create an account'}
-              </button>
-            </fieldset>
+            </div>
           )}
           {error && <p role="alert">{error}</p>}
         </form>

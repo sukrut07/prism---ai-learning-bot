@@ -1,3 +1,4 @@
+import Counter from '../shared/Counter';
 import React, { useEffect, useState } from 'react';
 import { History, Pause, Play, RotateCcw, Timer } from 'lucide-react';
 import './timer.css';
@@ -63,7 +64,7 @@ export default function StudyTimer({account,state,act}) {
       </div>
       <div className="clock-stage">
         <div className="clock-face" role="timer">
-          {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
+          <Counter value={seconds} clock/>
         </div>
         {!stopwatch && (
           <div className="clock-track" aria-hidden="true">

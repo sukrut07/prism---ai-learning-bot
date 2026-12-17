@@ -1,0 +1,24 @@
+.pr-counter {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}
+.pr-counter > span {
+  overflow: hidden;
+  display: inline-grid;
+}
+.pr-counter[data-dir='down'] {
+  --entry: -75%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pr-counter > span > span {
+    animation: roll-digit 0.7s cubic-bezier(0.19, 1.2, 0.35, 1) calc(0.04s * var(--order)) backwards;
+  }
+  @keyframes roll-digit {
+    from {
+      transform: translateY(var(--entry, 75%));
+      opacity: 0.3;
+      filter: blur(3px);
+    }
+  }
+}

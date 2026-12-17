@@ -1,3 +1,4 @@
+import Counter from '../../shared/Counter';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Award,
@@ -89,7 +90,9 @@ function FocusGoal({ activity, client, personal, busy, run }) {
               strokeDashoffset={100 - percent}
             />
           </svg>
-          <strong>{percent}%</strong>
+          <strong>
+            <Counter value={percent} />%
+          </strong>
           <small>
             {duration(seconds)} / {goal}m
           </small>
