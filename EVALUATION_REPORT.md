@@ -1,5 +1,9 @@
 # Local evaluation
 
+## Workspace session checks · 18 December 2026
+
+The compiled [sign-in test](tests/auth.spec.ts) opened a protected page without a session, reached sign-in without any failed HTTP requests, registered a test account, signed out, received a 401 on an incorrect password and returned to the requested planner after correcting it. A reload retained the session. The backend checks covered revoked cookies and identical errors for unknown users and incorrect passwords. All 52 backend tests passed and the coverage run exercised 103 of 103 operations. Lint, type checking, nine frontend tests and the production build passed. The final browser runs passed all 33 development tests and 35 compiled tests. Development used isolated ports and a disposable database. The login test runs separately from the late signup tests to avoid a burst of registrations under the existing rate limit.
+
 ## Production database recovery · 18 December 2026
 
 Runtime logs identified a missing production DATABASE_URL. The new Neon production database started empty. Alembic upgraded it to 013_preferred_name with 19 tables. A local FastAPI process using the production pool returned 200 for health and 401 for a signed-out session. The worker could read the job table.

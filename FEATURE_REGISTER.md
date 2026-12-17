@@ -2,7 +2,7 @@
 
 ## Vercel deployment
 
-[Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Hosted deployments without PostgreSQL keep public lessons available. Signed-out session checks return 401 and storage requests return 503. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
+[Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Hosted deployments without PostgreSQL keep public lessons available. Without storage, the API returns 503 for database requests. The protected `/api/me` endpoint returns 401 when the cookie is missing. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
 
 ## Groq tutor model
 
@@ -11,6 +11,10 @@ The [tutor](backend/career.py) defaults to `openai/gpt-oss-20b` when `GROQ_MODEL
 ## API readiness and tutoring
 
 [Health](backend/main.py) checks database access and reports which integrations have server settings. [Notebook tools](src/workspace/NotebookTools.jsx) explain missing configuration and offer local reading with notebook citations or Academy excerpts. [Canvas events](backend/jobs.py) use the authorized request’s database. [Endpoint checks](backend/tests/test_endpoints.py) cover attachment deletion, copying, private challenge feedback, provider errors and account boundaries. See the [verification commands](TESTING.md).
+
+## Workspace sign-in
+
+The [workspace](src/workspace/Workspace.jsx) checks `/api/session` before loading private data and redirects signed-out visitors to sign-in with their destination preserved. [Login](src/workspace/Login.jsx) distinguishes site registration from Firebase sign-in, explains how to retry a rejected login and clears the password when switching between registration and sign-in. [Session tests](backend/tests/test_identity.py) cover revoked cookies, rejected credentials and retry.
 
 ## New account details
 

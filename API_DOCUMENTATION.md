@@ -6,6 +6,8 @@ New accounts require a `profile` object with a trimmed `preferred_name` of 1–6
 
 | Operation | Endpoint |
 |---|---|
+| Check workspace session | GET /api/session |
+| Require a signed-in account | GET /api/me |
 | Register, sign in or sign out | POST /api/register, /api/login, /api/logout |
 | List or create notebooks | GET or POST /api/notebooks |
 | Load or delete a private notebook | GET or DELETE /api/notebooks/{book} |
@@ -16,6 +18,8 @@ New accounts require a `profile` object with a trimmed `preferred_name` of 1–6
 | Subscribe or cancel | GET .../jobs/{key}/events, DELETE .../jobs/{key} |
 | Create, edit or export | POST .../artifacts, PUT .../artifacts/{key}, GET .../artifacts/{key}/export |
 | Practice and submit an answer | POST .../practice, POST .../practice/{key} |
+
+`GET /api/session` returns HTTP 200 with JSON `null` for an absent, revoked or expired cookie. A valid cookie returns the same `name` and `preferred_name` as `GET /api/me`. Both responses prohibit caching. The protected `/api/me` endpoint still returns 401 without a valid session. A rejected username and password combination returns 401 without identifying which field failed.
 
 Updates to editable artifacts require the loaded revision. A stale edit returns 409. Missing provider credentials return 503. Invalid documents and inputs return a validation error.
 
