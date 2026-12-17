@@ -81,3 +81,27 @@ def test_config_and_validation_privacy(client, monkeypatch):
     assert "private-example" not in health.text
     response = client.post("/api/register", json={"name": "example", "password": "private-example"})
     assert response.status_code == 422 and "private-example" not in response.text
+
+
+def test_vercel_routes_and_origins(client, monkeypatch):
+    path = notebook(client)
+    monkeypatch.delenv("FRONTEND_URL", raising=False)
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    monkeypatch.setenv("VERCEL_URL", "prism-preview.example.org")
+    monkeypatch.setenv("VERCEL_BRANCH_URL", "prism-branch.example.org")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "prism.example.org")
+
+    def send(host):
+        return client.post("/api/pathway/demo", json={}, headers={"Origin": "https://" + host})
+
+    assert send("prism-preview.example.org").is_success
+    assert send("prism-branch.example.org").is_success
+    assert send("prism.example.org").status_code == 403
+    assert send("prism-preview.example.org.invalid").status_code == 403
+    job = {"prompt": "Make flashcards", "request_id": "61f6e9ea-30e7-4d89-ab73-37425a33b34a"}
+    assert "production" in client.post(path + "/jobs", json=job).json()["detail"]
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    assert send("prism.example.org").is_success
+    monkeypatch.setenv("FRONTEND_URL", "https://custom.example.org/")
+    assert send("custom.example.org").is_success
+    assert send("prism.example.org").status_code == 403

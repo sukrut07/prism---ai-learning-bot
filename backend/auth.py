@@ -48,7 +48,7 @@ def issue(db, uid, response, zone):
     ttl = 60 * 60 * 24 * 7
     db.execute(insert(sessions).values(token=digest(token), user_id=uid, expires=int(time.time()) + ttl))
     db.commit()
-    response.set_cookie(cookie, token, httponly=True, secure=os.getenv("COOKIE_SECURE") == "1",
+    response.set_cookie(cookie, token, httponly=True, secure=os.getenv("COOKIE_SECURE") == "1" or os.getenv("VERCEL_ENV") in ("preview", "production"),
                         samesite="strict", max_age=ttl, path="/api")
 
 @router.post("/register", status_code=201)

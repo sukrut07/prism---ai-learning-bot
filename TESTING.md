@@ -20,6 +20,12 @@ Both browser runs use installed Chrome on macOS or Linux. The compiled suite inc
 
 The Academy browser suite exercises the public preview, login, lesson navigation, embedded video URL, simulation, practice, Monaco, slide download, recovery, mobile refresh, keyboard palette, calendar replanning and local recall. The backend suite verifies native slide contents, user isolation, stale revisions, provider fixtures, seed idempotence and manifest validation. Run both suites after editing [curriculum content](docs/CONTENT_AUTHORING.md).
 
+## Vercel services
+
+Install the frontend and backend dependencies and migrate a development database first. With Node 24, Python 3.12 available to uv and Vercel CLI 69.4.0 on PATH, run `node scripts/vercel-dev.mjs` from the checkout. Alternatively use `npm exec --yes --package=vercel@69.4.0 -- node scripts/vercel-dev.mjs`. Open http://127.0.0.1:3097. The launcher runs `vercel dev --local` in a temporary directory with the repository routing configuration. It points Vite and the Python import at the checkout. This avoids CLI static file lookup serving raw JSX and backend files ahead of the service routers. Avoid running the bare local CLI from the checkout. The launcher defaults to the local prism.sqlite database. Export DATABASE_URL for another development database and use that same database for the worker.
+
+Check that `/src/main.jsx` is JavaScript, `/backend/main.py` and `/backend/templates/graphs.json` are denied, and `/api/health` returns JSON. Test signup and reload a notebook. Vercel dev skips daemons. Run `.venv/bin/python -m backend.worker` separately for local jobs. For container testing use `docker build -f Dockerfile.worker -t prism-canvas .` and run it with the same development PostgreSQL URL and provider variables as the API.
+
 ## API operation and provider checks
 
 Run `.venv/bin/python -m pytest -q -p backend.tests.route_coverage backend/tests` for a full backend run that fails if any documented method and path lacks a successful response. This counts HTTP operations, including those exercised with fixtures. A successful response for one request does not cover every payload, permission or external dependency.

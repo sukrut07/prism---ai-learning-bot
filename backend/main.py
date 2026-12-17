@@ -25,12 +25,23 @@ async def validation_error(request, exc):
 
 recent = defaultdict(deque)
 
+def allowed_origins():
+    override = os.getenv("FRONTEND_URL", "").strip()
+    if override:
+        return {url.strip().rstrip("/") for url in override.split(",") if url.strip()}
+    if os.getenv("VERCEL_ENV") in ("production", "preview") or os.getenv("VERCEL_URL"):
+        hosts = ["VERCEL_URL", "VERCEL_BRANCH_URL"]
+        if os.getenv("VERCEL_ENV") == "production":
+            hosts.append("VERCEL_PROJECT_PRODUCTION_URL")
+        return {"https://" + os.environ[name] for name in hosts if os.getenv(name)}
+    return {f"http://{host}:{port}" for host in ("127.0.0.1", "localhost") for port in (5173, 3000)}
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if request.method not in ("GET","HEAD","OPTIONS"):
         origin = request.headers.get("origin")
-        allowed = os.getenv("FRONTEND_URL","http://127.0.0.1:5173,http://localhost:5173").split(",")
-        if origin and origin not in allowed:
+        if origin and origin not in allowed_origins():
             return JSONResponse({"detail":"Origin rejected."},403)
         if int(request.headers.get("content-length","0") or 0)>5_100_000:
             return JSONResponse({"detail":"Request is too large."},413)

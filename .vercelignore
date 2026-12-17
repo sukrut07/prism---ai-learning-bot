@@ -1,0 +1,10 @@
+.env
+.env.*
+.venv/
+*.sqlite*
+**/__pycache__/
+test-results/
+playwright-report/
+evidence/
+submission/
+docs/images/

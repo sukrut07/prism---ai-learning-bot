@@ -1,5 +1,9 @@
 # Feature register
 
+## Vercel deployment
+
+[Project routing](vercel.json) serves Vite and FastAPI under one origin. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
+
 ## Groq tutor model
 
 The [tutor](backend/career.py) defaults to `openai/gpt-oss-20b` when `GROQ_MODEL` is unset or blank. A missing model returns 503 with a configuration hint. To change models, set `GROQ_MODEL` on the server and restart the API.

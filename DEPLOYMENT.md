@@ -6,6 +6,17 @@ Follow README.md for the tested local path. Use Python 3.11, the backend require
 
 For Compose, copy .env.example to .env, set a random URL-safe POSTGRES_PASSWORD and set FRONTEND_URL to the exact external origin. Run `docker compose up --build`. The web process migrates the database before startup. The worker waits for web health. The default bind is localhost:8000. Put TLS and request-size limits in front of it for remote use, and set COOKIE_SECURE=1. Docker was unavailable in the verification environment.
 
+## Vercel services
+
+Import the repository as a single project with the repository root as its root directory. Keep build settings in [vercel.json](vercel.json). The Vite service `app` owns the site, including public HTML for `/sample` and the private app shell for React deep links. The FastAPI service `backend` receives `/api` and its descendants with the prefix intact. Its entry point is `backend.main:app`. Both builds use the project root so Python package imports, templates and the linked requirements file resolve correctly. The Python runtime uses 3.12.
+
+The browser calls the same origin. Neither service makes HTTP requests to the other. The private `canvas` daemon runs one [worker container](Dockerfile.worker) in Mumbai (`bom1`) and polls the SQL job table. No service URL bindings are needed. Keep Judge0 external and isolated. See [routing](https://vercel.com/docs/services/routing), [bindings](https://vercel.com/docs/services/bindings) and [daemons](https://vercel.com/docs/daemons).
+
+1. Set a persistent PostgreSQL `DATABASE_URL` for the API and worker. Use a separate database for previews. The server accepts `postgres://`, `postgresql://` and `postgresql+psycopg://` URLs. From a trusted release environment with the appropriate database URL exported, run `.venv/bin/python -m alembic upgrade head` before routing traffic. Production and preview must not use local SQLite.
+2. Enable Vercel system environment variables. The build uses `PUBLIC_SITE_URL`, then the production project URL, then the deployment URL for canonical links. Set `PUBLIC_SITE_URL` to the bare HTTPS origin for a custom domain. The API accepts the deployment and branch URLs, plus the production project URL in production. A nonempty `FRONTEND_URL` replaces this list with comma-separated origins. Scope overrides by environment. Hosted preview and production cookies require HTTPS.
+3. Configure provider settings in Vercel. Keep secrets out of browser variables and the repository. Canvas needs the same Gemini configuration on the API and worker. Daemons run in production only and consume resources while idle. Preview job submission returns 503. OCR and narrated exports require native binaries that may be absent in the FastAPI runtime.
+4. Follow the [local test instructions](TESTING.md#vercel-services). After deployment check `/api/health`, `/sample`, a direct `/local/library` visit, signup and a private notebook reload. In production submit a Canvas job and check worker logs and the final result.
+
 ## Public site URL
 
 Set `PUBLIC_SITE_URL` before building to the HTTPS origin that will serve PRISM. Compose reads it from the project environment or .env. For a direct Docker build pass `--build-arg PUBLIC_SITE_URL` with the variable exported. Rebuild after changing domains. Local defaults are http://127.0.0.1:8000 for the built site and http://127.0.0.1:5173 for Vite. Keep `FRONTEND_URL` configured separately for API origin checks.

@@ -5,11 +5,13 @@ import { discoveryPlugin, siteOrigin } from './seo/plugin';
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'PUBLIC_SITE_URL');
   const localPort = command === 'serve' ? 5173 : 8000;
-  const origin = siteOrigin(env.PUBLIC_SITE_URL || `http://127.0.0.1:${localPort}`);
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const origin = siteOrigin(env.PUBLIC_SITE_URL || (host ? `https://${host}` : `http://127.0.0.1:${localPort}`));
 
   return {
     server: {
-      proxy: { '/api': 'http://127.0.0.1:8765' },
+      // Vercel routes /api directly, including in vercel dev.
+      proxy: process.env.VERCEL ? undefined : { '/api': 'http://127.0.0.1:8765' },
       // Preserve Vite's default denials and keep local data and assessment keys private.
       fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend/**', '*.sqlite*'] },
     },

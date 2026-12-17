@@ -1,5 +1,11 @@
 # Local evaluation
 
+## Vercel services · 18 December 2026
+
+Vercel CLI 69.4.0 detected Vite and FastAPI. The isolated [local launcher](scripts/vercel-dev.mjs) served the landing page, sample, local library, signup and a private notebook in Chrome. An unauthenticated second context received 401. Backend source and template requests returned 403. The Vercel schema check passed. A build with synthetic Vercel hostnames used the production origin in the sitemap.
+
+All 50 backend tests, nine frontend tests, 32 development browser tests and 34 compiled browser tests passed, along with lint, types and build. The worker polled an isolated SQLite queue and the worker fixture passed. Docker was unavailable and the CLI skips daemons. No hosted deployment, production PostgreSQL migration or live daemon was tested.
+
 ## Groq live check · 18 December 2026
 
 The previous model returned HTTP 404 for the configured account. Groq returned both text and structured JSON using `openai/gpt-oss-20b`. The [provider check](scripts/check_providers.py) received HTTP 200 from the tutor with synthetic input. All 49 backend tests passed, including the unavailable-model regression. Gemini, YouTube, Judge0 and Firebase were skipped in the live run.

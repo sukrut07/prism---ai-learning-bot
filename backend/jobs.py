@@ -19,6 +19,8 @@ class NewJob(Request):
 
 @router.post("",status_code=202)
 def enqueue(book:str,body:NewJob,owned=Depends(notebook),db=Depends(database)):
+    if os.getenv("VERCEL_ENV") == "preview":
+        raise HTTPException(503, "The Canvas worker runs only in production on Vercel.")
     if not all(os.getenv(k, "").strip() for k in ("GEMINI_API_KEY", "GEMINI_MODEL")):
         raise HTTPException(503,"Configure Gemini and start the Smart Canvas worker before submitting jobs.")
     key=hashlib.sha256(f"{book}:{body.request_id}".encode()).hexdigest()

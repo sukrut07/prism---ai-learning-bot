@@ -4,6 +4,10 @@ from sqlalchemy import (BigInteger, Column, Date, ForeignKey, Index, Integer, JS
 from sqlalchemy.orm import Session
 
 url = os.getenv("DATABASE_URL", "sqlite:///./prism.sqlite")
+if url.startswith(("postgres://", "postgresql://")):
+    url = "postgresql+psycopg://" + url.split("://", 1)[1]
+if os.getenv("VERCEL_ENV") in ("production", "preview") and not url.startswith("postgresql+psycopg://"):
+    raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database for Vercel.")
 engine = create_engine(url, pool_pre_ping=True, **(
     {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}))
 
