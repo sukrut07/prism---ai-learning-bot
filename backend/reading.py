@@ -2,8 +2,6 @@
 
 import re
 
-from sklearn.feature_extraction.text import TfidfVectorizer
-
 from .academy import templates
 from .skills import READINGS
 
@@ -28,6 +26,9 @@ def lookup(question, refs):
             if line.strip():
                 passages.append((ref, line.strip()))
     if passages:
+        # Keep the scientific stack off the API cold-start path.
+        from sklearn.feature_extraction.text import TfidfVectorizer
+
         vectorizer = TfidfVectorizer(strip_accents="unicode", stop_words="english", ngram_range=(1, 2))
         try:
             matrix = vectorizer.fit_transform([line for _, line in passages])

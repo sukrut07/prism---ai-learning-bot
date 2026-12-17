@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PRISM_HOSTED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr espeak-ng ffmpeg \
+    && rm -rf /var/lib/apt/lists/* && useradd --create-home prism
+COPY backend/requirements.txt backend/requirements.txt
+RUN pip install --no-cache-dir --no-compile -r backend/requirements.txt
+COPY backend backend
+USER prism
+EXPOSE 80
+CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-80}"]

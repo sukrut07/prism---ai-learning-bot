@@ -1,4 +1,5 @@
 import os
+from fastapi import HTTPException
 from sqlalchemy import (BigInteger, Column, Date, ForeignKey, Index, Integer, JSON, MetaData,
                         String, Table, Text, create_engine, event)
 from sqlalchemy.orm import Session
@@ -6,12 +7,14 @@ from sqlalchemy.orm import Session
 url = os.getenv("DATABASE_URL", "sqlite:///./prism.sqlite")
 if url.startswith(("postgres://", "postgresql://")):
     url = "postgresql+psycopg://" + url.split("://", 1)[1]
-if os.getenv("VERCEL_ENV") in ("production", "preview") and not url.startswith("postgresql+psycopg://"):
+hosted = os.getenv("VERCEL_ENV") in ("production", "preview") or os.getenv("PRISM_HOSTED") == "1"
+missing_db = hosted and not url.startswith("postgresql+psycopg://")
+if missing_db and os.getenv("VERCEL_ENV") != "preview":
     raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database for Vercel.")
-engine = create_engine(url, pool_pre_ping=True, **(
+engine = None if missing_db else create_engine(url, pool_pre_ping=True, **(
     {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}))
 
-if engine.dialect.name == "sqlite":
+if engine is not None and engine.dialect.name == "sqlite":
     @event.listens_for(engine, "connect")
     def foreign_keys(connection, _):
         connection.execute("PRAGMA foreign_keys=ON")
@@ -43,6 +46,8 @@ items = Table("entries", meta, Column("id", String(64), primary_key=True),
 Index("entry_lookup", items.c.book, items.c.kind, items.c.created)
 
 def database():
+    if engine is None:
+        raise HTTPException(503, "This preview needs its own PostgreSQL database.")
     with Session(engine) as session:
         yield session
 

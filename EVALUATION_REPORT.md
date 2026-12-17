@@ -1,6 +1,14 @@
 # Local evaluation
 
-## Vercel services · 18 December 2026
+## Vercel API container · 18 December 2026
+
+The hosted Python build failed at 635.25 MB against a 500 MB limit. Vercel CLI 69.4.0 detected the revised backend as a container and the configuration passed schema validation. With the local FastAPI substitution, the landing page, sample, recall library and API health returned 200. Backend source and template requests returned 403. Signup, private notebook reload and second-account denial passed.
+
+Python 3.12 ran Alembic against disposable PostgreSQL. Health, private demo copy, ownership checks and an empty worker poll passed. With no database, preview health returned 503 and production startup failed as intended. Docker was unavailable. The [CI image check](.github/workflows/verify.yml) and hosted deployment remain unverified.
+
+All 50 backend tests passed on Python 3.11 and 3.12. The coverage run exercised 102 of 102 HTTP operations. Lint, typecheck, nine frontend tests, build, 32 development and 34 compiled browser tests passed.
+
+## Earlier Vercel services check · 18 December 2026
 
 Vercel CLI 69.4.0 detected Vite and FastAPI. The isolated [local launcher](scripts/vercel-dev.mjs) served the landing page, sample, local library, signup and a private notebook in Chrome. An unauthenticated second context received 401. Backend source and template requests returned 403. The Vercel schema check passed. A build with synthetic Vercel hostnames used the production origin in the sitemap.
 

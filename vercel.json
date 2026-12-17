@@ -13,8 +13,8 @@
     },
     "backend": {
       "root": ".",
-      "framework": "fastapi",
-      "entrypoint": "backend.main:app"
+      "runtime": "container",
+      "entrypoint": "Dockerfile.api"
     }
   },
   "daemons": {

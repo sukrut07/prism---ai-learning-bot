@@ -11,11 +11,11 @@ const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 const dir = mkdtempSync(join(tmpdir(), 'prism-dev-'));
 try {
   config.services.app.devCommand = 'cd "$PRISM_ROOT" && npm run dev -- --port "$PORT" --strictPort';
-  // Let Vercel discover FastAPI without publishing the Python package as static files.
+  // Use FastAPI directly for local routing checks without Docker. Keep the package outside the static root.
   for (const file of ['requirements.txt', '.python-version']) {
     copyFileSync(join(root, file), join(dir, file));
   }
-  config.services.backend.entrypoint = 'prism_api:app';
+  config.services.backend = { root: '.', framework: 'fastapi', entrypoint: 'prism_api:app' };
   writeFileSync(join(dir, 'prism_api.py'), `import os, sys
 sys.path.insert(0, os.environ["PRISM_ROOT"])
 from backend.main import app
