@@ -41,10 +41,14 @@ def session_token(request: Request):
     return token
 
 
-def current(token=Depends(session_token), db=Depends(database)):
-    person = db.execute(select(users.c.id, users.c.name, users.c.preferred_name, users.c.focus_goal).join(sessions).where(
+def session_user(db, token):
+    return db.execute(select(users.c.id, users.c.name, users.c.preferred_name, users.c.focus_goal).join(sessions).where(
         sessions.c.token == digest(token),
         sessions.c.expires > time.time())).mappings().first()
+
+
+def current(token=Depends(session_token), db=Depends(database)):
+    person = session_user(db, token)
     if not person:
         raise HTTPException(401, "Sign in to open your workspace.")
     return person
@@ -83,11 +87,23 @@ def login(body: Account, response: Response, db=Depends(database), zone=Depends(
     issue(db, user["id"], response, zone)
     return {"name": user["name"]}
 
-@router.get("/me")
-def me(user=Depends(current), db=Depends(database), zone=Depends(local_zone)):
+def account_summary(user, db, zone):
     record_visit(db, user["id"], zone)
     db.commit()
     return {"name": user["name"], "preferred_name": user["preferred_name"]}
+
+
+@router.get("/session")
+def session(request: Request, db=Depends(database), zone=Depends(local_zone)):
+    """The workspace can check for a session before opening private routes."""
+    token = request.cookies.get(cookie)
+    user = session_user(db, token) if token else None
+    return account_summary(user, db, zone) if user else None
+
+
+@router.get("/me")
+def me(user=Depends(current), db=Depends(database), zone=Depends(local_zone)):
+    return account_summary(user, db, zone)
 
 @router.post("/logout")
 def logout(request: Request, response: Response, db=Depends(database)):

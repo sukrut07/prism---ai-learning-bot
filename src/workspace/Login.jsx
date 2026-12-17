@@ -79,7 +79,9 @@ export default function Login() {
     } catch (e) {
       if (path === '/auth/firebase' && e.status === 428) setNeedsProfile(true);
       setStep(0);
-      setError(e.message);
+      setError(path === '/login' && e.status === 401
+        ? 'Incorrect username or password. Check your username and Caps Lock. If you first used PRISM on another server, create an account here.'
+        : e.message);
     } finally {
       setBusy(false);
     }
@@ -106,7 +108,11 @@ export default function Login() {
           <h1>{register ? 'Create an account' : 'Welcome back.'}</h1>
           <Stepper step={step} go={go} disabled={busy} />
           <div className="step-body" hidden={step !== 0}>
-            <p>{showProfile ? 'Choose a name for your private menu and a daily focus goal. You can adjust your goal later.' : 'Go straight to your desk or choose where to start.'}</p>
+            <p>{showProfile
+              ? 'Choose a name for your private menu and a daily focus goal. You can adjust your goal later.'
+              : firebase
+                ? 'Use the email and password for your Firebase account.'
+                : 'Use the username you registered on this site. First visit? Choose Create an account.'}</p>
             <div className="provider-switch">
               {['Local', 'Firebase'].map((name, i) => (
                 <button
@@ -155,6 +161,8 @@ export default function Login() {
                     <input
                       name="name"
                       autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       required
                       minLength="3"
                       maxLength="80"
@@ -190,6 +198,7 @@ export default function Login() {
                   type="button"
                   className="text-button"
                   onClick={() => {
+                    form.current.elements.password.value = '';
                     setRegister(!register);
                     setNeedsProfile(false);
                     setError('');

@@ -112,7 +112,7 @@ function Shell({ client }) {
   }
   const { data: account, error: authError } = useQuery({
     queryKey: ['me'],
-    queryFn: () => api('/me'),
+    queryFn: () => api('/session'),
   });
   useEffect(() => {
     if (!account) return;
@@ -137,13 +137,15 @@ function Shell({ client }) {
     enabled: !!account && showPicker,
   });
   useEffect(() => {
-    if (authError?.status === 401)
+    if (account === null || authError?.status === 401)
       navigate('/login', {
         replace: true,
         state: {
           returnTo: location.pathname + location.search + location.hash,
         },
       });
+  }, [account, authError, navigate, location]);
+  useEffect(() => {
     const key = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -153,7 +155,7 @@ function Shell({ client }) {
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [authError, navigate, location, showPicker]);
+  }, [showPicker, invite, navigate, location]);
   function open(book, feature, initial = {}) {
     if (book !== id) {
       client.invalidateQueries({

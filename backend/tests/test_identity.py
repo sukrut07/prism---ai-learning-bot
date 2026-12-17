@@ -109,3 +109,32 @@ def test_registration_profile(client):
     assert client.post("/api/login", json=credentials).status_code == 200
     assert client.get("/api/me").json()["preferred_name"] == "Ada"
     assert client.get("/api/dashboard").json()["activity"]["goal"] == 35
+
+
+def test_session_status_and_rejected_login(client):
+    def signed_out():
+        status = client.get("/api/session")
+        assert status.status_code == 200 and status.json() is None
+        assert "no-store" in status.headers["cache-control"]
+        assert client.get("/api/me").status_code == 401
+        assert client.get("/api/notebooks").status_code == 401
+
+    signed_out()
+    credentials = account(client)
+    assert client.get("/api/session").json() == {
+        "name": credentials["name"], "preferred_name": "Alex",
+    }
+    token = client.cookies["prism_session"]
+    client.post("/api/logout").raise_for_status()
+    client.cookies.set("prism_session", token)
+    signed_out()
+    client.cookies.clear()
+
+    wrong = client.post("/api/login", json={**credentials, "password": "incorrect-password"})
+    unknown = client.post("/api/login", json={**credentials, "name": "other"})
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json() == unknown.json()
+    assert "prism_session" not in client.cookies
+    signed_out()
+    client.post("/api/login", json=credentials).raise_for_status()
+    assert client.get("/api/session").json() == client.get("/api/me").json()
