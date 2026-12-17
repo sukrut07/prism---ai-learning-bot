@@ -1,4 +1,5 @@
 # PRISM public pages include / and /sample.
+# Room membership, assignment submissions and lecture progress require authenticated API access.
 # Application pages publish their own noindex metadata.
 # Keep public rendering assets available to crawlers.
 User-agent: *

@@ -6,7 +6,7 @@ PRISM publishes two learning experiences for visitors. The [crawler rules]({{ori
 
 | Canonical page | Available on first response | Available after JavaScript loads |
 | --- | --- | --- |
-| [Home]({{origin}}/) | Heading, workspace description and a link to the sample | Rotatable optical models, light controls and study navigation |
+| [Home]({{origin}}/) | Heading, workspace description and a link to the sample | Rotatable optical models, light controls, illustrated study tour and recall deck |
 | [Graph Algorithms]({{origin}}/sample) | Course heading, summary and a link to the home page | Prerequisite tree, searchable lessons, graph simulations, code examples and curated resources |
 
 Both pages include a canonical link, a description, Open Graph fields, a summary card and JSON-LD. The landing page describes a WebApplication. The sample describes a LearningResource. Tracking parameters and client-side lesson selections do not create additional sitemap entries.

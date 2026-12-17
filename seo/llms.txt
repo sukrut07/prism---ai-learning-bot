@@ -6,7 +6,7 @@ The public preview is read-only. Account samples and private copies have distinc
 
 ## Public resources
 
-- [PRISM home]({{origin}}/): Explore light dispersion with interactive shapes and light sources.
+- [PRISM home]({{origin}}/): Explore light dispersion, swipe through the illustrated study tour and try four recall cards.
 - [Graph Algorithms]({{origin}}/sample): Browse seven linked lessons, change edge weights and compare traversal methods.
 - [Extended project guide]({{origin}}/llms-full.txt): A self-contained account of the learning workflow, supported tools, data boundaries, architecture and verification.
 - [Crawler guide]({{origin}}/robot.md): Public scope, rendering behaviour, discovery files and exclusions.
@@ -38,3 +38,5 @@ The public preview is read-only. Account samples and private copies have distinc
 - [Tool registry](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TOOL_REGISTRY.md): Available Canvas actions and server validation.
 - [Security](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/SECURITY.md): Access controls, external processing and deployment limitations.
 - [Deployment](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/DEPLOYMENT.md): Required services, public origin and environment variables.
+
+Signed-in classrooms offer timed lecture checkpoints, revision, streaks and teacher follow-up. Classroom records are private and excluded from the public index.

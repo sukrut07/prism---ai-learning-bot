@@ -37,7 +37,7 @@ export function PageHead({ path, origin }: { path: string; origin: string }) {
     url, image, description: page.description, inLanguage: 'en',
     ...(path === '/'
       ? { applicationCategory: 'EducationalApplication', operatingSystem: 'Web',
-          featureList: ['Interactive course notebooks', 'Active recall', 'Study planning', 'Model experiments'] }
+          featureList: ['Interactive course notebooks', 'Active recall', 'Study planning', 'Model experiments', 'Illustrated study tour', 'Classroom lecture checkpoints'] }
       : { learningResourceType: 'Interactive notebook', isAccessibleForFree: true,
           teaches: ['Graph traversal', 'Weighted shortest paths', 'Minimum spanning trees'],
           interactivityType: 'active', isPartOf: { '@type': 'WebApplication', name: 'PRISM', url: origin + '/' } }),

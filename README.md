@@ -4,7 +4,7 @@
 
 **An interactive academic notebook that helps you decide what to study next.** Trace an algorithm, change its inputs, test your understanding and revisit the prerequisite behind a mistake. Keep your sources, notes and presentations alongside the lesson.
 
-[Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Study tools](docs/STUDY_TOOLS.md) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
+[Classroom walkthrough](#run-a-classroom-walkthrough) · [Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Study tools](docs/STUDY_TOOLS.md) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
 
 ## Ryze Hacks 2026 · Learning and Career Development OS
 
@@ -30,6 +30,65 @@ The graph measures coverage of specific exercises. It makes no prediction about 
 ![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
 
 Use the **sun and moon** to change themes and the **grid** button to hide or restore the landing grid. Press **⌘ K** or **Ctrl K** on the home page to find a destination. Try typing “flashcards” and pressing Enter. In the signed-in workspace, the same shortcut searches notebooks.
+
+## Run a classroom walkthrough
+
+Use two browser profiles so the teacher and learner have independent sessions. Start from the illustrated **Study tour** on the home page. Swipe between lessons, local recall and the learner demo, or use the arrow keys. The **Recall deck** rotates every four seconds. Pause it or reveal an answer to read at your own pace.
+
+![Illustrated study tour and four-card recall deck](docs/images/study-tour.png)
+
+1. **[Sign in](docs/images/login-mobile.png).** Choose a local account or configured Firebase account. Sign in directly or choose **Continue to setup** to pick a start page and review it. An existing private link takes priority.
+2. **Create a room.** In **Menu**, choose **Classrooms**. The creator becomes the teacher. Share the invite code privately with the second account. Joining exposes the learner’s username, points and streak to room members.
+3. **Post a lecture.** Use a direct, browser-playable HTTPS MP4 or WebM up to two hours long. Select **Preview & split**, then write a question, two distinct choices and the correct choice for each interval. PRISM calculates boundaries in the original recording. It does not transcode or host the video. Use a stable link that everyone in the room may access.
+4. **Set an assignment.** Add instructions and a deadline. To demonstrate overdue flags in a disposable room, choose yesterday for both deadlines.
+5. **Study in the second profile.** Join with the code, play a segment, answer the checkpoint and press play for the next part. A wrong answer rewinds that part. Submit a written response and check your rank. Open **Revision** after completing the lecture.
+6. **Review in the first profile.** The teacher dashboard refreshes every 30 seconds while active. Select **Refresh room** for an immediate update. Compare completion bars, expand a learner’s row and check that overdue flags clear. Flags appear in the dashboard after the UTC due date. They do not send email.
+
+### Example recording of four minutes and 35 seconds
+
+| Playback interval | Suggested checkpoint | Cumulative points after passing |
+| --- | --- | ---: |
+| 0:00–2:00 | Which structure keeps BFS in order? | 10 |
+| 2:00–4:00 | Which vertex does Dijkstra settle next? | 20 |
+| 4:00–4:35 | Can two edges cost less than one? | 30 |
+
+```mermaid
+flowchart TD
+  Teacher[Teacher creates room] --> Invite[Student joins by code]
+  Teacher --> Split[Preview recording and author checkpoints]
+  Teacher --> Task[Set assignment and deadline]
+  Invite --> Watch
+  Split --> Watch[Play current segment at 1x]
+  Watch --> Quiz[Answer checkpoint]
+  Quiz -->|Incorrect| Watch
+  Quiz -->|Correct| Credit[Save 10 points and UTC study day]
+  Credit -->|More parts| Watch
+  Credit -->|Finished| Revision[Revision]
+  Credit --> Board[Room leaderboard]
+  Task --> Reply[Student submits response]
+  Reply --> Report[Teacher dashboard]
+  Revision --> Report
+  Task --> Due{Past due and incomplete?}
+  Split --> Due
+  Due -->|Yes| Flag[Flag for follow-up]
+  Flag --> Report
+```
+
+The chart shows how points accumulate in the example above. A retry adds no points until the learner passes that checkpoint.
+
+```mermaid
+xychart-beta
+  title "Example lecture score"
+  x-axis ["Start", "Part 1", "Part 2", "Part 3"]
+  y-axis "Points" 0 --> 30
+  bar [0, 10, 20, 30]
+```
+
+**Focus camera** is opt-in and needs browser permission on localhost or HTTPS. A local face detector checks approximate head position. If the face leaves view or the tab is hidden during playback or a quiz, a red countdown starts. Returning within ten seconds clears it. Otherwise the current segment rewinds or the quiz selection clears. Stop the camera at any time. PRISM sends neither images nor focus estimates to the teacher. A face in view cannot prove attention, and browser throttling can delay a check.
+
+**What counts toward progress?** The guided player blocks seeking and speed changes. The server checks elapsed time, segment order and answers. Members can see the original URL, so these controls apply to credit inside PRISM. The leaderboard awards ten points once per passed part. Consecutive UTC days with at least one pass extend a streak. Missing submissions and incomplete recordings are prompts for follow-up, independent of camera use.
+
+For a solo session, open **Menu → Notebook → Notes & planning → Study timer**. The animated digits follow focus, break, countdown and stopwatch modes. Reduced-motion preferences suppress digit transitions. The regular sidebar remains available for keyboard search.
 
 ## Review the project in three minutes
 
@@ -92,6 +151,8 @@ In [Skill DNA & résumé](http://127.0.0.1:5173/workspace?view=passport), choose
 ## Find a workspace feature
 
 Open **Features** on the left to search the workspace and notebook tools. On phones, tap **Features** to open the same menu. Choose a notebook in **Notebook tools use** before launching a tool, or leave it on your personal study desk. From a notebook, the same sidebar puts its tools first. Bookmark a dashboard or notebook feature to reopen it after signing in.
+
+![Study, Build and Notebook cards with three expanded tool folders](docs/images/study-menu.png)
 
 ![Study desk with a searchable navigation sidebar and links to dedicated dashboards](docs/images/workspace-sidebar.png)
 

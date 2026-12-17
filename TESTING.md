@@ -29,3 +29,11 @@ To repeat the course and access checks, run `.venv/bin/python -m pytest -q backe
 ## Ryze Hacks evidence
 
 Use a disposable development database for the dashboard journey. To create new captures separately, run `PRISM_CAPTURE=1 npx playwright test tests/pathway.spec.ts`. This intentionally replaces the three local Ryze PNGs. Review the new captures and update their hashes in the evidence manifest if accepting them. Normal test runs leave the reviewed captures alone.
+
+## Classroom regression checks
+
+Run `.venv/bin/python -m pytest -q backend/tests/test_lectures.py` for a simulated 125-second recording, server timing, multiple attempts, answer privacy, teacher access and a second student. The test advances a controlled clock and requires two questions.
+
+After building, run `PRISM_E2E_BUILT=1 npx playwright test tests/lectures.spec.ts tests/shortcuts.spec.ts`. The classroom test uses separate teacher and student sessions, a local WebM fixture and a blank canvas stream. It checks seek and speed restrictions, a quiz reset, submission visibility and teacher totals. The shortcut tests cover the menu, mobile keyboard dismissal, timer, recall deck and login setup. Keep the development source tree unchanged during browser runs because a Vite reload can close an active lesson.
+
+For a physical camera check, use localhost or HTTPS, choose Enable focus camera and grant permission. Check that a brief absence clears on return and that a continuous absence resets only the active part. Repeat on a quiz with an answer selected. Stop the camera and check the browser capture indicator. Deny permission on a fresh session and confirm the lecture remains usable.

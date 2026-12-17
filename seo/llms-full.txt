@@ -96,3 +96,11 @@ Seven browser simulations illustrate processes ranging from CPU scheduling to fu
 ## Where to verify a claim
 
 The [feature evidence index](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/submission/FEATURE_EVIDENCE.csv) maps features to code, tests and expected behaviour. The [demonstration guide](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/submission/DEMO_GUIDE.md) identifies which steps require an account. The [study tools manual](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/STUDY_TOOLS.md) describes operating limits. These references describe the repository. A hosted instance can differ by version, enabled services and configuration.
+
+## From a public tour to a private classroom
+
+The home page includes a three-stop illustrated tour and four recall cards. Use the arrow keys or swipe. Reveal an answer to pause the deck. Account setup offers a choice of starting page. The signed-in Menu groups destinations under Study, Build and Notebook.
+
+A room owner previews a direct HTTPS recording, writes one question per two-minute section including the final partial section and assigns a UTC deadline. Learners watch at normal speed, answer each question and repeat a missed part. Each passed checkpoint earns ten points. The room leaderboard shows usernames, points and consecutive study days. Completed recordings open for revision.
+
+Teachers see completion totals, missing assignments and unfinished lectures after their due dates. The optional local face-position check can reset a segment or quiz after ten consecutive seconds away. It cannot certify attention. The camera sends no frames or focus scores to teachers. A linked recording remains subject to its host's access policy.

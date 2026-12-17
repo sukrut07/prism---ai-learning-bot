@@ -88,3 +88,32 @@ Keep the two page descriptions in [metadata.ts](../src/seo/metadata.ts). The ser
 | One guide differs between development and production | Restart Vite after editing the templates, then rebuild and compare the contents of dist. |
 
 Use [the evidence matrix](../submission/FEATURE_EVIDENCE.csv) to review capability statements. Keep measured results in the dated evaluation report so crawler summaries stay useful across releases.
+
+## Follow a public visit
+
+```mermaid
+flowchart LR
+  Registry[Page registry] --> Build[Vite build]
+  Templates[Four discovery templates] --> Build
+  Build --> Map[Sitemap with two URLs]
+  Build --> HTML[Static HTML and JSON-LD]
+  Map --> Home[Home]
+  Map --> Sample[Graph Algorithms]
+  HTML --> Home
+  HTML --> Sample
+  Home --> Tour[Interactive tour and recall deck]
+  Tour --> Sample
+  Sample --> Login[Sign in]
+  Login --> Private[Private copy or classroom]
+  Private --> Guard[Server checks each request]
+```
+
+The tour changes slides in place. Its dot selection, deck answers and swipe position create no new canonical URLs. The classroom description in the guides explains the feature without listing a room, invite, recording or participant. Keep the API exclusion in robots.txt and enforce membership independently in FastAPI.
+
+| Surface | Sitemap entries | JavaScript disabled | Signed-in data |
+| --- | ---: | --- | --- |
+| Home | 1 | Heading, description and sample link | None |
+| Graph Algorithms | 1 | Course summary and return link | None |
+| Classroom and account views | 0 | Private shell with noindex | Authorized requests only |
+
+For a release, set PUBLIC_SITE_URL to the deployment origin before building. Run the compiled discovery suite in [TESTING.md](../TESTING.md) with that same value. Check the canonical and schema URLs against the sitemap, then navigate from the sample to sign-in and verify that public metadata disappears.

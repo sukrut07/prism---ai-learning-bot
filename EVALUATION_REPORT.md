@@ -1,5 +1,14 @@
 # Local evaluation
 
+## Classroom checkpoints and study navigation · 17 December 2026
+
+Chrome passed 27 development tests on isolated ports 5185 and 8785 and 29 compiled tests against migrated temporary SQLite. The first development run lost the open player during a metadata edit. The entire suite passed on rerun with the app files unchanged. The separate four-test discovery run also passed. These suites overlap.
+
+- [Classroom browser test](tests/lectures.spec.ts) used a local WebM and a synthetic blank camera stream. It covered teacher publication, speed and seek protection, a ten-second quiz reset, grading, submission, completion counts and cleared flags. Physical webcam accuracy, actual gaze and third-party media availability remain unverified.
+- [API checks](backend/tests/test_lectures.py) covered two segments, reset timing, private answers, peer isolation and teacher access. All 42 backend tests and the nine-test focused subset passed. Starlette emitted a test client deprecation warning.
+- [Navigation checks](tests/shortcuts.spec.ts) exercised folder selection, timer rendering, mobile dismissal, recall controls and optional setup. The [390 px login capture](docs/images/login-mobile.png) had no horizontal page overflow. The [tour](docs/images/study-tour.png) and [menu](docs/images/study-menu.png) were captured with reduced motion.
+- Lint, TypeScript, nine frontend tests, the build and submission checks passed. npm audit reported zero vulnerabilities. Large bundle warnings remain. Browser suites used disabled or simulated providers.
+
 ## Magic Bento · 17 December 2026
 
 The [browser test](tests/bento.spec.ts) opens Smart Start with the keyboard, searches for a demo notebook, pins it, filters the shelf and opens the notebook in dark mode at 390 px with reduced motion. Captures from a temporary database show the [Study desk spotlight](docs/images/bento-desk.png), [notebook covers](docs/images/bento-library.png) and [mobile Options menu](docs/images/bento-mobile.png). Chrome reported no horizontal page overflow on the library at 320, 390, 768, 920 or 1120 px. Mobile checks used viewport emulation.
