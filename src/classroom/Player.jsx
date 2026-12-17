@@ -37,12 +37,19 @@ export default function Player({ lesson, base, reload }) {
     pending.current = true;
     lock(true);
     try {
+      // The last fraction of a second is rounded up when publishing a recording.
+      if (action === 'watch' && extra.position === end && end === lesson.seconds) {
+        const remainder = end - video.current.duration;
+        if (remainder > 0) await new Promise((resolve) => setTimeout(resolve, remainder * 1000));
+        if (!video.current) return;
+      }
       const next = await api(base + '/lectures/' + lesson.id + '/progress', 'POST', {
         action,
         part,
         ...extra,
       });
       save(next);
+      if (action === 'watch' && next.position === end) reload();
       if (action === 'start') {
         say('');
         seek(next.position);
@@ -70,6 +77,8 @@ export default function Player({ lesson, base, reload }) {
       if (resetDue.current) {
         resetDue.current = false;
         send('restart');
+      } else if (action === 'watch' && extra.position < end && cursor.current >= end && video.current) {
+        send('watch', { position: end });
       }
     }
   }
@@ -82,6 +91,7 @@ export default function Player({ lesson, base, reload }) {
     setTime(current);
     if (current >= end - 0.03 || el.ended) {
       pause();
+      cursor.current = end;
       if (!pending.current) send('watch', { position: end });
     } else if (current - position >= 8 && !pending.current && end - current > 1)
       send('watch', { position: current });

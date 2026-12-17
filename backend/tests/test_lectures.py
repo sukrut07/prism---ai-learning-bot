@@ -33,6 +33,12 @@ def test_room_boundaries_and_checkpoints(client, monkeypatch):
     assert event("watch", position=120).status_code == 409
     assert event("answer", choice=0).status_code == 409
     assert event("start", part=1).status_code == 409
+    clock[0] += 180
+    assert event("restart").is_success
+    assert event("start").is_success
+    assert event("watch", position=.5).is_success
+    assert event("watch", position=1).status_code == 409
+    assert c.get(base+"/board").json()["lectures"][0]["progress"] == {"part": 0, "position": .5}
     for pos in range(10,121,10):
         clock[0] += 10
         assert event("watch", position=pos).is_success

@@ -35,6 +35,10 @@ All paths below use /api. Only the template preview is public in this group.
 | POST /notebooks/{book}/challenge | Concept, language and code. Returns aggregate test feedback |
 | POST /notebooks/{book}/artifacts/{key}/copy | Copy the current saved draft |
 | POST /classrooms/{room}/assignments | Host submits title, ISO due date and material |
+| POST /classrooms/{room}/lectures | Host publishes an HTTPS URL, title, due date, seconds and one keyed question for every started 120 seconds |
+| GET /classrooms/{room}/board | Owner receives per-member submissions, counts and overdue flags. Students receive their own records and a room ranking. Neither receives correct choices. |
+| POST /classrooms/{room}/lectures/{key}/progress | Student submits zero-based part and action. Use start, watch with position in seconds, restart, or answer with a zero-based choice. A 409 indicates a stale part, invalid timing or premature answer. |
+| POST /classrooms/{room}/assignments/{key}/submit | Student saves or replaces a nonblank answer of up to 4,000 characters |
 | GET /notes or PUT /notes/{id} | Account-owned notes with optional notebook, tags and revision |
 
 Learning actions are enumerated by backend.learning.Action. For an independent check send action check, the current revision, concept ID and integer answer. The server selects the question and records evidence. Reset is restricted to samples.

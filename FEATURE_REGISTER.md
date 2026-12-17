@@ -131,3 +131,13 @@ The teacher dashboard lives inside Classrooms & Meet. Teachers preview a direct 
 The workspace Menu uses three animated cards with numbered sections. On phones it opens on the right. Expand a folder by clicking or dragging right, then choose a destination. Notebook tools reuse the current context. The public Local recall menu has separate cards and a compact staggered mobile menu.
 
 The public [illustrated study tour](docs/images/prism-tour.png) sits below the live optics experiment. Its draggable carousel links to the sample, local library and demo accounts. The four-card practice deck rotates every four seconds and pauses on hover, reveal or manual pause. Reduced motion disables automatic rotation on entry.
+
+## Classroom study and navigation
+
+| Feature | Implementation | Verification |
+| --- | --- | --- |
+| Illustrated study tour, rotating recall cards, grouped menu, animated folders, optional start-page setup and timer digits | [Showcase](src/showcase/Showcase.jsx), [Card navigation](src/workspace/CardNav.jsx), [Login](src/workspace/Login.jsx), [Counter](src/shared/Counter.jsx) | [Keyboard, mobile, timer and setup](tests/shortcuts.spec.ts) |
+| Room-scoped lectures, checkpoint scoring, written work, UTC streaks and overdue flags | [Classroom API](backend/lectures.py), [Teacher and learner dashboards](src/classroom/RoomBoard.jsx) | [Ownership, peer privacy and timing](backend/tests/test_lectures.py) |
+| Normal-speed playback, revision and optional ten-second local focus reset | [Player](src/classroom/Player.jsx), [Focus camera](src/classroom/FocusCheck.jsx) | [Two-account browser workflow with synthetic video input](tests/lectures.spec.ts) |
+
+The focus check estimates face position and tab visibility. It has no role in grading or teacher reporting. The server validates progress, while access to external recordings depends on their host.

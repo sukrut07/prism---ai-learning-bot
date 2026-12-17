@@ -122,6 +122,24 @@ function Rankings({ data, teacher }) {
             After the UTC due date, missing responses and unfinished recordings appear here. Playback records
             show checkpoint progress. Confirm circumstances with the student.
           </p>
+          {leaderboard.length > 0 && (
+            <div className="room-totals">
+              {[...lectures, ...assignments].map((item) => {
+                const done = leaderboard.filter((student) =>
+                  item.questions
+                    ? student.parts[item.id] === item.questions.length
+                    : student.work[item.id],
+                ).length;
+                return (
+                  <div key={item.id}>
+                    <strong>{item.title}</strong>
+                    <div>{done} of {leaderboard.length} {item.questions ? 'completed' : 'submitted'}</div>
+                    <progress aria-label={item.title} value={done} max={leaderboard.length} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {leaderboard.map((s) => (
             <details key={s.name}>
               <summary>
@@ -238,7 +256,10 @@ export default function RoomBoard({ room, version }) {
                     <button
                       className="action"
                       aria-expanded={open === l.id}
-                      onClick={() => select(open === l.id ? '' : l.id)}
+                      onClick={() => {
+                        if (open) refetch();
+                        select(open === l.id ? '' : l.id);
+                      }}
                     >
                       {open === l.id ? 'Close lesson' : 'Study lecture'} · {l.progress.part}/
                       {l.questions.length}

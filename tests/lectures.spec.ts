@@ -73,6 +73,8 @@ test('teacher publishes a recording and student watches, resets, passes and subm
     await expect(page.getByText('Update submission')).toBeVisible();
     await host.getByText('Refresh room').click();
     await expect(host.getByText('Follow-up · 0 overdue')).toBeVisible();
+    await expect(host.getByText('1 of 1 completed')).toBeVisible();
+    await expect(host.getByText('1 of 1 submitted')).toBeVisible();
     await host.getByText(/On track/).click();
     await expect(host.getByText('The sky', { exact: true })).toBeVisible();
   } finally {

@@ -142,8 +142,10 @@ def progress(room: str, key: str, body: Event, user=Depends(current), db=Depends
     passed = None
     if body.action == "restart":
         state.update(position=start, tick=None)
+        state.pop("began", None)
     elif body.action == "start":
         state["tick"] = now
+        state.setdefault("began", now - (state["position"] - start))
     elif body.action == "watch":
         tick = state.get("tick")
         delta = body.position - state["position"]
@@ -162,8 +164,7 @@ def progress(room: str, key: str, body: Event, user=Depends(current), db=Depends
             state.pop("began", None)
         else:
             state.update(position=start, tick=None)
-    if body.action == "start":
-        state.setdefault("began", now)
+            state.pop("began", None)
     save(db, room, uid, rev, data)
     return {"part": state["part"], "position": state["position"], "passed": passed}
 
@@ -198,5 +199,6 @@ def board(room: str, user=Depends(current), db=Depends(database)):
                 work=mine.get("work", {}), assignments=[dict(t._mapping) for t in tasks],
                 lectures=[dict(id=l.id, title=l.title, due=l.due, url=l.url, seconds=l.seconds,
                                questions=[dict(prompt=q["prompt"], choices=q["choices"]) for q in l.questions],
-                               progress=mine.get("lessons", {}).get(l.id, {"part": 0, "position": 0}))
+                               progress={k: mine.get("lessons", {}).get(l.id, {}).get(k, 0)
+                                         for k in ("part", "position")})
                           for l in lessons])
