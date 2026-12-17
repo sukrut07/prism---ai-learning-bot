@@ -12,7 +12,56 @@
 
 **Try the [no-login demo](http://127.0.0.1:5173/sample)** after [starting PRISM](#run-locally). Expand **Try Skill DNA**, select DSA and answer “Stack” to the first question. Select **Serve next** to compare the queue and stack. Try the printer question with B. Alternatively, follow the Python prerequisite recommendation and pass two checks to return to DSA. Refresh to reset this public session.
 
-![Skill DNA dashboard showing an initial Python result and a role-specific recommendation](evidence/ryze-skill-dna.png)
+### How Skill DNA chooses the next exercise
+
+The [React skill map](src/features/dashboard/SkillMap.jsx) shows two results from the [pathway API](backend/pathway.py). **Role coverage** measures completed work across the target skills. **Next exercise** depends on missed checks and prerequisites, so the lowest score does not always come first.
+
+```mermaid
+flowchart TB
+    subgraph guest["Public demo · /sample"]
+        G["React Trial<br/>Keep up to 50 answers"]
+        D["POST /api/pathway/demo<br/>Grade the answer history"]
+        T["Temporary check results<br/>Reset on refresh"]
+        G --> D --> T
+    end
+
+    subgraph privatePath["Signed-in workspace"]
+        W["React Career<br/>Set role or submit answer"]
+        A["POST /api/pathway/role<br/>POST /api/pathway/answer"]
+        S[("Account pathway<br/>Revision-checked writes")]
+        R["GET /api/pathway<br/>Read account progress"]
+        W --> A --> S --> R
+    end
+
+    subgraph engine["FastAPI · skills.py"]
+        E["Owner's evidence<br/>CodeLab attempts and Academy results"]
+        N["Build skill nodes<br/>Passed checks, labs and concept credit"]
+        C["Role coverage<br/>Average the scores on the role's route"]
+        P["Select a target<br/>Missed check, unfinished skill, then lowest score"]
+        F["Resolve prerequisites<br/>Require the first two checks of each parent"]
+        N --> C
+        N --> P --> F
+    end
+
+    T -->|Trial checks only| N
+    R -->|Saved checks and role| N
+    R --> E --> N
+    C --> M["React SkillMap<br/>Skill scores, role coverage and next action"]
+    F -->|Focus and reason| M
+
+    classDef trial fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef account fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef logic fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    classDef result fill:#fef3c7,stroke:#b45309,color:#451a03
+    class G,D,T trial
+    class W,A,S,R,E account
+    class N,C,P,F logic
+    class M result
+```
+
+**Why Python can show 14% while role coverage shows 2%.** Python has seven available credits across three checks, three labs and one Academy credit. Passing one check earns 1/7, rounded to 14%. If the other five skills on the AI/ML Engineer Intern route are at zero, the rounded average is 2%.
+
+The [recommendation rules](backend/skills.py) follow prerequisite links. A missed DSA check can send you back to Python until you pass its first two checks. Once there are no missed checks, a pending lab retry or an incomplete Code Defense can take priority.
 
 ### A five-minute evaluation
 
