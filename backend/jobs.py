@@ -10,7 +10,7 @@ from sqlalchemy import insert,select,update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .canvas import Request
-from .db import database,engine,jobs
+from .db import database,jobs
 from .notebooks import notebook
 
 router=APIRouter(prefix="/api/notebooks/{book}/jobs")
@@ -19,7 +19,7 @@ class NewJob(Request):
 
 @router.post("",status_code=202)
 def enqueue(book:str,body:NewJob,owned=Depends(notebook),db=Depends(database)):
-    if not os.getenv("GEMINI_API_KEY") or not os.getenv("GEMINI_MODEL"):
+    if not all(os.getenv(k, "").strip() for k in ("GEMINI_API_KEY", "GEMINI_MODEL")):
         raise HTTPException(503,"Configure Gemini and start the Smart Canvas worker before submitting jobs.")
     key=hashlib.sha256(f"{book}:{body.request_id}".encode()).hexdigest()
     job=uuid4().hex
@@ -44,10 +44,12 @@ def state(db,book,key):
 @router.get("/{key}/events")
 def events(book:str,key:str,owned=Depends(notebook),db=Depends(database)):
     state(db,book,key)
+    bind = db.get_bind()
+    db.rollback()  # Release the read transaction before the long-lived stream.
     async def stream():
         previous=None
         for _ in range(300):
-            with Session(engine) as session:
+            with Session(bind) as session:
                 snapshot=state(session,book,key)
             if snapshot!=previous:
                 yield "data: "+json.dumps(snapshot)+"\n\n"

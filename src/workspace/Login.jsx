@@ -22,15 +22,41 @@ export default function Login() {
   const [step, setStep] = useState(0),
     [page, setPage] = useState('Study desk'),
     [handle, setHandle] = useState('');
+  const [needsProfile, setNeedsProfile] = useState(false);
+  const [reviewProfile, setReviewProfile] = useState(null);
+  const showProfile = register || (firebase && needsProfile);
   const form = React.useRef(null);
+  const confirmation = React.useRef(null);
+
+  function readAccount() {
+    const fields = Object.fromEntries(new FormData(form.current));
+    delete fields.startPage;
+    if (showProfile) {
+      fields.profile = { preferred_name: fields.preferred_name.trim(), focus_goal: Number(fields.focus_goal) };
+      delete fields.preferred_name;
+      delete fields.focus_goal;
+    }
+    return fields;
+  }
+
+  function validateAccount() {
+    if (confirmation.current) {
+      const matches = confirmation.current.value === form.current.elements.password.value;
+      confirmation.current.setCustomValidity(matches ? '' : 'Passwords must match.');
+    }
+    return form.current.reportValidity();
+  }
+
   function go(next) {
     if (next > 0 && !step) {
       if (firebase && !options.firebase) {
         setError('Choose an available sign-in method.');
         return;
       }
-      if (!form.current.reportValidity()) return;
-      setHandle(new FormData(form.current).get(firebase ? 'email' : 'name'));
+      if (!validateAccount()) return;
+      const fields = readAccount();
+      setHandle(firebase ? fields.email : fields.name);
+      setReviewProfile(fields.profile);
     }
     setError('');
     setStep(next);
@@ -51,6 +77,7 @@ export default function Login() {
       await api(path, 'POST', body);
       navigate(destination, { replace: true });
     } catch (e) {
+      if (path === '/auth/firebase' && e.status === 428) setNeedsProfile(true);
       setStep(0);
       setError(e.message);
     } finally {
@@ -63,8 +90,8 @@ export default function Login() {
       go(2);
       return;
     }
-    const fields = Object.fromEntries(new FormData(e.currentTarget));
-    delete fields.startPage;
+    if (!step && !validateAccount()) return;
+    const fields = readAccount();
     const action = register ? 'register' : 'login';
     authenticate(firebase ? '/auth/firebase' : '/' + action, firebase ? { ...fields, action } : fields);
   }
@@ -75,11 +102,11 @@ export default function Login() {
         prism.
       </Link>
       <div className="login-grid">
-        <form ref={form} className="panel" onSubmit={submit}>
+        <form ref={form} className="panel" onSubmit={submit} onInput={() => confirmation.current?.setCustomValidity('')}>
           <h1>{register ? 'Create an account' : 'Welcome back.'}</h1>
           <Stepper step={step} go={go} disabled={busy} />
           <div className="step-body" hidden={step !== 0}>
-            <p>Go straight to your desk or choose where to start.</p>
+            <p>{showProfile ? 'Choose a name for your private menu and a daily focus goal. You can adjust your goal later.' : 'Go straight to your desk or choose where to start.'}</p>
             <div className="provider-switch">
               {['Local', 'Firebase'].map((name, i) => (
                 <button
@@ -89,6 +116,7 @@ export default function Login() {
                   aria-pressed={firebase === !!i}
                   onClick={() => {
                     switchProvider(!!i);
+                    setNeedsProfile(false);
                     setError('');
                   }}
                 >
@@ -102,6 +130,20 @@ export default function Login() {
               </p>
             ) : (
               <fieldset key={String(firebase)} disabled={busy}>
+                {showProfile && (
+                  <div className="signup-profile">
+                    <label>
+                      Preferred name
+                      <input name="preferred_name" required autoComplete="nickname" maxLength={60}
+                        pattern=".*\S.*" placeholder="Alex" />
+                    </label>
+                    <label>
+                      Daily focus goal (min)
+                      <input name="focus_goal" required type="number" min={5} max={480}
+                        placeholder="5–480" />
+                    </label>
+                  </div>
+                )}
                 {firebase ? (
                   <label>
                     Email
@@ -124,6 +166,7 @@ export default function Login() {
                   Password
                   <input
                     name="password"
+                    placeholder={register ? 'At least ' + (firebase ? 6 : 10) + ' characters' : undefined}
                     type="password"
                     autoComplete={register ? 'new-password' : 'current-password'}
                     minLength={firebase ? 6 : 10}
@@ -131,6 +174,12 @@ export default function Login() {
                     required
                   />
                 </label>
+                {register && (
+                  <label>
+                    Confirm password
+                    <input ref={confirmation} required type="password" autoComplete="new-password" maxLength={128} />
+                  </label>
+                )}
                 <button className="action" disabled={busy}>
                   {register ? 'Create account' : 'Sign in'}
                 </button>
@@ -142,6 +191,7 @@ export default function Login() {
                   className="text-button"
                   onClick={() => {
                     setRegister(!register);
+                    setNeedsProfile(false);
                     setError('');
                   }}
                 >
@@ -171,6 +221,7 @@ export default function Login() {
                   <p>
                     {firebase ? 'Firebase' : 'Local'} · {handle}
                   </p>
+                  {reviewProfile && <p>{reviewProfile.preferred_name} · {reviewProfile.focus_goal} minutes per day</p>}
                   <p>Opening {returning ? 'your requested page' : page}.</p>
                 </>
               )}

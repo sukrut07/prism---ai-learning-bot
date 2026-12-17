@@ -1,3 +1,4 @@
+import { fillSignup } from './signup';
 import { visit } from './navigation';
 import {expect,test,type Page} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
@@ -12,7 +13,7 @@ async function openFeature(page:Page, name:string){
 }
 test('private notebook from source to export and assessment',async({page})=>{
   await page.goto('/workspace');await page.getByRole('button',{name:'Create an account'}).click();
-  await page.getByLabel('Username').fill('test_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
+  await page.getByLabel('Username').fill('test_'+randomUUID().slice(0,8));await fillSignup(page);
   await page.getByRole('button',{name:'Create account',exact:true}).click();await visit(page,'AI Academy');
   await page.getByRole('button',{name:/Explore sample notebook/}).click();
   await expect(page.locator('.desk-title h1')).toHaveText('Graph Algorithms');
@@ -57,7 +58,7 @@ test('private notebook from source to export and assessment',async({page})=>{
 test('dashboard notes persist and can be reopened and edited',async({page})=>{
   await page.goto('/login');await page.getByRole('button',{name:'Create an account'}).click();
   await page.getByLabel('Username').fill('note_'+randomUUID().slice(0,8));
-  await page.getByLabel('Password').fill('test-prism-password');
+  await fillSignup(page);
   await page.getByRole('button',{name:'Create account',exact:true}).click();
   await enterNotebook(page);await openFeature(page,'Notetaker');
   const title=page.getByLabel('Note title'),body=page.getByLabel('Note text');
@@ -74,7 +75,7 @@ test('dashboard notes persist and can be reopened and edited',async({page})=>{
 
 test('dashboard timer, roadmap and classroom work inline',async({page})=>{
   await page.goto('/login');await page.getByRole('button',{name:'Create an account'}).click();
-  await page.getByLabel('Username').fill('desk_'+randomUUID().slice(0,8));await page.getByLabel('Password').fill('test-prism-password');
+  await page.getByLabel('Username').fill('desk_'+randomUUID().slice(0,8));await fillSignup(page);
   await page.getByRole('button',{name:'Create account',exact:true}).click();
   await enterNotebook(page);await openFeature(page,'Roadmap creator');
   await page.getByLabel('Learning goal').fill('Graph theory');
@@ -117,7 +118,7 @@ test('create a notebook directly from the picker and find it again', async ({ pa
   await page.goto('/login');
   await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Username').fill('book_' + randomUUID().slice(0, 8));
-  await page.getByLabel('Password').fill('test-prism-password');
+  await fillSignup(page);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await page.getByRole('button', { name: 'Notebook', exact: true }).click();
 

@@ -1,5 +1,23 @@
 # Local evaluation
 
+## Endpoint checks · 18 December 2026
+
+All 48 backend tests passed. The [operation audit](backend/tests/route_coverage.py) recorded at least one 2xx response for all 102 documented method and path pairs across 94 paths. These include simulated provider responses. The [live probes](scripts/check_providers.py) returned HTTP 200 for GitHub tree listing, GitHub file import, Hugging Face dataset search and Crossref papers. Groq, Gemini, YouTube, Firebase and Judge0 were unconfigured. The Canvas worker used fixtures. No live cloud chat, Firebase sign-in, remote grading or live Canvas generation was verified.
+
+Nine frontend unit tests, lint, type checking, production build, all 32 development browser tests and all 34 compiled browser tests passed, including the [local notebook tutor](tests/tutor-local.spec.ts).
+
+## Signup details · 18 December 2026
+
+The [mobile signup test](tests/signup.spec.ts) checks required fields, password mismatch, review and switching back to login. The [identity tests](backend/tests/test_identity.py) cover invalid profiles, persistence, dashboard goals, returning users and Firebase isolation. Firebase tests used simulated responses. A temporary SQLite database reached revision `013_preferred_name` before the local development migration. The form fit five emulated widths from 320 to 1470 px.
+
+All 43 backend tests, nine frontend tests, 31 development browser tests and 33 compiled browser tests passed. Lint, type checking and the production build passed.
+
+## Local note library · 18 December 2026
+
+The [library test](tests/library.spec.ts) passed in development and in the compiled app at 390 px. It checks invalid notes, saving, reloading, term search, keyboard previews and clearing an empty search. The [offline check](tests/discovery.spec.ts) opened the compiled editor without a network connection. A separate Chrome check used a 90-character title and long unbroken notes at nine widths from 320 to 1470 px. The document stayed within the viewport and the library showed one recalled concept after practice. These checks used browser emulation.
+
+All 42 backend tests, nine frontend tests, 30 development browser tests and 32 compiled browser tests passed. Lint, type checking and the production build passed.
+
 ## Workflow and quick access · 17 December 2026
 
 The [landing checks](tests/shortcuts.spec.ts) passed in both builds. The [new panel](docs/images/study-guide.png) stays below the first screen at seven sizes. Chrome verified the three steps, three metrics, menu dismissal, focus return and practice navigation at 320 px. A separate compiled check opened all five shortcuts, including the sign-in redirect for the private planner. Layout checks used emulation.

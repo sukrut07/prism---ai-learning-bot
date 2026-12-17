@@ -15,6 +15,7 @@ if engine.dialect.name == "sqlite":
 meta = MetaData()
 users = Table("users", meta, Column("id", String(40), primary_key=True),
               Column("name", String(80), unique=True, nullable=False), Column("password", Text, nullable=False),
+              Column("preferred_name", String(60)),
               Column("resume_token", String(64)),
               Column("focus_goal", Integer, nullable=False, server_default="50"))
 visits = Table("study_visits", meta,

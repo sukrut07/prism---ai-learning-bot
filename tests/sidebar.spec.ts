@@ -1,3 +1,4 @@
+import { profile } from './signup';
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { visit } from './navigation';
@@ -6,7 +7,7 @@ test('sidebar filters, remembers the notebook and follows history on desktop and
   page,
 }) => {
   await page.request.post('/api/register', {
-    data: { name: 'rail_' + randomUUID().slice(0, 8), password: 'test-prism-password' },
+    data: { profile, name: 'rail_' + randomUUID().slice(0, 8), password: 'test-prism-password' },
   });
   const { id } = await (await page.request.post('/api/notebooks/demo')).json();
   await page.goto('/workspace');

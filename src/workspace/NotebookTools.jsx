@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { modes } from './navigation';
 import { api } from './api';
 import { QRCodeSVG } from 'qrcode.react';
@@ -27,6 +28,14 @@ export default function NotebookTools({
   const [limit, setLimit] = useState(12);
   const [code, setCode] = useState(''),
     [language, setLanguage] = useState('Python');
+  const { data: health } = useQuery({
+    queryKey: ['health'],
+    queryFn: () => api('/health'),
+    enabled: active === 'aid',
+    staleTime: 30000,
+  });
+  const provider = { tutor: 'gemini', roadmap: 'gemini', canvas: 'gemini', videos: 'youtube', execute: 'runner' }[mode];
+  const unavailable = health?.configured?.[provider] === false;
   const coding = ['execute', 'diagnostics'].includes(mode);
   async function importLocal() {
     const data = JSON.parse(localStorage.getItem('prism.study.v1') || '{}');
@@ -62,12 +71,15 @@ export default function NotebookTools({
           className="desk-panel"
           onSubmit={(e) => {
             e.preventDefault();
+            const local = mode === 'tutor' && e.nativeEvent.submitter?.value === 'local';
+            if (unavailable && !local) return;
             const f = new FormData(e.currentTarget);
             run(() =>
               mode === 'canvas'
                 ? queueCanvas(f.get('prompt'))
                 : api(base + '/tools', 'POST', {
                     tool: mode,
+                    local,
                     prompt: coding ? code : f.get('prompt'),
                     days: Number(f.get('days') || 7),
                     grounded: f.get('grounded') === 'on',
@@ -134,9 +146,20 @@ export default function NotebookTools({
               <input type="checkbox" defaultChecked name="grounded" /> Ground answer in notebook sources
             </label>
           )}
-          <button className="action" disabled={busy || (mode === 'canvas' && job?.book === id)}>
+          {unavailable && <p role="status">{{
+            gemini: 'Gemini needs a server API key and model.',
+            youtube: 'YouTube search needs a server API key.',
+            runner: 'Code execution needs an isolated runner. Python syntax checks are available in Diagnostics.',
+          }[provider]}</p>}
+          {mode === 'tutor' && (
+            <p>Search locally for exact excerpts from notebook sources, or uncheck grounding to search Academy readings.</p>
+          )}
+          <button className="action" disabled={busy || unavailable || (mode === 'canvas' && job?.book === id)}>
             {modes[mode].label}
           </button>
+          {mode === 'tutor' && (
+            <button className="secondary" type="submit" value="local" disabled={busy}>Search locally</button>
+          )}
         </form>
       )}
       {active === 'sources' && (

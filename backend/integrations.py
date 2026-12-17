@@ -55,10 +55,12 @@ def github(book:str,body:RepositoryFile,owned=Depends(notebook),db=Depends(datab
         raise HTTPException(422,"Enter a repository and a relative file path.")
     data=request_json("GET","https://api.github.com/repos/"+body.repo+"/contents/"+quote(body.path,safe="/"),
                       headers={"Accept":"application/vnd.github+json"})
-    if not isinstance(data,dict) or data.get("type")!="file" or data.get("size",0)>250000 or data.get("encoding")!="base64":
+    if not isinstance(data,dict) or data.get("type")!="file" or not isinstance(data.get("size"), int) or data["size"]>250000 or data.get("encoding")!="base64":
         raise HTTPException(422,"Select a text file smaller than 250 KB.")
+    if not isinstance(data.get("sha"), str) or not isinstance(data.get("content"), str):
+        raise HTTPException(502, "Invalid repository file.")
     try:
-        content=passages("repository.txt",base64.b64decode(data["content"]))
+        content=passages("repository.txt",base64.b64decode("".join(data["content"].split()), validate=True))
     except (ValueError,KeyError) as exc:
         raise HTTPException(502,"Invalid repository file.") from exc
     item=entry(db,book,"source",body.repo+"/"+body.path,{"passages":content,"git_sha":data["sha"]})

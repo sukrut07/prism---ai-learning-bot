@@ -1,3 +1,4 @@
+import { profile } from './signup';
 import { visit } from './navigation';
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -29,7 +30,7 @@ test('adaptive desk, defense, report, project, studio and mobile recovery', asyn
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.request.post('/api/register', {
-    data: { name: 'path_' + randomUUID().slice(0, 8), password: 'test-prism-password' },
+    data: { profile, name: 'path_' + randomUUID().slice(0, 8), password: 'test-prism-password' },
   });
   await page.goto('/workspace');
   await visit(page,'Skill DNA & pathways');

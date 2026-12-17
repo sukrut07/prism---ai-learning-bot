@@ -6,7 +6,8 @@ from uuid import uuid4
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
+from typing import Annotated
 from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import IntegrityError
 from .activity import local_zone, record_visit
@@ -21,11 +22,20 @@ class Account(BaseModel):
     name: str = Field(min_length=3, max_length=80, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(min_length=10, max_length=128)
 
+class SignupProfile(BaseModel):
+    preferred_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    focus_goal: int = Field(strict=True, ge=5, le=480)
+
+
+class Registration(Account):
+    profile: SignupProfile
+
+
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 def current(request: Request, db=Depends(database)):
-    person = db.execute(select(users.c.id, users.c.name, users.c.focus_goal).join(sessions).where(
+    person = db.execute(select(users.c.id, users.c.name, users.c.preferred_name, users.c.focus_goal).join(sessions).where(
         sessions.c.token == digest(request.cookies.get(cookie, "")),
         sessions.c.expires > time.time())).mappings().first()
     if not person:
@@ -42,11 +52,12 @@ def issue(db, uid, response, zone):
                         samesite="strict", max_age=ttl, path="/api")
 
 @router.post("/register", status_code=201)
-def register(body: Account, response: Response, db=Depends(database), zone=Depends(local_zone)):
+def register(body: Registration, response: Response, db=Depends(database), zone=Depends(local_zone)):
     uid = uuid4().hex
     name = body.name.lower()
     try:
-        db.execute(insert(users).values(id=uid, name=name, password=hasher.hash(body.password)))
+        db.execute(insert(users).values(id=uid, name=name, password=hasher.hash(body.password),
+                                        **body.profile.model_dump()))
         issue(db, uid, response, zone)
     except IntegrityError:
         db.rollback()
@@ -69,7 +80,7 @@ def login(body: Account, response: Response, db=Depends(database), zone=Depends(
 def me(user=Depends(current), db=Depends(database), zone=Depends(local_zone)):
     record_visit(db, user["id"], zone)
     db.commit()
-    return {"name": user["name"]}
+    return {"name": user["name"], "preferred_name": user["preferred_name"]}
 
 @router.post("/logout")
 def logout(request: Request, response: Response, db=Depends(database)):

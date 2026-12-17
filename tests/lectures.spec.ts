@@ -1,3 +1,4 @@
+import { profile } from './signup';
 import { test, expect } from '@playwright/test';
 import { visit } from './navigation';
 import { randomUUID } from 'node:crypto';
@@ -16,7 +17,7 @@ test('teacher publishes a recording and student watches, resets, passes and subm
         route.fulfill({ path: 'tests/fixtures/blue.webm', contentType: 'video/webm' }),
       );
       await p.request.post('/api/register', {
-        data: { name: 'room_' + randomUUID().slice(0, 8), password: 'long-test-password' },
+        data: { profile, name: 'room_' + randomUUID().slice(0, 8), password: 'long-test-password' },
       });
     }
     await host.request.post('/api/classrooms', { data: { name: 'Painting' } });

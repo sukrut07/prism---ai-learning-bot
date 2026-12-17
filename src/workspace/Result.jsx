@@ -131,6 +131,7 @@ export default function Result({ item, base, run, entries = [], state, act, go, 
         </details>
       )}
       {typeof c.answer === 'string' && <p>{c.answer}</p>}
+      {c.readings?.length > 0 && <ol>{c.readings.map((label, i) => <li key={i}>{label}</li>)}</ol>}
       {c.references?.map((r) => (
         <blockquote key={r.source + r.index}>
           <a

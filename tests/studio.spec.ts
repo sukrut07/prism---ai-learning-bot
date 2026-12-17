@@ -1,3 +1,4 @@
+import { fillSignup } from './signup';
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
@@ -15,7 +16,7 @@ test('build a course and use its study tools without provider keys', async ({ pa
   await page.goto('/login');
   await button('Create an account').click();
   await page.getByLabel('Username').fill('tools_' + randomUUID().slice(0, 8));
-  await page.getByLabel('Password').fill('test-prism-password');
+  await fillSignup(page);
   await button('Create account').click();
   await button('Knowledge compiler').click();
   await button('Compile notebook ↗').click();

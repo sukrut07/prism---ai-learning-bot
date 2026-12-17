@@ -29,7 +29,7 @@ def request_json(method, url, **kwargs):
         raise HTTPException(503, "Provider quota or access denied." if code in (403,429) else "The provider is unavailable or returned invalid data.") from exc
 
 def gemini(payload):
-    key, model = os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_MODEL")
+    key, model = os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("GEMINI_MODEL", "").strip().removeprefix("models/")
     if not key or not model:
         raise HTTPException(503, "Configure GEMINI_API_KEY and GEMINI_MODEL on the server to use AI generation.")
     return request_json("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -49,6 +49,7 @@ class ToolInput(BaseModel):
     prompt: str = Field(min_length=1, max_length=24000)
     days: int = Field(default=7, ge=1, le=30)
     grounded: bool = True
+    local: bool = False
     language: Literal["Python","C++","C","Java","JavaScript"] = "Python"
     stdin: str = Field(default="",max_length=4000)
 
@@ -65,6 +66,12 @@ def tutor(db, book, body):
         raise HTTPException(422, "No matching source passages. Upload material or change the question.")
     if body.tool == "passages":
         return {"references":refs}
+    if body.local:
+        from .reading import library, lookup
+        match = lookup(body.prompt, refs if body.grounded else library())
+        return {"answer": "Local reading · excerpts\n\n" + match["answer"],
+                "references": match["sources"] if body.grounded else [],
+                "readings": [] if body.grounded else [r["label"] for r in match["sources"]]}
     history = list(db.execute(select(items.c.title, items.c.content).where(
         items.c.book == book, items.c.kind == "tutor").order_by(items.c.created.desc()).limit(4)))
     prompt = json.dumps({"question":body.prompt,"previous":[[t,c.get("answer","")[:1200]] for t,c in reversed(history)],"passages":refs})
@@ -82,7 +89,7 @@ from time import time
 
 @lru_cache(maxsize=128)
 def video_page(query, duration, page, window):
-    key = os.getenv("YOUTUBE_API_KEY")
+    key = os.getenv("YOUTUBE_API_KEY", "").strip()
     base = "https://www.googleapis.com/youtube/v3/"
     params = dict(key=key, q=query[:300], part="snippet", type="video", maxResults=8,
                   safeSearch="strict", videoDuration=duration)
@@ -112,7 +119,7 @@ def video_page(query, duration, page, window):
 
 
 def videos(query, duration="any", page=""):
-    if not os.getenv("YOUTUBE_API_KEY"):
+    if not os.getenv("YOUTUBE_API_KEY", "").strip():
         raise HTTPException(503, "Configure YOUTUBE_API_KEY on the server to search videos.")
     return video_page(query, duration, page, int(time()//900))
 
@@ -167,8 +174,9 @@ def run(book: str, body: ToolInput, owned=Depends(notebook), db=Depends(database
                 result = {"answer":f"Python syntax parsed successfully. Found {sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))} function definitions."}
             except SyntaxError as exc:
                 result = {"answer":f"Line {exc.lineno}, column {exc.offset}: {exc.msg}"}
-    except (ValidationError, TypeError, KeyError, IndexError) as exc:
+    except (ValidationError, TypeError, KeyError, IndexError, AttributeError) as exc:
         raise HTTPException(502,"Provider output failed validation.") from exc
-    row = entry(db, book, body.tool, body.prompt[:160], result)
+    kind = "reading" if body.tool == "tutor" and body.local else body.tool
+    row = entry(db, book, kind, body.prompt[:160], result)
     db.commit()
     return row

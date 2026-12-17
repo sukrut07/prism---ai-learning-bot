@@ -67,7 +67,15 @@ function useCanvas(base, refresh) {
   useEffect(() => {
     if (!job) return;
     const events = new EventSource('/api' + base + '/jobs/' + job + '/events');
-    events.onerror = () => setStatus('Reconnecting to the worker…');
+    events.onerror = () => {
+      if (events.readyState !== EventSource.CLOSED) {
+        setStatus('Reconnecting to the worker…');
+        return;
+      }
+      sessionStorage.removeItem(storageKey);
+      setJob(null);
+      setStatus('Canvas updates stopped. Refresh the notebook to check saved results.');
+    };
     events.onmessage = (e) => {
       const data = JSON.parse(e.data);
       setStatus(data.error || data.state);

@@ -27,7 +27,7 @@ def client(tmp_path):
 
 def account(c):
     body={"name":"u"+uuid4().hex[:8],"password":"sample-test-account"}
-    assert c.post("/api/register",json=body).status_code==201
+    assert c.post("/api/register",json=dict(body, profile={"preferred_name":"Alex","focus_goal":50})).status_code==201
     return body
 
 def notebook(c):
@@ -165,6 +165,9 @@ def test_worker_commits_result_once_and_handles_failure(client,monkeypatch):
     monkeypatch.setattr(worker,"build_canvas",result)
     assert worker.work_once(bind)
     assert not worker.work_once(bind)
+    events = client.get(p+"/jobs/"+j+"/events")
+    assert events.headers["content-type"].startswith("text/event-stream")
+    assert '"state": "completed"' in events.text
     assert len([e for e in client.get(p).json()["entries"] if e["kind"]=="canvas"])==1
     data["request_id"]=str(uuid4())
     key=client.post(p+"/jobs",json=data).json()["id"]

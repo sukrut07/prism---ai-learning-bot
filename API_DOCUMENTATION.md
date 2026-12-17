@@ -2,6 +2,8 @@
 
 Run the API and open [/docs](http://127.0.0.1:8765/docs) for interactive request and response schemas. Authentication uses a cookie scoped to /api.
 
+New accounts require a `profile` object with a trimmed `preferred_name` of 1–60 characters and an integer `focus_goal` of 5–480 minutes. Send it alongside `name` and `password` to `POST /api/register`, or alongside `email`, `password` and `action: "register"` to `POST /api/auth/firebase`. Password confirmation stays in the browser. Existing accounts sign in with credentials alone. If Firebase login returns 428 for a verified identity without a PRISM account, repeat the login with the profile. Run `.venv/bin/python -m alembic upgrade head` before starting the updated API.
+
 | Operation | Endpoint |
 |---|---|
 | Register, sign in or sign out | POST /api/register, /api/login, /api/logout |
@@ -16,6 +18,12 @@ Run the API and open [/docs](http://127.0.0.1:8765/docs) for interactive request
 | Practice and submit an answer | POST .../practice, POST .../practice/{key} |
 
 Updates to editable artifacts require the loaded revision. A stale edit returns 409. Missing provider credentials return 503. Invalid documents and inputs return a validation error.
+
+## Readiness and local tutoring
+
+`GET /api/health` checks database access to account profile columns. A database error returns 503. The `configured` flags indicate the presence of server settings for Groq, Gemini, YouTube, Firebase and the isolated runner. They do not establish provider availability, credentials, remaining quota or worker status.
+
+`POST /api/notebooks/{book}/tools` accepts `{"tool":"tutor","prompt":"Dijkstra","local":true,"grounded":true}`. This stores a reading with matching sentences and source references. Set `grounded` to false for Academy readings. Local readings stay out of Gemini conversation history. Generated tutoring still requires Gemini. Invalid requests return field locations and messages without the raw input.
 
 ## Study Desk routes
 

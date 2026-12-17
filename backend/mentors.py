@@ -74,8 +74,10 @@ def mentor(book: str, body: Request, owned=Depends(notebook)):
 def datasets(book: str, q: str = Query(min_length=2, max_length=120), owned=Depends(notebook)):
     rows = tools.request_json("GET", "https://huggingface.co/api/datasets",
                               params={"search": q, "limit": 12, "sort": "downloads", "direction": -1})
+    if not isinstance(rows, list):
+        raise HTTPException(502, "The dataset provider returned invalid results.")
     return [dict(id=r["id"], downloads=r.get("downloads", 0)) for r in rows
-            if isinstance(r, dict) and not r.get("private") and re.fullmatch(r"[\w.-]+/[\w.-]+", r.get("id", ""))]
+            if isinstance(r, dict) and not r.get("private") and isinstance(r.get("id"), str) and re.fullmatch(r"[\w.-]+/[\w.-]+", r.get("id", ""))]
 
 
 @router.get("/repository")
@@ -84,7 +86,10 @@ def repository(book: str, repo: str = Query(max_length=150, pattern=r"^[\w-]+/[\
         raise HTTPException(422, "Enter owner/repository.")
     data = tools.request_json("GET", f"https://api.github.com/repos/{repo}/git/trees/HEAD",
                               params={"recursive": 1})
-    files = [row["path"] for row in data.get("tree", []) if row.get("type") == "blob"
+    if not isinstance(data, dict) or not isinstance(data.get("tree"), list):
+        raise HTTPException(502, "GitHub returned an invalid file list.")
+    files = [row["path"] for row in data["tree"] if isinstance(row, dict) and row.get("type") == "blob"
+             and isinstance(row.get("path"), str) and isinstance(row.get("size", 0), int)
              and row.get("size", 0) <= 250000 and row["path"].endswith((".js",".ts",".tsx",".jsx",".py",".java",".md",".cpp"))]
     return {"files": files[:250], "limited": bool(data.get("truncated") or len(files) > 250)}
 

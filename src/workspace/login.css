@@ -182,3 +182,12 @@ main.auth.sign-in {
     }
   }
 }
+
+.signup-profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 0 16px;
+}
+.sign-in .signup-profile label { margin: 0; }
+.sign-in .panel .step-body { overflow-wrap: anywhere; }
+.sign-in .panel fieldset input::placeholder { font-weight: 400; }

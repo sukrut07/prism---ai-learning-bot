@@ -3,12 +3,25 @@ import time
 from collections import defaultdict, deque
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from fastapi import Depends
+from .db import database, users
 from . import frontend
 from . import auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway
 
 app = FastAPI(title="PRISM academic workspace",version="3.0")
 for module in (auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway):
     app.include_router(module.router)
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    # Preserve field feedback without echoing credentials, uploaded text or code.
+    return JSONResponse({"detail": [
+        {k: error[k] for k in ("loc", "msg", "type")} for error in exc.errors()
+    ]}, status_code=422)
+
 
 recent = defaultdict(deque)
 
@@ -41,8 +54,18 @@ async def guard(request: Request, call_next):
     return response
 
 @app.get("/api/health")
-def health():
-    return {"status":"ok"}
+def health(db=Depends(database)):
+    try:
+        db.execute(select(users.c.preferred_name, users.c.focus_goal).limit(0))
+    except SQLAlchemyError:
+        return JSONResponse({"status": "unavailable", "database": False}, status_code=503)
+    return {"status": "ok", "database": True, "configured": {
+        "groq": bool(os.getenv("GROQ_API_KEY", "").strip()),
+        "gemini": all(os.getenv(key, "").strip() for key in ("GEMINI_API_KEY", "GEMINI_MODEL")),
+        "youtube": bool(os.getenv("YOUTUBE_API_KEY", "").strip()),
+        "runner": bool(os.getenv("CODE_RUNNER_URL", "").strip()),
+        "firebase": identity.options()["firebase"],
+    }}
 
 # Register the frontend fallback after all API routes.
 app.include_router(frontend.router)

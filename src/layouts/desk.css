@@ -395,3 +395,9 @@
 @media (min-width: 851px) {
   .desk .aid-picker { display: none; }
 }
+
+.academic .profile-menu summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

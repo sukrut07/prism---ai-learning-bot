@@ -1,3 +1,4 @@
+import { fillSignup, profile } from './signup';
 import { visit } from './navigation';
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -10,7 +11,7 @@ test('career practice, public evidence and revocation on mobile', async ({ page,
   await page.goto('/login');
   await button('Create an account').click();
   await page.getByLabel('Username').fill(name);
-  await page.getByLabel('Password').fill('test-prism-password');
+  await fillSignup(page);
   await button('Create account').click();
   await page.setViewportSize({ width: 390, height: 850 });
   await visit(page, 'Groq tutor');
@@ -37,7 +38,7 @@ test('career practice, public evidence and revocation on mobile', async ({ page,
 test('tutor previews a private notebook, switches modes and draws a provider fixture', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const name = 'tutor_' + randomUUID().slice(0, 8);
-  await page.request.post('/api/register', { data: { name, password: 'test-prism-password' } });
+  await page.request.post('/api/register', { data: { profile, name, password: 'test-prism-password' } });
   const { id } = await (await page.request.post('/api/notebooks/demo')).json();
   await page.route('**/api/career', async (route) => {
     const response = await route.fetch();

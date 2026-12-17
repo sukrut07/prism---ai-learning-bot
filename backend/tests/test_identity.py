@@ -47,7 +47,11 @@ def test_firebase_exchange_and_isolation(client, monkeypatch):
         return {"iss": "https://securetoken.google.com/prism", "sub": "firebase-uid"}
 
     monkeypatch.setattr(identity, "verify_firebase_token", verify)
-    reply = client.post(path, json=dict(body, action="register"))
+    assert client.post(path, json=dict(body, action="register")).status_code == 422
+    assert client.post(path, json=body).status_code == 428
+    assert client.get("/api/me").json()["name"] == local["name"]
+    reply = client.post(path, json=dict(body, action="register", profile={"preferred_name": "Sam", "focus_goal": 40}))
+    assert client.get("/api/me").json()["preferred_name"] == "Sam"
     assert (
         reply.status_code == 200
         and "provider_token" not in reply.text
@@ -56,7 +60,7 @@ def test_firebase_exchange_and_isolation(client, monkeypatch):
     assert client.get("/api/notebooks/" + private).status_code == 404
     client.post("/api/logout")
     assert client.post(path, json=body).json() == reply.json()
-    assert calls == ["signInWithPassword", "signUp", "signInWithPassword"]
+    assert calls == ["signInWithPassword", "signInWithPassword", "signUp", "signInWithPassword"]
 
 
 def test_independent_demos_and_opt_in(client, monkeypatch):
@@ -91,3 +95,17 @@ def test_independent_demos_and_opt_in(client, monkeypatch):
     assert client.get("/api/notebooks/" + private).status_code == 404
     monkeypatch.setenv("PRISM_DEMOS", "0")
     assert client.post("/api/auth/demo/leo").status_code == 404
+
+
+def test_registration_profile(client):
+    credentials = {"name": "learner", "password": "test-password"}
+    profile = {"preferred_name": "  Ada  ", "focus_goal": 35}
+    assert client.post("/api/register", json=credentials).status_code == 422
+    for invalid in ({"preferred_name": " "}, {"focus_goal": 4}, {"focus_goal": 481}, {"focus_goal": 5.5}):
+        assert client.post("/api/register", json=dict(credentials, profile=profile | invalid)).status_code == 422
+    assert client.get("/api/me").status_code == 401
+    assert client.post("/api/register", json=dict(credentials, profile=profile)).status_code == 201
+    client.post("/api/logout")
+    assert client.post("/api/login", json=credentials).status_code == 200
+    assert client.get("/api/me").json()["preferred_name"] == "Ada"
+    assert client.get("/api/dashboard").json()["activity"]["goal"] == 35

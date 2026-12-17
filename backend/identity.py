@@ -16,7 +16,7 @@ from sqlalchemy import insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from .activity import local_zone
-from .auth import digest, hasher, issue
+from .auth import SignupProfile, digest, hasher, issue
 from .db import database, pathways, users, study
 
 router = APIRouter(prefix="/api/auth")
@@ -26,6 +26,7 @@ class Credentials(BaseModel):
     email: str = Field(max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
     password: SecretStr = Field(min_length=6, max_length=128)
     action: Literal["register", "login"]
+    profile: SignupProfile | None = None
 
 
 @router.get("/options")
@@ -50,6 +51,8 @@ def firebase(
     project = os.getenv("FIREBASE_PROJECT_ID", "").strip()
     if not key or not project:
         raise HTTPException(503, "Firebase is not configured. Use local sign-in.")
+    if body.action == "register" and not body.profile:
+        raise HTTPException(422, "Enter your preferred name and daily focus goal.")
     method = "signUp" if body.action == "register" else "signInWithPassword"
     try:
         result = httpx.post(
@@ -106,11 +109,14 @@ def firebase(
     uid = "fb:" + digest(project + "\0" + data["localId"])[:36]
     name = db.scalar(select(users.c.name).where(users.c.id == uid))
     if not name:
+        if not body.profile:
+            raise HTTPException(428, "Enter your preferred name and daily focus goal to finish setting up PRISM.")
         name = "Learner " + uid[3:15]
         try:
             db.execute(
                 insert(users).values(
-                    id=uid, name=name, password=hasher.hash(secrets.token_urlsafe(48))
+                    id=uid, name=name, password=hasher.hash(secrets.token_urlsafe(48)),
+                    **body.profile.model_dump(),
                 )
             )
             db.flush()

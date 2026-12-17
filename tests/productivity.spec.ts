@@ -1,3 +1,4 @@
+import { fillSignup } from './signup';
 import { visit } from './navigation';
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -6,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Username').fill('day_' + randomUUID().slice(0, 8));
-  await page.getByLabel('Password').fill('test-prism-password');
+  await fillSignup(page);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await visit(page, 'Daily planner');
   await expect(page.getByRole('heading', { name: 'Daily planner', level: 1 })).toBeVisible();

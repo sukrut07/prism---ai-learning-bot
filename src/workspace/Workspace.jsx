@@ -247,7 +247,7 @@ function Shell({ client }) {
         <ThemeSwitch compact />
         {account && (
           <details className="profile-menu">
-            <summary>{account.name}</summary>
+            <summary title={account.name}>{account.preferred_name || account.name}</summary>
             <button
               onClick={() =>
                 run(async () => {

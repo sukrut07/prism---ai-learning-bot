@@ -20,6 +20,12 @@ Both browser runs use installed Chrome on macOS or Linux. The compiled suite inc
 
 The Academy browser suite exercises the public preview, login, lesson navigation, embedded video URL, simulation, practice, Monaco, slide download, recovery, mobile refresh, keyboard palette, calendar replanning and local recall. The backend suite verifies native slide contents, user isolation, stale revisions, provider fixtures, seed idempotence and manifest validation. Run both suites after editing [curriculum content](docs/CONTENT_AUTHORING.md).
 
+## API operation and provider checks
+
+Run `.venv/bin/python -m pytest -q -p backend.tests.route_coverage backend/tests` for a full backend run that fails if any documented method and path lacks a successful response. This counts HTTP operations, including those exercised with fixtures. A successful response for one request does not cover every payload, permission or external dependency.
+
+Run `.venv/bin/python -m scripts.check_providers` to exercise public GitHub, Hugging Face and Crossref calls with synthetic data in temporary SQLite. Add `--configured` to send short sample requests to configured Groq, Gemini, YouTube and Judge0 services. This may use provider quota. The script reports skipped services separately and exits nonzero on failed probes. A skip does not verify the service. Firebase requires a separate sign-in. The script loads environment settings in a new process. Restart FastAPI and the Canvas worker after editing their environment.
+
 ## Check documentation and submission evidence
 
 After installing the backend dependencies, run `.venv/bin/python scripts/verify_submission.py` from the project root. The checker validates evidence hashes, the eight-slide archive, unique feature IDs, source paths, test names, endpoint paths against the FastAPI schema and local Markdown links. It checks the presence of named tests. Use the commands above to execute them. External URLs and anchor targets need separate review.

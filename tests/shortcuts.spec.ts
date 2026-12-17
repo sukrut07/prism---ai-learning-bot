@@ -1,3 +1,4 @@
+import { fillSignup } from './signup';
 import { test, expect } from '@playwright/test';
 
 test('card menu opens the selected notebook tools and dismisses on mobile', async ({ page }) => {
@@ -36,7 +37,7 @@ test('optional setup reviews account and opens selected start page', async ({ pa
   await page.goto('/login');
   await page.getByRole('button', { name: 'Create an account', exact: true }).click();
   await page.getByLabel('Username').fill('login_' + Date.now());
-  await page.getByLabel('Password').fill('a-private-test-password');
+  await fillSignup(page, 'a-private-test-password');
   await page.getByText('Continue to setup →').click();
   await page.getByLabel('Daily planner').check();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

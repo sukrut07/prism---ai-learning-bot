@@ -1,6 +1,7 @@
 import {get,set} from 'idb-keyval';
 import React, { useEffect, useState } from 'react';
-import { starter, priority, parseNotes } from './study';
+import NoteLibrary from './NoteLibrary';
+import { starter, priority } from './study';
 import {useLocation, useNavigate} from 'react-router-dom';
 import '@fontsource-variable/unbounded/index.css';
 import '@fontsource-variable/dm-sans/index.css';
@@ -49,7 +50,7 @@ export default function Legacy({embedded=false}) {
   const [selected,setSelected]=useState(data.sets[0].id);
   const [queue,setQueue]=useState(null);
   const [revealed,setRevealed]=useState(false);
-  const [error,setError]=useState('');
+
   const deck=data.sets.find(set=>set.id===selected) || data.sets[0];
   const ratings=data.ratings[deck.id] || {};
 
@@ -65,25 +66,20 @@ export default function Legacy({embedded=false}) {
     setData(prev=>({...prev,ratings:{...prev.ratings,[deck.id]:{...prev.ratings[deck.id],[queue[0]]:value}}}));
     setQueue(queue.slice(1));setRevealed(false);
   }
-  function addSet(event) {
-    event.preventDefault();const fields=new FormData(event.currentTarget);
-    try{
-      const title=fields.get('title').trim(),cards=parseNotes(fields.get('notes'));
-      if(!title || !cards.length)throw new Error('Add a title and at least one concept.');
-      const set={id:crypto.randomUUID(),title,cards};
-      setData(prev=>({...prev,sets:[...prev.sets,set]}));setSelected(set.id);setQueue(null);setError('');event.currentTarget.reset();
-    }catch(e){setError(e.message)}
+  function addSet(set) {
+    setData(prev=>({...prev,sets:[...prev.sets,set]}));
+    choose(set.id);
   }
   function choose(id){setSelected(id);setRevealed(false);setQueue(null)}
   const selector=<label className="select-label">Study set <select value={deck.id} onChange={e=>choose(e.target.value)}>{data.sets.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>;
+  const Content = embedded ? 'div' : 'main';
   return <div className={page==='home'?'landing':undefined}>{embedded?<div className="buttons">{['library','practice','progress'].map(p=><button key={p} onClick={()=>setInlinePage(p)}>{p}</button>)}</div>:<header className="recall-header"><Brand/><nav aria-label="Main navigation">{['workspace','library','progress'].map(p=><a key={p} href={p==='workspace'?'/workspace':'/local/'+p} aria-current={page===p?'page':undefined}>{p}</a>)}</nav><ThemeSwitch compact /></header>}
-    <div>{storageError&&<p role="alert">Browser storage is unavailable. This session is saved in memory only.</p>}
+    <Content className={embedded ? undefined : "recall-content"}>{storageError&&<p role="alert">Browser storage is unavailable. This session is saved in memory only.</p>}
     {page==='home'?<Hero start={()=>start()}/>:page==='workspace'?<><section className="tool-section"><div className="section-head"><h1>Study tools<span>.</span></h1><div className="rule"/></div><div className="tool-grid">{tools.map(t=><a href={'#'+t.page} key={t.name} style={{'--accent':t.color}} className="tool" onClick={t.page==='practice'?()=>start():undefined}><div className="tool-top"><div className="tile"><ToolIcon type={t.icon}/></div><span className="arrow">↗</span></div><h3>{t.name}</h3><p>{t.text}</p></a>)}</div></section></>:
-    <>{!embedded&&<a className="back" href="/workspace">← Workspace</a>}<h1 className="page-title">{tools.find(t=>t.page===page).name}.</h1>
-    {page==='library'?<div className="columns"><section className="panel"><h2>Your study sets</h2>{data.sets.map(s=><div className="set-row" key={s.id}><div><b>{s.title}</b><small>{s.cards.length} concepts</small></div><button className="secondary" onClick={()=>start(s)}>Practice ↗</button></div>)}</section>
-    <form className="panel" onSubmit={addSet}><h2>Add a study set</h2><label>Title<input required name="title" maxLength="90" placeholder="e.g. Wave optics"/></label><label>Notes <small>Enter one term and definition per line.</small><textarea name="notes" rows="6" required placeholder="Refraction: A change in the direction of light…"/></label>{error&&<p role="alert">{error}</p>}<button className="action">Save study set</button></form></div>:
-    page==='practice'?<section className="panel practice">{selector}{queue?.length?<><p className="meta">CARD {deck.cards.length-queue.length+1} OF {deck.cards.length}</p><h2>{deck.cards[queue[0]][0]}</h2><p>{revealed?deck.cards[queue[0]][1]:'How would you explain this concept?'}</p>{revealed?<div className="buttons"><button className="secondary" onClick={()=>rate('again')}>Review again</button><button className="action" onClick={()=>rate('learned')}>Got it ✓</button></div>:<button className="action" onClick={()=>setRevealed(true)}>Reveal answer</button>}</>:<><h2>{queue?'Session complete.':'Ready to recall?'}</h2><p>{queue?'Your ratings are saved in Learning GPS.':'Review the concepts in this study set, starting with the ones you marked for another look.'}</p><button className="action" onClick={()=>start()}>{queue?'Practice again':'Begin practice'}</button> {queue&&<button className="text-button" onClick={()=>embedded?setInlinePage("progress"):navigate("/local/progress")}>See progress →</button>}</>}</section>:
+    page==='library'?<NoteLibrary data={data} start={start} addSet={addSet} loaded={loaded} />:
+    <><h1 className="page-title">{tools.find(t=>t.page===page).name}.</h1>
+    {    page==='practice'?<section className="panel practice">{selector}{queue?.length?<><p className="meta">CARD {deck.cards.length-queue.length+1} OF {deck.cards.length}</p><h2>{deck.cards[queue[0]][0]}</h2><p>{revealed?deck.cards[queue[0]][1]:'How would you explain this concept?'}</p>{revealed?<div className="buttons"><button className="secondary" onClick={()=>rate('again')}>Review again</button><button className="action" onClick={()=>rate('learned')}>Got it ✓</button></div>:<button className="action" onClick={()=>setRevealed(true)}>Reveal answer</button>}</>:<><h2>{queue?'Session complete.':'Ready to recall?'}</h2><p>{queue?'Your ratings are saved in Learning GPS.':'Review the concepts in this study set, starting with the ones you marked for another look.'}</p><button className="action" onClick={()=>start()}>{queue?'Practice again':'Begin practice'}</button> {queue&&<button className="text-button" onClick={()=>embedded?setInlinePage("progress"):navigate("/local/progress")}>See progress →</button>}</>}</section>:
     <section className="panel">{selector}<h2>{Object.values(ratings).filter(v=>v==='learned').length} of {deck.cards.length} recalled</h2><p>Concepts marked for review come first in your next session.</p>{deck.cards.map(([term],i)=><div className="set-row" key={i}><b>{term}</b><span>{({learned:'Recalled',again:'Review again'})[ratings[i]] || 'Unseen'}</span></div>)}<button className="action" onClick={()=>start()}>Practice this set ↗</button></section>}</>}
-    </div>{!embedded&&<footer><b>prism.</b><span>Learn what matters.</span><div className="swatches" aria-hidden="true">{['#baa5ef','#dcf887','#ffd28f','#f6ad99'].map(c=><i key={c} style={{background:c}}/>)}</div></footer>}</div>;
+    </Content>{!embedded&&<footer><b>prism.</b><span>Learn what matters.</span><div className="swatches" aria-hidden="true">{['#baa5ef','#dcf887','#ffd28f','#f6ad99'].map(c=><i key={c} style={{background:c}}/>)}</div></footer>}</div>;
 }
 

@@ -1,5 +1,17 @@
 # Feature register
 
+## API readiness and tutoring
+
+[Health](backend/main.py) checks database access and reports which integrations have server settings. [Notebook tools](src/workspace/NotebookTools.jsx) explain missing configuration and offer local reading with notebook citations or Academy excerpts. [Canvas events](backend/jobs.py) use the authorized request’s database. [Endpoint checks](backend/tests/test_endpoints.py) cover attachment deletion, copying, private challenge feedback, provider errors and account boundaries. See the [verification commands](TESTING.md).
+
+## New account details
+
+[Signup](src/workspace/Login.jsx) requires a preferred name, daily focus goal in minutes and matching passwords. The [server](backend/auth.py) validates the profile and sets the dashboard goal. The private menu shows the preferred name while shared work keeps the account handle. [Firebase](backend/identity.py) also requests a profile when a verified identity first creates a PRISM account. Existing accounts and temporary demos need no additional details.
+
+## Local note library
+
+The [note library](src/NoteLibrary.jsx) lists the newest study sets first. Search by title or term, expand a set to preview its definitions, or choose Practice to start a round. Each set shows how many concepts you recalled. The editor accepts one term and definition per line, separated by a colon. Existing sets and ratings stay in the same browser storage. The [mobile library check](tests/library.spec.ts) covers validation, persistence, search and keyboard previews in dark mode.
+
 ## Landing page
 
 The [optics cover](docs/images/optics-cover.png) fills at least the visible browser height. The header and interactive prism share this space. Scroll past the dashed divider to the [workflow placard and benefit cards](src/showcase/Workflow.jsx). The [bubble menu](src/showcase/BubbleMenu.jsx) links to lessons, notes, practice, progress and planning. It supports keyboard dismissal and reduced motion. The illustrated study tour and recall deck follow. When the controls need more space, the page grows to preserve access. See the [viewport checks](tests/shortcuts.spec.ts).

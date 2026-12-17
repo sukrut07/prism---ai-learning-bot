@@ -50,6 +50,8 @@ def download(book: str, key: str, owned=Depends(notebook), db=Depends(database))
 
 @router.delete("/{key}")
 def remove(book: str, key: str, owned=Depends(notebook), db=Depends(database)):
-    db.execute(delete(studio_data).where(document(book, key)))
+    result = db.execute(delete(studio_data).where(document(book, key)))
+    if not result.rowcount:
+        raise HTTPException(404, "Document not found.")
     db.commit()
     return {"deleted": True}

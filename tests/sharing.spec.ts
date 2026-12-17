@@ -1,3 +1,4 @@
+import { fillSignup } from './signup';
 import { visit } from './navigation';
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -7,7 +8,7 @@ async function register(page: Page, path: string) {
   await page.goto(path);
   await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill('test-prism-password');
+  await fillSignup(page);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   return username;
 }
