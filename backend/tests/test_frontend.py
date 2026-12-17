@@ -43,3 +43,15 @@ def test_crawler_resources_have_correct_mime_and_real_404s(site):
         assert response.headers["content-type"].split(";")[0] == mime
     for path in ["/nonsense", "/unknown.js", "/api/missing", "/sample/extra", "/%2e%2e/README.md"]:
         assert site.get(path).status_code == 404
+
+
+def test_hosted_api_without_storage(site, monkeypatch):
+    from backend import db
+
+    monkeypatch.setattr(db, "engine", None)
+    assert site.get("/api/notebooks/templates/graphs").status_code == 200
+    assert site.get("/api/me").status_code == 401
+    assert site.get("/api/health").status_code == 503
+    site.cookies.set("prism_session", "unverified")
+    assert site.get("/api/me").status_code == 503
+    assert site.post("/api/notebooks/demo").status_code == 503

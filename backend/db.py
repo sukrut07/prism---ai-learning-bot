@@ -9,8 +9,7 @@ if url.startswith(("postgres://", "postgresql://")):
     url = "postgresql+psycopg://" + url.split("://", 1)[1]
 hosted = os.getenv("VERCEL_ENV") in ("production", "preview") or os.getenv("PRISM_HOSTED") == "1"
 missing_db = hosted and not url.startswith("postgresql+psycopg://")
-if missing_db and os.getenv("VERCEL_ENV") != "preview":
-    raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database for Vercel.")
+# Public Academy routes can run without storage. Never fall back to hosted SQLite.
 engine = None if missing_db else create_engine(url, pool_pre_ping=True, **(
     {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}))
 
@@ -47,7 +46,7 @@ Index("entry_lookup", items.c.book, items.c.kind, items.c.created)
 
 def database():
     if engine is None:
-        raise HTTPException(503, "This preview needs its own PostgreSQL database.")
+        raise HTTPException(503, "Storage unavailable. Configure a PostgreSQL DATABASE_URL for this deployment.")
     with Session(engine) as session:
         yield session
 

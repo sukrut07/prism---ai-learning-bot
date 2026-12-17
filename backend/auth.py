@@ -34,9 +34,16 @@ class Registration(Account):
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
-def current(request: Request, db=Depends(database)):
+def session_token(request: Request):
+    token = request.cookies.get(cookie)
+    if not token:
+        raise HTTPException(401, "Sign in to open your workspace.")
+    return token
+
+
+def current(token=Depends(session_token), db=Depends(database)):
     person = db.execute(select(users.c.id, users.c.name, users.c.preferred_name, users.c.focus_goal).join(sessions).where(
-        sessions.c.token == digest(request.cookies.get(cookie, "")),
+        sessions.c.token == digest(token),
         sessions.c.expires > time.time())).mappings().first()
     if not person:
         raise HTTPException(401, "Sign in to open your workspace.")

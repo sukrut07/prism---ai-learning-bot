@@ -2,7 +2,7 @@
 
 ## Vercel deployment
 
-[Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Database requests return 503 in previews without PostgreSQL. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
+[Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Hosted deployments without PostgreSQL keep public lessons available. Signed-out session checks return 401 and storage requests return 503. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
 
 ## Groq tutor model
 

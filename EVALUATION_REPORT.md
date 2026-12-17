@@ -1,5 +1,13 @@
 # Local evaluation
 
+## Production database recovery · 18 December 2026
+
+Runtime logs identified a missing production DATABASE_URL. The new Neon production database started empty. Alembic upgraded it to 013_preferred_name with 19 tables. A local FastAPI process using the production pool returned 200 for health and 401 for a signed-out session. The worker could read the job table.
+
+In a separate production-mode test with no PostgreSQL URL, the public graph returned 200, the signed-out session returned 401 and health returned 503. All 51 backend tests passed, including the missing-storage regression. The coverage run exercised all 102 API operations.
+
+After redeployment, production health returned 200 with database access, the graph preview returned 200 and both /api/me and /api/notebooks returned 401 without a session. Chrome redirected /workspace to /login and rendered seven graph nodes on /sample. Provider flags were unset. No production accounts or generation jobs were created. Local lint, types, unit tests, build, 32 development browser tests and 34 compiled browser tests passed.
+
 ## Vercel API container · 18 December 2026
 
 The hosted Python build failed at 635.25 MB against a 500 MB limit. Vercel CLI 69.4.0 detected the revised backend as a container and the configuration passed schema validation. With the local FastAPI substitution, the landing page, sample, recall library and API health returned 200. Backend source and template requests returned 403. Signup, private notebook reload and second-account denial passed.

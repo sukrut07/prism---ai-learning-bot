@@ -39,6 +39,8 @@ def work_once(bind=engine):
         return True
 
 if __name__=="__main__":
+    if engine is None:
+        raise RuntimeError("The Canvas worker requires a PostgreSQL DATABASE_URL.")
     while True:
         if not work_once():
             time.sleep(1)

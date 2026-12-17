@@ -43,13 +43,14 @@ jobs:
       - run: npm run build
       - name: Test compiled site, migrations, offline mode and notebook workflows
         run: npm run e2e:built
-      - name: Check the Vercel API container in preview mode
+      - name: Check production API startup without storage
         run: |
           docker build -f Dockerfile.api -t prism-api .
-          docker run -d --name prism-api -e VERCEL_ENV=preview -p 127.0.0.1:8090:80 prism-api
+          docker run -d --name prism-api -e VERCEL_ENV=production -p 127.0.0.1:8090:80 prism-api
           trap 'docker logs prism-api && docker rm -f prism-api' EXIT
-          # A preview without PostgreSQL must start but refuse database requests.
-          curl -fsS --retry-all-errors --retry 15 --retry-delay 1 -o /dev/null http://127.0.0.1:8090/openapi.json
+          # Missing storage must not take down public reads.
+          curl -fsS --retry-all-errors --retry 15 --retry-delay 1 -o /dev/null http://127.0.0.1:8090/api/notebooks/templates/graphs
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/api/me)" = 401
           status=$(curl -sS \
             -o /tmp/prism-health -w '%{http_code}' http://127.0.0.1:8090/api/health)
           test "$status" = 503
