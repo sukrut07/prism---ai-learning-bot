@@ -91,3 +91,15 @@ pathways = Table("pathways", meta,
     Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
     Column("revision", Integer, nullable=False),
     Column("data", JSON, nullable=False))
+
+lectures = Table("class_lectures", meta,
+    Column("id", String(40), primary_key=True),
+    Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("title", String(120), nullable=False), Column("due", Date, nullable=False),
+    Column("url", Text, nullable=False), Column("seconds", Integer, nullable=False),
+    Column("questions", JSON, nullable=False))
+
+class_progress = Table("class_progress", meta,
+    Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), primary_key=True),
+    Column("person", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("revision", Integer, nullable=False), Column("data", JSON, nullable=False))

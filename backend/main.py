@@ -4,10 +4,10 @@ from collections import defaultdict, deque
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from . import frontend
-from . import auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, sharing, compiler, board, playgrounds, mentors, vault, career, pathway
+from . import auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway
 
 app = FastAPI(title="PRISM academic workspace",version="3.0")
-for module in (auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, sharing, compiler, board, playgrounds, mentors, vault, career, pathway):
+for module in (auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway):
     app.include_router(module.router)
 
 recent = defaultdict(deque)

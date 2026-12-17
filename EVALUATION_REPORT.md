@@ -159,3 +159,7 @@ Before implementation the build, lint and incremental type checks passed. The ba
 | `.venv/bin/python -m alembic upgrade head` and `.venv/bin/python -m alembic current` | Existing SQLite reached 006_entry_time |
 
 A fresh temporary SQLite database also reached head and passed a FastAPI TestClient smoke check for the built SPA, health route, account registration and seven-lesson sample. Browser coverage verified the embedded player URL. Both YouTube oEmbed lookups returned metadata. OpenDSA failed TLS validation. Docker was unavailable. PostgreSQL, public hosting, streamed video playback, Gemini, live YouTube search and Judge0 require separate environment verification.
+
+## Classroom checkpoint boundaries
+
+[The classroom test](backend/tests/test_lectures.py) exercises a 125-second lesson with a controlled clock, private answer handling, invalid jumps, retries, duplicate credit, missed deadlines, nonmember denial, the host view and peer isolation. The targeted test passed locally.

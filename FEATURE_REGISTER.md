@@ -119,3 +119,7 @@ Open **Study Desk → Groq tutor**. Choose **My workspace** to use personal note
 | Productivity Hub | Existing calendar, focus tracking, revision, analytics and one-click plan scheduling | Scheduling creates a separate editable notebook. Later changes do not sync back |
 
 No-login trials use transient answers and never change persisted evidence. Results in the sample Academy are excluded from ordinary Study Desk metrics. The Skill DNA graph counts server-graded Academy mastery across owned, unarchived courses, deduplicated by concept within a topic.
+
+## Classroom checkpoints
+
+Teachers publish one question per 120 seconds of video, including any shorter final part. The server checks room access, playback intervals and answers, awards ten points per passed checkpoint, and computes UTC streaks. Members see class standings and their own responses. Only the teacher gets named missing-work flags and other members’ written submissions. See [classroom API](backend/lectures.py).
