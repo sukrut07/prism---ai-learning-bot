@@ -83,12 +83,14 @@ def groq(messages, structured=False):
             headers={"Authorization": "Bearer " + key},
             json={
                 "model": os.getenv("GROQ_MODEL", "").strip()
-                or "llama-3.3-70b-versatile",
+                or "openai/gpt-oss-20b",
                 **({"response_format": {"type": "json_object"}} if structured else {}),
                 "max_completion_tokens": 1800,
                 "messages": messages,
             },
         )
+        if response.status_code == 404:
+            raise HTTPException(503, "Groq model unavailable. Check GROQ_MODEL and model access on the server.")
         response.raise_for_status()
         choice = response.json()["choices"][0]
         answer = choice["message"]["content"].strip()

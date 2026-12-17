@@ -655,6 +655,24 @@ def test_groq_tutor_provider(client, monkeypatch):
     assert failure.status_code == 502 and "private-key" not in failure.text
 
 
+def test_groq_default_and_unavailable_model(client, monkeypatch):
+    import httpx
+    from backend import career
+
+    account(client)
+    monkeypatch.setenv("GROQ_API_KEY", "private-key")
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+
+    def unavailable(url, headers, json, timeout):
+        assert json["model"] == "openai/gpt-oss-20b"
+        return httpx.Response(404, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(career.httpx, "post", unavailable)
+    response = client.post("/api/career/tutor", json={"question": "Explain refraction."})
+    assert response.status_code == 503
+    assert "GROQ_MODEL" in response.text and "private-key" not in response.text
+
+
 def test_tutor_context_and_modes_provider(client, monkeypatch):
     import httpx
     import json as codec

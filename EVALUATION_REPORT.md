@@ -1,5 +1,9 @@
 # Local evaluation
 
+## Groq live check · 18 December 2026
+
+The previous model returned HTTP 404 for the configured account. Groq returned both text and structured JSON using `openai/gpt-oss-20b`. The [provider check](scripts/check_providers.py) received HTTP 200 from the tutor with synthetic input. All 49 backend tests passed, including the unavailable-model regression. Gemini, YouTube, Judge0 and Firebase were skipped in the live run.
+
 ## Endpoint checks · 18 December 2026
 
 All 48 backend tests passed. The [operation audit](backend/tests/route_coverage.py) recorded at least one 2xx response for all 102 documented method and path pairs across 94 paths. These include simulated provider responses. The [live probes](scripts/check_providers.py) returned HTTP 200 for GitHub tree listing, GitHub file import, Hugging Face dataset search and Crossref papers. Groq, Gemini, YouTube, Firebase and Judge0 were unconfigured. The Canvas worker used fixtures. No live cloud chat, Firebase sign-in, remote grading or live Canvas generation was verified.

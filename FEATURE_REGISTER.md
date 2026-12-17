@@ -1,5 +1,9 @@
 # Feature register
 
+## Groq tutor model
+
+The [tutor](backend/career.py) defaults to `openai/gpt-oss-20b` when `GROQ_MODEL` is unset or blank. A missing model returns 503 with a configuration hint. To change models, set `GROQ_MODEL` on the server and restart the API.
+
 ## API readiness and tutoring
 
 [Health](backend/main.py) checks database access and reports which integrations have server settings. [Notebook tools](src/workspace/NotebookTools.jsx) explain missing configuration and offer local reading with notebook citations or Academy excerpts. [Canvas events](backend/jobs.py) use the authorized request’s database. [Endpoint checks](backend/tests/test_endpoints.py) cover attachment deletion, copying, private challenge feedback, provider errors and account boundaries. See the [verification commands](TESTING.md).
