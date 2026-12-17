@@ -2,7 +2,7 @@
 
 ## Landing page
 
-The [optics cover](docs/images/optics-cover.png) fills at least the visible browser height. The header and interactive prism share this space. Scroll past the dashed divider or activate **Explore below** to reach the illustrated study tour and recall deck. When the controls need more space, the page grows to preserve access. See the [viewport checks](tests/shortcuts.spec.ts).
+The [optics cover](docs/images/optics-cover.png) fills at least the visible browser height. The header and interactive prism share this space. Scroll past the dashed divider to the [workflow placard and benefit cards](src/showcase/Workflow.jsx). The [bubble menu](src/showcase/BubbleMenu.jsx) links to lessons, notes, practice, progress and planning. It supports keyboard dismissal and reduced motion. The illustrated study tour and recall deck follow. When the controls need more space, the page grows to preserve access. See the [viewport checks](tests/shortcuts.spec.ts).
 
 | Status | Scope |
 |---|---|

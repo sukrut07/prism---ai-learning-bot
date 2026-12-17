@@ -1,5 +1,11 @@
 # Local evaluation
 
+## Workflow and quick access · 17 December 2026
+
+The [landing checks](tests/shortcuts.spec.ts) passed in both builds. The [new panel](docs/images/study-guide.png) stays below the first screen at seven sizes. Chrome verified the three steps, three metrics, menu dismissal, focus return and practice navigation at 320 px. A separate compiled check opened all five shortcuts, including the sign-in redirect for the private planner. Layout checks used emulation.
+
+The development run passed 28 of 29 tests and the compiled run passed 30 of 31. The development sharing test timed out waiting for the invite QR and the compiled planner test timed out clicking Today. Both passed unchanged on targeted reruns. All four discovery checks, 42 backend tests, nine focused backend checks, nine frontend tests, lint, type checking, production build and submission verification passed.
+
 ## Full-screen optics cover · 17 December 2026
 
 The [landing test](tests/shortcuts.spec.ts) checks seven viewport sizes from 320 × 568 to 1920 × 1080, including landscape. At [1470 × 797](docs/images/optics-cover.png) the next section began at y = 797. Chrome touch emulation also confirmed the divider link in dark mode on iPhone 13, Pixel 5 and iPad Mini profiles. Physical devices were not tested.

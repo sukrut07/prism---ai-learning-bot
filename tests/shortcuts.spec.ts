@@ -47,17 +47,42 @@ test('optional setup reviews account and opens selected start page', async ({ pa
 
 test('the optics cover keeps the study tour below the first screen', async ({ page }) => {
   await page.goto('/');
-  const divider = page.getByRole('link', { name: 'Explore below' });
+  const divider = page.locator('.tour-divider');
+  await expect(page.getByText('Explore below')).toHaveCount(0);
   const tour = page.getByRole('region', { name: 'Study tour' });
   await divider.waitFor();
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [[1470, 797], [1920, 1080], [768, 1024], [390, 844], [375, 667], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await expect(divider).toBeInViewport({ ratio: 0.99 });
+    expect(await page.locator('.study-guide').evaluate(el => el.getBoundingClientRect().top >= innerHeight)).toBe(true);
     await expect(page.locator('#study-tour')).not.toBeInViewport();
     await expect(tour).not.toBeInViewport();
     await expect(page.getByRole('region', { name: 'Recall deck' })).not.toBeInViewport();
   }
-  await divider.click();
+  await tour.scrollIntoViewIfNeeded();
   await expect(tour).toBeInViewport();
+});
+
+test('workflow, study metrics and bubble shortcuts work on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const guide = page.getByRole('region', { name: 'From notes to recall.' });
+  await expect(guide.getByRole('listitem')).toHaveCount(3);
+  await expect(guide.getByRole('article')).toHaveCount(3);
+  const menu = guide.getByRole('navigation', { name: 'Quick access' });
+  await menu.scrollIntoViewIfNeeded();
+  const links = menu.getByRole('link');
+  await expect(links).toHaveCount(5);
+  expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual([
+    '/sample', '/local/library', '/local/practice', '/local/progress', '/workspace?view=daily',
+  ]);
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+  await links.first().press('Escape');
+  const toggle = menu.getByRole('button', { name: 'Toggle quick access' });
+  await expect(toggle).toBeFocused();
+  await expect(links).toHaveCount(0);
+  await toggle.press('Enter');
+  await menu.getByRole('link', { name: 'practice' }).click();
+  await expect(page.getByRole('button', { name: 'Begin practice' })).toBeVisible();
 });

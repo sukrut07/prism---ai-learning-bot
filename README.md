@@ -31,6 +31,14 @@ The graph measures coverage of specific exercises. It makes no prediction about 
 
 Use the **sun and moon** to change themes and the **grid** button to hide or restore the landing grid. Press **⌘ K** or **Ctrl K** on the home page to find a destination. Try typing “flashcards” and pressing Enter. In the signed-in workspace, the same shortcut searches notebooks.
 
+## Start from the home page
+
+Scroll past the optics demonstration to **From notes to recall**. The workflow shows how to gather notes, test your memory and plan another review. The three cards describe the seven public graph lessons, two-minute classroom intervals and default 25-minute focus timer. The last video interval can be shorter.
+
+![Workflow placard, five bubble shortcuts and study benefits](docs/images/study-guide.png)
+
+Choose **lessons** to explore the sample. Use **notes**, **practice** and **progress** for recall in this browser. **Planner** opens the daily planner after sign-in. Escape closes the shortcuts. The menu button opens them again.
+
 ## Run a classroom walkthrough
 
 Use two browser profiles so the teacher and learner have independent sessions. Start from the illustrated **Study tour** on the home page. Swipe between lessons, local recall and the learner demo, or use the arrow keys. The **Recall deck** rotates every four seconds. Pause it or reveal an answer to read at your own pace.

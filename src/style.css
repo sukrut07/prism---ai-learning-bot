@@ -20,32 +20,7 @@ header{display:flex;align-items:center;padding:16px max(5vw,24px);border-bottom:
   padding-block: 0 max(16px, env(safe-area-inset-bottom));
 }
 .landing-cover .hero { padding-block: clamp(16px, 4dvh, 48px); }
-.tour-divider {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.tour-divider::before, .tour-divider::after {
-  content: "";
-  flex: 1;
-  border-top: 2px dashed var(--ink);
-}
-.tour-divider a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 15px;
-  border-radius: 99px;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  box-shadow: 2px 2px var(--ink);
-  font: bold 12px monospace;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-.tour-divider span { font-size: 18px; }
-.tour-divider a:is(:hover,:focus-visible) { color: #19191b; background: var(--lime); }
+.tour-divider { border-top: 2px dashed var(--ink); }
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
 .grid-bg{position:fixed;inset:0;z-index:-1;background:#faf9f5;pointer-events:none}
 .workspace-link{display:inline-block;margin:14px 0 0 12px;font-weight:650;text-underline-offset:4px}

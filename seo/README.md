@@ -101,7 +101,9 @@ flowchart LR
   Map --> Sample[Graph Algorithms]
   HTML --> Home
   HTML --> Sample
-  Home --> Tour[Interactive tour and recall deck]
+  Home --> Guide[Study workflow and quick access]
+  Guide --> Sample
+  Guide --> Tour[Interactive tour and recall deck]
   Tour --> Sample
   Sample --> Login[Sign in]
   Login --> Private[Private copy or classroom]
