@@ -1,0 +1,225 @@
+.academic .lp {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  margin: 16px 0;
+}
+.lp nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.academic .lp button,
+.lp a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  padding: 8px 13px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 4px 5px 4px 0;
+  white-space: normal;
+}
+.lp a {
+  max-width: 100%;
+}
+.academic .lp button:is([aria-current], .action) {
+  color: white;
+  background: #5441b3;
+  border-color: #5441b3;
+}
+.lp button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lp :focus-visible {
+  outline: 3px solid #9973fa;
+  outline-offset: 3px;
+}
+.academic .lp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  align-items: start;
+}
+.lp-grid > * {
+  min-width: 0;
+}
+.lp-wide {
+  grid-column: 1/-1;
+}
+.academic .lp .desk-panel {
+  margin: 0 0 10px;
+  min-width: 0;
+  display: block;
+  padding: clamp(14px, 2vw, 26px);
+}
+.lp .desk-panel h2 {
+  font-size: 1.3rem;
+}
+.academic .lp-hero {
+  background: #18243b;
+  color: #f7f9ff;
+  border-radius: 22px;
+  padding: clamp(20px, 3vw, 40px);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.academic .lp-hero h2 {
+  font-size: clamp(24px, 3vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: white;
+  margin: 14px 0;
+}
+.academic .lp-hero p {
+  color: #d4dff5;
+}
+.academic .lp-hero button {
+  color: #142036;
+  background: #c2ef96;
+  border: 0;
+}
+.lp-hero small {
+  color: #b9ed96;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.lp-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lp-numbers div {
+  border-left: 1px solid #67809d;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.lp-numbers strong {
+  display: block;
+  font-size: clamp(22px, 2vw, 32px);
+  color: #bff4e9;
+}
+.academic .lp label {
+  display: block;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.academic .lp :is(textarea, select, input:not([type='checkbox'])) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  margin: 4px 0;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+}
+.academic .lp input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.lp textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+.lp details,
+.lp article {
+  margin: 14px 0;
+}
+.lp summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.lp-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid #8885;
+}
+.lp-line label {
+  flex: 1;
+}
+.lp .lp-page {
+  padding: 22px;
+  background: white;
+  color: #18243b;
+  box-shadow: 0 6px 22px #12204018;
+  border: 1px solid #cad3da;
+}
+.academic .lp-page :is(h2, h3, p) {
+  color: #18243b;
+  white-space: pre-line;
+}
+.lp-page h3 {
+  border-bottom: 1px solid;
+}
+.lp progress,
+.lp iframe {
+  display: block;
+  width: 100%;
+  accent-color: #7863d6;
+}
+.lp iframe {
+  height: 500px;
+  background: white;
+  border: 1px solid #8885;
+}
+.lp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.lp-days span {
+  background: var(--paper);
+  padding: 6px 0;
+  text-align: center;
+  border-radius: 6px;
+}
+.lp-days span[data-active='true'] {
+  background: #bbefb9;
+  color: #16243a;
+}
+.lp [role='alert'],
+.lp [role='status']:not(:empty) {
+  padding: 12px;
+  border: 1px solid;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+@media (max-width: 950px) {
+  .academic .lp-grid,
+  .academic .lp-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp nav button {
+    flex: 1 1 120px;
+  }
+  .lp .resume-code {
+    display: block;
+  }
+}
+.lp .plan-suggestion { margin-block:16px;padding:18px;background:var(--paper);border:2px dashed #9472d8;border-radius:16px }
+.lp .plan-suggestion li {margin-block:8px}

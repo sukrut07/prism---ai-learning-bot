@@ -218,6 +218,10 @@ def defend(body: Defense, user=Depends(current), db=Depends(database)):
 
     correct = [matches(a, q) for a, q in zip(body.answers, questions)]
     review["defense"] = {"correct": correct, "score": round(100 * sum(correct) / len(correct))}
+    if review["repo"] != "sample":
+        state.setdefault("defenses", {})[review["repo"].lower()] = dict(
+            sha=review["sha"], time=int(datetime.now().timestamp()), score=review["defense"]["score"],
+            rubric="Exact file and import recall", count=len(correct))
     save(db, user.id, body.revision, state)
     return {"message": f"{sum(correct)}/{len(correct)} repository questions correct."}
 

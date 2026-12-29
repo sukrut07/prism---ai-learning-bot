@@ -93,3 +93,15 @@ def practice_sql(book: str, body: Query, owned=Depends(notebook)):
             return dict(columns=[c[0] for c in cursor.description], rows=cursor.fetchmany(50), plan=plan)
         except sqlite3.Error as exc:
             raise HTTPException(422, "Check your query. " + str(exc)) from exc
+
+
+class ExperimentGoal(BaseModel):
+    prompt: str = Field(min_length=2,max_length=500,pattern=r"\S")
+
+
+@router.post("/local-model")
+def local_model(book:str, body:ExperimentGoal, owned=Depends(notebook)):
+    from .roadmap import suggest
+    plan = suggest(body.prompt, [], 30)
+    return dict(scene=plan.experiment.model, parameter=plan.experiment.size,
+                noise=plan.experiment.noise, objective=plan.hypothesis)

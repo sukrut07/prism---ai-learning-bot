@@ -192,6 +192,7 @@ def grade(state, skill, level, choice):
     if skill == "DSA" and level == 0 and choice != key:
         why = "A queue serves the oldest waiting item first. A stack serves the newest. Trace the two lines below."
     passed = choice == key
+    record_attempt(state,skill,str(level),passed,"Skill DNA")
     record = state.setdefault("checks", {}).setdefault(skill, {})
     record[str(level)] = passed
     return dict(correct=passed, feedback=why)
@@ -322,3 +323,42 @@ READINGS = {
         "Clients can retry after a timeout even when the first request succeeded. An idempotency key identifies a logical operation across retries. Store the result atomically with that key so duplicate requests return the original result.",
     ],
 }
+
+
+def record_attempt(state, skill, unit, correct, method, version=1):
+    import time
+    now = int(time.time())
+    events = state.setdefault("careerHistory", [])
+    prior = next((e for e in reversed(events) if e["skill"] == skill and e["unit"] == unit and e["correct"]), None)
+    events.append(dict(skill=skill, unit=unit, correct=correct, method=method, version=version,
+                       time=now, retained=bool(prior and now-prior["time"] >= 86400)))
+
+# Applied checks use exact set equality. No partial credit for selecting all options.
+APPLIED = {
+    "Python": ("Select both ways to copy a flat list a before mutating the copy.",
+               ["a.copy()", "a[:]", "b = a", "a.sort()"], {0,1}, "Slicing and copy create new lists. Assignment keeps the same reference. sort mutates in place."),
+    "SQL": ("Select both changes that preserve customers without orders in a customer report.",
+            ["Use customers LEFT JOIN orders","Count orders.id for each customer","Require orders.id IS NOT NULL in WHERE","Use an inner join"],{0,1},
+            "LEFT JOIN retains missing matches. Counting the nullable order ID gives zero for those rows."),
+    "Git": ("Which commands inspect the staging area without modifying files?",
+            ["git status","git diff --cached","git reset --hard","git commit"],{0,1},"Status summarizes staged paths and cached diff shows the changes."),
+    "DSA": ("Which two choices support linear-time BFS on a sparse graph?",
+            ["Adjacency lists","FIFO queue with constant-time operations","Rescan the entire edge list per node","Sort the frontier after every step"],{0,1},
+            "Process each discovered vertex once and iterate its outgoing edges."),
+    "Design": ("Select safeguards for retries after a payment timeout.",
+               ["Use an idempotency key","Atomically store the result with the key","Generate a new key per retry","Always repeat the charge"],{0,1},
+               "Replaying a stored result avoids a second charge."),
+    "ML": ("Which actions avoid evaluation leakage?",
+           ["Fit preprocessing inside each training fold","Keep a final untouched test set","Tune using the final test score","Scale all rows before the split"],{0,1},
+           "Isolate the holdout and fit transformations only on training data."),
+    "Aptitude": ("A price increases by 20% and then decreases by 20%. Select all true statements.",
+                 ["The final price is 96% of the original","The decrease uses a larger base","The price is unchanged","The net drop is 20%"],{0,1},
+                 "Multiply by 1.2 and then 0.8 to get 0.96."),
+}
+
+
+def grade_applied(state,skill,selected):
+    _,_,keys,feedback=APPLIED[skill]
+    passed=set(selected)==keys
+    record_attempt(state,skill,"applied-1",passed,"Applied scenario")
+    return dict(correct=passed,feedback=feedback)

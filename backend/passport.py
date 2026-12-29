@@ -74,3 +74,53 @@ def render(name, demo, details, parts):
             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
         },
     )
+
+
+def portfolio(record, token=None, demo=False):
+    """Render only the frozen consent snapshot, never live account data."""
+    dark = record["theme"] == "Developer Dark"
+    academic = record["theme"] == "Academic Research"
+    name = record.get("name","PRISM learner")
+    parts = [f'<header><small>PRISM / SKILL PASSPORT</small><h1>{escape(name)}</h1>']
+    if demo:
+        parts.append('<b>Demo profile · simulated evidence</b>')
+    for key in ["bio","contact","github","linkedin"]:
+        if key in record:
+            text=escape(record[key])
+            parts.append(f'<p><a href="{text}">{text}</a></p>' if key in ("github","linkedin") else f'<p>{text}</p>')
+    parts.append('</header>')
+    for key in ["education","experience","certifications","achievements"]:
+        if key in record:
+            parts.append(f'<article><h2>{key.title()} · self-reported</h2><p>{escape(record[key])}</p></article>')
+    if "seconds" in record:
+        parts.append(f'<article><h2>Independent study</h2>{record["seconds"]/3600:.2f} hours logged · {record["active"]} active days<p>Recorded time does not establish proficiency.</p></article>')
+        if record["trend"]:
+            bars="".join(f'<span style="display:inline-block;margin:2px;background:currentColor;width:12px;height:{round(50*v/max(record["trend"]))}px"></span>' for v in record["trend"])
+            parts.append(f'<p>Last {len(record["trend"])} logged days</p>{bars}')
+    for skill in record["skills"]:
+        parts.append(f'<article><h2>{escape(skill["name"])} · {escape(skill["status"])}</h2>{skill["checks"]}/3 Skill DNA levels passed')
+        for e in skill["events"]:
+            parts.append(f'<p>{e["date"]} · {escape(e["method"])} · {"Passed" if e["correct"] else "Review needed"}</p>')
+        if skill["labs"]:
+            parts.append('<p>Private runner cases passed · '+escape(", ".join(skill["labs"]))+'</p>')
+        parts.append('</article>')
+    for p in record["projects"]:
+        parts.append(f'<article><h2>{escape(p["title"])}</h2><b>{escape(p["stack"])}</b><p>{escape(p["description"])}</p><p>Declared contribution · {escape(p["contribution"])}</p>')
+        for k in ["repo","live"]:
+            if p[k]:
+                parts.append(f'<a href="{escape(p[k])}">{k.title()} ↗</a> ')
+        d=p["defense"]
+        if d:
+            from .launch_evidence import day
+            parts.append(f'<p>{day(d["time"])} · {escape(d["rubric"])} · {d["score"]}% across {d["count"]} questions · revision {escape(d["sha"])}</p>')
+        parts.append('</article>')
+    if record.get("resume"):
+        parts.append(f'<a href="/api/launchpad/verify/{escape(token)}/resume">Download approved résumé (PDF)</a>' if token else '<p>Selected résumé will be downloadable in full.</p>')
+    return HTMLResponse(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+    <title>{escape(name)} · PRISM</title><style>
+    body{{max-width:46rem;margin:5vh auto;padding:18px;font:17px/1.6 {"Georgia" if academic else "system-ui"};
+    background:{"#101827" if dark else "#faf9f5"};color:{"#eff4ff" if dark else "#192338"};overflow-wrap:anywhere}}
+    header,article{{padding:20px 0;border-top:4px solid {record["color"]}}}h1{{font-size:clamp(32px,6vw,55px);margin:10px 0}}
+    h2{{font-size:21px}}a{{color:inherit}}p{{white-space:pre-wrap}}footer{{margin:24px 0;font-size:14px}}
+    </style><main>{"".join(parts)}</main><footer>Student-approved snapshot · PRISM checks are unproctored. They measure specific exercises and cannot establish identity, authorship, employment or certification. Résumé content is student supplied.</footer></html>""",
+    headers={"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"})

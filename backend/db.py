@@ -112,3 +112,15 @@ class_progress = Table("class_progress", meta,
     Column("room", ForeignKey("classrooms.id", ondelete="CASCADE"), primary_key=True),
     Column("person", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
     Column("revision", Integer, nullable=False), Column("data", JSON, nullable=False))
+
+launch_shares = Table("launch_shares", meta,
+    Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("token", String(64), unique=True, nullable=False),
+    Column("expires", BigInteger),
+    Column("snapshot", JSON, nullable=False))
+
+coding_intervals = Table("coding_intervals",meta,
+    Column("owner",ForeignKey("users.id",ondelete="CASCADE"),primary_key=True),
+    Column("started",BigInteger,primary_key=True),
+    Column("ended",BigInteger,nullable=False),
+    Column("subject",String(12),nullable=False))

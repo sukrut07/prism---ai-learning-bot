@@ -74,7 +74,7 @@ export function ResumeScanner() {
     if (!qr) return false;
     stop();
     // Resolve only a PRISM verification token on this installation. Never visit a scanned host.
-    const match = qr.data.match(/^https?:\/\/[^/?#]+(\/api\/career\/verify\/[A-Za-z0-9_-]{43})$/);
+    const match = qr.data.match(/^https?:\/\/[^/?#]+(\/api\/(?:career|launchpad)\/verify\/[A-Za-z0-9_-]{43})$/);
     if (!match) {
       say('This is not a PRISM résumé QR code.');
       return true;

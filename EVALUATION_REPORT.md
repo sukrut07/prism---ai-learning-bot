@@ -1,5 +1,41 @@
 # Local evaluation
 
+## Interactive career map and generative roadmap · 29 December 2026
+
+[The walkthrough](src/showcase/CareerMap.jsx) displays the 60 held-out predictions from a fixed-seed synthetic experiment. Local Qwen 2.5 3B suggested a random forest with 20 trees and noise 0.1. PRISM trained on 180 examples and got 59 of 60 correct on the remaining samples. The chart is a reproducible example, not a learner outcome or a measure of job readiness. The [regression test](backend/tests/test_roadmap.py) compares the chart's prediction and label pairs with the training pipeline.
+
+A live Chrome check went from the hero to a machine learning goal, generated five sessions locally, accepted and saved the plan, and opened the suggested experiment in the notebook playground. Running it reported 0.9833 held-out accuracy. No external generative service was involved.
+
+Backend pytest and route coverage passed 63 tests with 118 of 118 operations exercised. Lint, type checking, all ten frontend tests and the build passed. The full development and compiled runs passed 35 and 37 checks respectively, with the same new reload assertion failing to locate a populated text area in both. The accessibility snapshots showed the saved value. After changing the test selector to the accessible textbox role, both last-failed runs passed, including the model launch. All 36 development and 38 compiled cases passed across the runs.
+
+## Launchpad · 29 December 2026
+
+### Delivery inventory
+
+- New API and rendering modules are `backend/launchpad.py`, `backend/launch_evidence.py`, `backend/launch_resume.py` and `backend/launch_tex.py`. New Alembic revisions are `backend/migrations/versions/014_launch.py` and `015_coding.py`.
+- New dashboard files are `src/features/dashboard/Launchpad.jsx`, `launchModel.js`, `CodingTime.jsx` and `launchpad.css`.
+- Added `backend/tests/test_launchpad.py`, `src/workspace/launchpad.test.js` and `tests/launchpad.spec.ts`. Updated `tests/resume.spec.ts` and `tests/sidebar.spec.ts` for the additional navigation entry.
+- Extended `backend/main.py`, `db.py`, `career.py`, `skills.py`, `pathway.py` and `passport.py` to reuse cookie authentication, notebook ownership, Skill DNA, CodeLab, ProjectForge, Code Defense, pathway revisions and QR checks.
+- Updated `src/features/dashboard/DashboardPage.jsx`, `Career.jsx`, `src/workspace/navigation.js`, `ResumeQR.jsx`, `ToolHelp.jsx`, `scripts/local_tutor.py`, `.env.example`, README, TESTING, FEATURE_REGISTER, API_DOCUMENTATION, DATABASE_SCHEMA, ARCHITECTURE and this report. Earlier local tutor and benchmark changes remain in the checkout.
+
+### Verification and limits
+
+The final runs of `.venv/bin/python -m pytest -q backend/tests` and `PRISM_LOCAL_TEX=1 .venv/bin/python -m pytest -q -p backend.tests.route_coverage backend/tests` each passed 61 tests. Coverage recorded successful responses for 116 of 116 operations. Starlette emitted its existing TestClient deprecation warning. `npm run lint`, `npm run typecheck`, `npm test` (10 tests), `npm run build`, `npm run e2e` (35 tests) and `npm run e2e:built -- --output=/tmp/prism-final-built` (37 tests) passed. Browser counts overlap. After extending the QR test to decode the image in a signed-out browser, type checking and both targeted Playwright runs passed again. `.venv/bin/python scripts/verify_submission.py` and `git diff --check` passed.
+
+The SQLite migration check upgraded an empty temporary database to 015_coding, downgraded to 013_preferred_name and returned to head. The dedicated local API uses prism-local.sqlite. Hosted databases and deployment were untouched.
+
+The [backend workflow](backend/tests/test_launchpad.py) used a real temporary account, Python Academy lesson, server grading, simulated runner responses and a fixture for the external GitHub review. It tested duplicate submissions, private repository details, version ownership, snapshot approval, stale writes, expiry, demo isolation and revocation. The mobile [browser workflow](tests/launchpad.spec.ts) downloaded PDF, TeX and ZIP, opened the public snapshot from a second browser context and confirmed 404 after revocation. All eight sections fit a 360-pixel viewport in a separate browser check.
+
+Live checks used local Qwen 2.5 3B for job coaching and project prompts on synthetic inputs. The macOS sandbox compiled all three typeface options with a QR. Text extraction confirmed a literal percent sign, ampersand and underscore in the API-generated PDF. The unit suite also forced a compiler failure and downloaded all three fallback formats.
+
+Seven reviewed subject banks support adaptive objective questions. Other subjects can accumulate lesson and quiz evidence but do not automatically acquire a reviewed bank. Job matching uses a bounded keyword dictionary. Company plans use entered information and do not query employer systems. Applications and interview dates stay in PRISM. AI suggestions are advisory and challenges permit another review without affecting scores. Project assessment measures repository navigation, not authorship. Editing the template means changing approved layout parameters and sections. Arbitrary TeX uploads are unsupported. Legacy focus data cannot establish foreground attention. Pending coding intervals sync on reconnect or reopening CodeLab, and require browser storage.
+
+## Local academic tutor · 29 December 2026
+
+The [terminal benchmark](scripts/benchmark_ai.py) repeated five short questions three times on this Mac. Qwen2.5 0.5B scored 6/15 with 44 ms median and 93 ms p95 wall time. Qwen2.5 3B scored 15/15 with 87 ms median and 155 ms p95. Both completed without request errors. The larger model returned x = 5 instead of 5, giving 12/15 exact matches. A separate ungraded BFS explanation ran at 155.6 and 37.0 tokens/s respectively. Warm-up is excluded. Browser tests ran concurrently. These repeated prompts measure a small sample and do not establish general accuracy.
+
+Chrome displayed a live 3B response in the signed-in tutor. An unsupported citation prompted a change to the no-source instructions. The repeated API request returned a sentence without a citation. Backend tests passed (56), as did lint, type checking, nine frontend tests, the build, 33 development and 35 compiled browser tests. The additional local-to-Groq switching test passed separately in both environments. The browser suites used provider fixtures for switching.
+
 ## Workspace session checks · 18 December 2026
 
 The compiled [sign-in test](tests/auth.spec.ts) opened a protected page without a session, reached sign-in without any failed HTTP requests, registered a test account, signed out, received a 401 on an incorrect password and returned to the requested planner after correcting it. A reload retained the session. The backend checks covered revoked cookies and identical errors for unknown users and incorrect passwords. All 52 backend tests passed and the coverage run exercised 103 of 103 operations. Lint, type checking, nine frontend tests and the production build passed. The final browser runs passed all 33 development tests and 35 compiled tests. Development used isolated ports and a disposable database. The login test runs separately from the late signup tests to avoid a burst of registrations under the existing rate limit.

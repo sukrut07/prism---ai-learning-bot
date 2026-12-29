@@ -13,6 +13,8 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../workspace/api';
 import { loadDashboard, updateLearning } from '../../shared/study';
 
+const Launchpad = React.lazy(() => import('./Launchpad'));
+
 function SmartStart({ books, open, run, busy }) {
   const [mode, setMode] = useState('Plan');
   const [file, setFile] = useState('');
@@ -226,6 +228,9 @@ export default function DashboardPage({ view, visit, context, open, run, busy, p
             </button>
           </section>
         )}
+        {view === 'launchpad' && <React.Suspense fallback={<p role="status">Loading Launchpad…</p>}>
+          <Launchpad key={account.name} username={account.name} {...{ visit, open }} />
+        </React.Suspense>}
         <Career key={account.name} username={account.name} {...{ open, demo, view, visit }} />
         <Productivity
           key={data.activity.today}
@@ -282,6 +287,9 @@ export default function DashboardPage({ view, visit, context, open, run, busy, p
                 );
               })}
             </Insights>
+            <button className="resume-strip" onClick={() => visit('launchpad')}>
+              <Sparkles /> Launchpad <strong>{metrics.checks} independent checks · Build your career profile</strong><ArrowUpRight />
+            </button>
             {latest && (
               <button className="resume-strip" onClick={() => resume(latest)}>
                 <BookOpen /> Continue learning{' '}

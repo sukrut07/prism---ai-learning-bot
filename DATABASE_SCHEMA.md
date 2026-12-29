@@ -33,3 +33,7 @@ Revision `011_pathways` adds `pathways(owner, revision, data)`. The account ID i
 ## Classroom lectures
 
 Revision [012_lectures](backend/migrations/versions/012_lectures.py) adds class_lectures indexed by room and class_progress keyed by room and user. Deleting a room cascades to both tables. The server stores keyed questions in the lecture row and returns prompts and choices separately. Progress JSON includes per-lecture playback timing, passed parts, UTC activity dates and the latest written response per assignment. A revision check prevents concurrent saves from silently replacing another submission. Camera frames and face estimates stay outside this schema.
+
+## Launchpad
+
+Revision `014_launch` adds launch_shares with a cascading owner primary key, unique opaque token, optional Unix expiry and an approved JSON snapshot. Revision `015_coding` adds coding_intervals keyed by owner and start second with an end second and subject. Both migrations are additive. Downgrading drops public snapshots and coding intervals. Existing pathways retain their private drafts, history and versioned documents.

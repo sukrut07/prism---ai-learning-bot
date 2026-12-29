@@ -19,6 +19,7 @@ const tips = {
     'Build a project around a skill gap. Describe your domain, generate a plan and schedule the milestones.',
   interview:
     'Prepare for technical interviews. Pick a topic, answer a practice question and review the explanation.',
+  launchpad: 'Check your skills, prepare a résumé, and preview the evidence you choose to share with recruiters.',
   career:
     'Run a mock interview and get a recovery plan. Answer the role questions and describe a project decision.',
   passport:

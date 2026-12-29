@@ -9,10 +9,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from fastapi import Depends
 from .db import database, users
 from . import frontend
-from . import auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway
+from . import launchpad, auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway
 
 app = FastAPI(title="PRISM academic workspace",version="3.0")
-for module in (auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway):
+for module in (launchpad, auth, identity, demo, learning, dashboard, notebooks, sources, artifacts, practice, tools, canvas, review, benchmark, jobs, integrations, notes, classrooms, lectures, sharing, compiler, board, playgrounds, mentors, vault, career, pathway):
     app.include_router(module.router)
 
 @app.exception_handler(RequestValidationError)

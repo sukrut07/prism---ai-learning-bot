@@ -152,3 +152,28 @@ The base path is `/api/pathway`. GET on the base returns current evidence, quest
 - POST /api/auth/demo/{profile} creates an independent session for maya, leo or ira when enabled. The sample data is explicitly labeled.
 - POST /api/pathway/publish accepts revision, enabled and optional experience. Detailed disclosure requires both switches. The existing résumé endpoint resolves current settings on every read. Turning off basic Skill DNA sharing also clears experience disclosure.
 - The career profile may include resumeOrigin for phone links. GET /api/career/verify/{token} returns no-store HTML. Invalid, revoked and expired demo records return 404.
+
+## Launchpad
+
+Use the session cookie and the current pathway revision on private writes except interval sync and revocation. The server reads the owner from the session. The [request models](backend/launchpad.py) define lengths and supported options.
+
+| Method | Under /api/launchpad | Purpose |
+|---|---|---|
+| GET | empty path | Private overview, skills, assessment history, learning intervals, targets, résumé versions and sharing state |
+| PUT | /profile | Replace personal fields, target role, applications, projects and portfolio theme |
+| POST | /assessment, /submit | Issue a shuffled single or multiple-select task and consume it once |
+| POST | /coding | Sync deduplicated foreground intervals for the current account |
+| POST | /coach | Offline checklist or explicitly selected Ollama or Groq feedback |
+| POST | /resume | Save a reviewed structured résumé |
+| GET | /resume/{key}/{fmt} | Owner PDF, tex or zip download. PDF supports inline=true |
+| POST | /preview, /publish | Preview selected evidence, then supply X-Preview-ID as preview_id with approved=true |
+| DELETE | /publish | Revoke the current snapshot and its PDF |
+| GET | /verify/{token}, /verify/{token}/resume | Public snapshot and optional approved PDF. Unavailable links return 404 |
+
+Use the existing pathway review and defense endpoints for public repositories and the existing career grade endpoint for isolated execution. The tutor accepts provider values groq or ollama and defaults to groq. Explicit Ollama requests never fall through to Groq.
+
+## Local roadmap and model suggestions
+
+POST `/api/launchpad/roadmap` with a current pathway revision and a profile containing the draft role, goal, session minutes and optional job text. PRISM derives skill gaps on the server. Ollama receives the role, goal, gap names and minutes. The three to five sessions, experiment and hypothesis are a private suggestion. Save accepted edits using the profile endpoint. Students can manually arrange up to twelve sessions of 10–180 minutes.
+
+POST `/api/notebooks/{book}/local-model` with a prompt to request a preset for an owned notebook. Both endpoints use PRISM_OLLAMA_MODEL and validate against the existing fixed experiment types, size and noise bounds. A missing model returns 503 and an invalid draft returns 502. No generated programs execute. The separate Train action uses PRISM's synthetic dataset.

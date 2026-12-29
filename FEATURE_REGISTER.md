@@ -1,5 +1,9 @@
 # Feature register
 
+## Campus hiring and career preparation
+
+[Launchpad](src/features/dashboard/Launchpad.jsx) combines a private Skill Passport, adaptive checks, learning calendar, project showcase, résumé versions, portfolio publication and placement planning. [Evidence](backend/launch_evidence.py) uses owner-scoped Academy, CodeLab, interview and pathway records. [The API](backend/launchpad.py) requires approval of the previewed snapshot. [The recruiter page](backend/passport.py) excludes raw assessment answers and notebook content. [Backend tests](backend/tests/test_launchpad.py) and [mobile workflow](tests/launchpad.spec.ts) cover export, ownership and revocation.
+
 ## Vercel deployment
 
 [Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Hosted deployments without PostgreSQL keep public lessons available. Without storage, the API returns 503 for database requests. The protected `/api/me` endpoint returns 401 when the cookie is missing. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
@@ -74,7 +78,7 @@ The study timer separates mode and duration fields, the clock and its controls, 
 
 ## Study Desk and Academy
 
-The searchable **Features** sidebar lists 20 workspace views and 25 notebook features. Ten additional shortcuts open individual AI tools directly. Desktop users can collapse the panel or individual groups. At 850 pixels and below, Features opens a modal drawer with Escape dismissal. Selecting a notebook under **Notebook tools use** sets the target for notebook shortcuts. Opening a workspace view from an owned notebook keeps its ID in the URL. Shared readers retain the read-only interface.
+The searchable **Features** sidebar lists 21 workspace views and 25 notebook features. Ten additional shortcuts open individual AI tools directly. Desktop users can collapse the panel or individual groups. At 850 pixels and below, Features opens a modal drawer with Escape dismissal. Selecting a notebook under **Notebook tools use** sets the target for notebook shortcuts. Opening a workspace view from an owned notebook keeps its ID in the URL. Shared readers retain the read-only interface.
 
 **AI study aid** keeps its ten tools in the left sidebar. On small screens the same choices also appear in a dropdown above the editor. Draft questions survive switching to the code editor and back within the study aid. The selected dashboard or notebook tool is encoded in the URL. The planner date and unsaved form contents are session UI state and can reset on reload.
 
@@ -169,3 +173,13 @@ The public [illustrated study tour](docs/images/prism-tour.png) sits below the l
 | Normal-speed playback, revision and optional ten-second local focus reset | [Player](src/classroom/Player.jsx), [Focus camera](src/classroom/FocusCheck.jsx) | [Two-account browser workflow with synthetic video input](tests/lectures.spec.ts) |
 
 The focus check estimates face position and tab visibility. It has no role in grading or teacher reporting. The server validates progress, while access to external recordings depends on their host.
+
+## Local academic tutor
+
+The [tutor](backend/career.py) supports an optional [Ollama provider](backend/local_ai.py) on loopback. The server selects the installed model and checks notebook access before generation. Local chat history stays separate from Groq and excerpt search. The [terminal benchmark](scripts/benchmark_ai.py) measures synthetic short-answer accuracy, latency and generation speed. See [local setup](TESTING.md#local-tutor-and-terminal-benchmark).
+
+## Career walkthrough and editable roadmaps
+
+The [landing walkthrough](src/showcase/CareerMap.jsx) uses the supplied [ScrollStack](src/showcase/ScrollStack.jsx) with native page scrolling. A role picker updates a mind map, decision tree and project prompt. The next two cards explain a measured model experiment and the path to recruiter evidence. Motion preferences turn the stack into an ordinary reading sequence. The original optics controls, study tour and local recall remain available.
+
+[Launchpad planning](src/features/dashboard/RoadmapEditor.jsx) accepts manual edits, a session length and an optional [Ollama draft](backend/roadmap.py). The draft and its model settings stay unsaved until the learner accepts and saves. Students can also request a local suggestion in [Playgrounds](src/features/studio/Playgrounds.jsx). Model training uses the existing server-defined experiments.

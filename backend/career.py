@@ -17,6 +17,7 @@ from sqlalchemy import select, update
 from .auth import current
 from .computation import execute
 from .db import books, database, skill_attempts, users, sessions
+from . import local_ai
 from .tutor import Chat, context, instructions, parse_diagram, prompt
 
 router = APIRouter(prefix="/api/career")
@@ -49,14 +50,16 @@ def reading(body: Chat, person=Depends(current), db=Depends(database)):
 @router.post("/tutor")
 def tutor(body: Chat, person=Depends(current), db=Depends(database)):
     refs = excerpts(body, person, db)
-    answer = groq(
-        [
-            {"role": "system", "content": instructions(body)},
-            *(turn.model_dump() for turn in body.history),
-            {"role": "user", "content": prompt(body, refs)},
-        ],
-        body.mode == "Diagram",
-    )
+    messages = [
+        {"role": "system", "content": instructions(body, refs)},
+        *(turn.model_dump() for turn in body.history),
+        {"role": "user", "content": prompt(body, refs)},
+    ]
+    structured = body.mode == "Diagram"
+    if body.provider == "ollama":
+        answer, _ = local_ai.generate(messages, structured)
+    else:
+        answer = groq(messages, structured)
     try:
         result = (
             parse_diagram(answer)
@@ -68,7 +71,7 @@ def tutor(body: Chat, person=Depends(current), db=Depends(database)):
         return result
     except ValueError as exc:
         raise HTTPException(
-            502, "Groq returned an invalid diagram. Try fewer nodes."
+            502, "The tutor returned an invalid diagram. Try fewer nodes."
         ) from exc
 
 
@@ -284,6 +287,7 @@ def profile(person=Depends(current), db=Depends(database)):
         "name": person.name,
         "token": db.scalar(select(users.c.resume_token).where(users.c.id == person.id)),
         "runner": bool(os.getenv("CODE_RUNNER_URL")),
+        "ollama": local_ai.model_name(),
         "tutor": bool(os.getenv("GROQ_API_KEY", "").strip()),
     }
 
@@ -317,10 +321,15 @@ def grade(skill: str, body: Submission, person=Depends(current), db=Depends(data
 
 
 @router.post("/interview/{skill}")
-def interview(skill: str, choice: int, person=Depends(current)):
+def interview(skill: str, choice: int, person=Depends(current), db=Depends(database)):
     item = LESSONS.get(skill)
     if not item or choice not in range(len(item["options"])):
         raise HTTPException(422, "Choose a valid answer.")
+    from . import pathway, skills
+    revision, state = pathway.load(db, person.id)
+    skills.record_attempt(state, "Python" if item["track"]=="python" else "DSA",
+                          "interview:"+skill, choice == item["key"], "Interview practice")
+    pathway.save(db, person.id, revision, state)
     return {"correct": choice == item["key"], "feedback": item["explanation"]}
 
 

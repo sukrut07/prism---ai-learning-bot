@@ -1,3 +1,4 @@
+import CodingTime from './CodingTime';
 import { EvidenceBars } from './Insights';
 import { ResumeScanner, ResumeCode } from '../../workspace/ResumeQR';
 import React, { lazy, Suspense, useState } from 'react';
@@ -209,6 +210,7 @@ export default function Career({ username, open, demo, view, visit }) {
                     <p>
                       {path.filter((s) => s.verified).length}/{path.length} PRISM labs verified
                     </p>
+                    {tab===1&&<CodingTime {...{username,track}}/>}
                     {path.map((s) => (
                       <button
                         key={s.id}

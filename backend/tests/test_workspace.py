@@ -734,3 +734,54 @@ def test_tutor_context_and_modes_provider(client, monkeypatch):
     assert client.post(preview,json=body).status_code==404
     assert client.post(path,json=body).status_code==404
     assert "my-private-route" not in client.post(preview,json={**body,"scope":"workspace"}).text
+
+
+def test_ollama_tutor_ownership(client, monkeypatch):
+    from backend import local_ai
+
+    path = "/api/career/tutor"
+    body = {"provider": "ollama", "question": "Explain BFS."}
+    monkeypatch.setenv("PRISM_OLLAMA_MODEL", "test-local")
+    assert client.post(path, json=body).status_code == 401
+    book = notebook(client).split("/")[-1]
+    assert client.get("/api/career").json()["ollama"] == "test-local"
+    calls = []
+
+    def reply(messages, structured):
+        calls.append(messages)
+        assert not structured
+        return "Breadth first", {}
+
+    monkeypatch.setattr(local_ai, "generate", reply)
+    body["scope"] = book
+    assert client.post(path, json=body).json()["answer"] == "Breadth first"
+    account(client)
+    assert client.post(path, json=body).status_code == 404
+    assert len(calls) == 1
+
+
+def test_ollama_rejects_remote_and_partial_replies(monkeypatch):
+    import httpx
+    from fastapi import HTTPException
+    from backend import local_ai
+
+    monkeypatch.setenv("PRISM_OLLAMA_MODEL", "test-local")
+    details = {"model_info": {"size": 1}, "remote_model": "cloud"}
+    calls = []
+
+    def post(self, path, json):
+        calls.append(path)
+        data = details if path == "/api/show" else {
+            "message": {"content": "partial"}, "done": True, "done_reason": "length"
+        }
+        return httpx.Response(200, json=data, request=httpx.Request("POST", path))
+
+    monkeypatch.setattr(httpx.Client, "post", post)
+    with pytest.raises(HTTPException) as error:
+        local_ai.generate([])
+    assert error.value.status_code == 503
+    assert calls == ["/api/show"]
+    del details["remote_model"]
+    with pytest.raises(HTTPException) as error:
+        local_ai.generate([])
+    assert error.value.status_code == 502

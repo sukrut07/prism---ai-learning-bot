@@ -71,6 +71,9 @@ function speak(text) {
 
 export default function Tutor({ chat, setChat, question, ask, run, busy, data, track, report }) {
   const { mode, scope, marks, diagram, messages } = chat;
+  const [useLocal, setUseLocal] = useState(false);
+  const provider = data.ollama && (useLocal || !data.tutor) ? 'ollama' : 'groq';
+  const enabled = data.tutor || !!data.ollama;
   const [preview, setPreview] = useState(null);
   const [voice, setVoice] = useState(false);
   useEffect(() => () => window.speechSynthesis?.cancel(), [mode, scope]);
@@ -100,18 +103,18 @@ export default function Tutor({ chat, setChat, question, ask, run, busy, data, t
   }
   function submit(e) {
     e.preventDefault();
-    if (!ready || !data.tutor) return;
+    if (!ready || !enabled) return;
     run(async () => {
       const history = messages
-        .filter((m) => !m.local)
+        .filter((m) => !m.local && (m.provider || 'groq') === provider)
         .slice(-6)
         .map(({ role, content }) => ({ role, content }));
-      const { answer, sources, nodes, edges } = await api('/career/tutor', 'POST', { ...request, history });
+      const { answer, sources, nodes, edges } = await api('/career/tutor', 'POST', { ...request, history, provider });
       change({
         messages: [
           ...messages,
-          { role: 'user', content: question },
-          { role: 'assistant', mode, content: answer, sources, nodes, edges, diagram },
+          { role: 'user', content: question, provider },
+          { role: 'assistant', provider, mode, content: answer, sources, nodes, edges, diagram },
         ],
       });
       ask('');
@@ -120,7 +123,14 @@ export default function Tutor({ chat, setChat, question, ask, run, busy, data, t
   }
   return (
     <form className="copilot" onSubmit={submit}>
-      <h2>{data.tutor ? 'Ask Groq' : 'Study with your sources'}</h2>
+      {data.ollama && data.tutor && (
+        <label>
+          <input type="checkbox" checked={useLocal} disabled={busy}
+            onChange={(e) => { setUseLocal(e.target.checked); ask(''); change({ messages: [] }); }} />
+          Use local AI ({data.ollama})
+        </label>
+      )}
+      <h2>{provider === 'ollama' ? 'Local tutor · ' + data.ollama : data.tutor ? 'Ask Groq' : 'Study with your sources'}</h2>
       <div className="tutor-options">
         <label>
           Teaching mode
@@ -208,7 +218,7 @@ export default function Tutor({ chat, setChat, question, ask, run, busy, data, t
         {messages.map((m, i) => (
           <article key={i}>
             <strong>
-              {m.role === 'user' ? 'You' : m.local ? 'Local reading · excerpts' : 'Groq · ' + m.mode}
+              {m.role === 'user' ? 'You' : m.local ? 'Local reading · excerpts' : (m.provider === 'ollama' ? 'Ollama · ' : 'Groq · ') + m.mode}
             </strong>
             {m.role === 'user' ? <p>{m.content}</p> : <Answer {...m} />}
             {m.nodes && (
@@ -252,12 +262,14 @@ export default function Tutor({ chat, setChat, question, ask, run, busy, data, t
         disabled={busy}
         onChange={(e) => draft(e.target.value)}
       />
-      <p>
+      {provider === 'ollama' ? (
+        <p>Ollama runs on this server. It receives your question, recent local exchanges and selected excerpts. Leave out secrets and programs.</p>
+      ) : <p>
         Ask Groq shares your question, up to three recent Groq exchanges
         {scope !== 'general' ? ' and selected study excerpts' : ''} with Groq. Switching context clears the
         conversation. Leave out secrets and programs.
-      </p>
-      {!data.tutor && <p>Groq chat needs a server key. Local reading works now.</p>}
+      </p>}
+      {!enabled && <p>Groq chat needs a server key. Local reading works now.</p>}
       <p>
         Search {scope === 'general' ? 'the built-in Academy' : 'your selected material'} for matching
         sentences. Local reading stays on this server and uses the original wording regardless of teaching
@@ -274,8 +286,8 @@ export default function Tutor({ chat, setChat, question, ask, run, busy, data, t
         >
           Search locally
         </button>
-        <button className="action" type="submit" disabled={!ready || !data.tutor}>
-          <Send size={16} /> Ask Groq
+        <button className="action" type="submit" disabled={!ready || !enabled}>
+          <Send size={16} /> {provider === 'ollama' ? 'Ask local AI' : 'Ask Groq'}
         </button>
         {scope !== 'general' && (
           <button

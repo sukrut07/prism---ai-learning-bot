@@ -6,7 +6,7 @@ test('demo, sidebar help, opt-in résumé, photo scanning and revocation', async
   await page.getByRole('button', { name: /Maya/ }).click();
   await expect(page.locator('.next-step')).toContainText('SAMPLE PROGRESS');
   const help = page.getByRole('button', { name: 'About Groq tutor' });
-  await expect(page.locator('.rail-item .tool-help')).toHaveCount(55);
+  await expect(page.locator('.rail-item .tool-help')).toHaveCount(56);
   expect(
     await page
       .locator('.tool-tip')

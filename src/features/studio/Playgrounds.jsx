@@ -83,7 +83,7 @@ function Plot({ points, label }) {
 }
 function Model({ mode, base, log, preset }) {
   const [size, setSize] = useState(preset?.parameter ?? 5),
-    [noise, setNoise] = useState(0.22),
+    [noise, setNoise] = useState(preset?.noise ?? 0.22),
     [data, setData] = useState(null);
   const job = useJob();
   const regression = mode === 'Linear regression',
@@ -399,12 +399,23 @@ export default function Playgrounds({ base, initial, act, state, go }) {
   const [mode, setMode] = useState(initial.scene || scenes[0]),
     [error, setError] = useState('');
   const job = useJob();
-  const [preset, setPreset] = useState(null);
+  const [preset, setPreset] = useState(() =>
+    initial.experiment
+      ? {
+          parameter: initial.experiment.size,
+          noise: initial.experiment.noise,
+          objective: initial.hypothesis || 'Compare the result with a different noise level.',
+        }
+      : null,
+  );
   function log(row) {
     store(
       act,
       'experiments',
-      [{ ...row, hypothesis: 'Playground run' }, ...read(state, 'experiments')].slice(0, 24),
+      [{ ...row, hypothesis: preset?.objective || 'Playground run' }, ...read(state, 'experiments')].slice(
+        0,
+        24,
+      ),
     );
   }
   return (
@@ -416,6 +427,14 @@ export default function Playgrounds({ base, initial, act, state, go }) {
           const prompt = new FormData(e.target).get('topic');
           setError('');
           setPreset(null);
+          if (e.nativeEvent.submitter?.value === 'local') {
+            job.run(async () => {
+              const data = await api(base + '/local-model', 'POST', { prompt });
+              setPreset(data);
+              setMode(data.scene);
+            });
+            return;
+          }
           if (e.nativeEvent.submitter?.value === 'ai') {
             job.run(async () => {
               const data = await api(base + '/scene', 'POST', { mode: 'simulation', prompt });
@@ -439,6 +458,9 @@ export default function Playgrounds({ base, initial, act, state, go }) {
         </label>
         <button className="secondary" disabled={job.pending}>
           Build playground
+        </button>
+        <button className="secondary" value="local" disabled={job.pending}>
+          Suggest model with Ollama
         </button>
         <button className="action" value="ai" disabled={job.pending}>
           Configure with Gemini

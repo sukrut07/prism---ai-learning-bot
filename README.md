@@ -4,7 +4,15 @@
 
 **An interactive academic notebook that helps you decide what to study next.** Trace an algorithm, change its inputs, test your understanding and revisit the prerequisite behind a mistake. Keep your sources, notes and presentations alongside the lesson.
 
-[Classroom walkthrough](#run-a-classroom-walkthrough) · [Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Study tools](docs/STUDY_TOOLS.md) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
+**[Open PRISM on Vercel](https://prism-ai-learning-bot-znvc.vercel.app/)** · [Classroom walkthrough](#run-a-classroom-walkthrough) · [Try a lesson](#try-a-lesson) · [Plan your day](#plan-your-day) · [Study tools](docs/STUDY_TOOLS.md) · [Run locally](#run-locally) · [Explore the tools](#explore-the-tools) · [Verify the project](#verify-the-project) · [Developer guide](#developer-guide)
+
+## PRISM Launchpad
+
+Open [Launchpad](http://127.0.0.1:5173/workspace?view=launchpad) from **Code & career**. For an initial walkthrough, choose Python in **Assessments**, study a lesson, then take a check. Compare your evidence in **Skill Passport**. Use **Placement Preparation** to save a target role and job description.
+
+Add projects and save your personal details in **My Portfolio**. Open **Resume Builder**, review the generated text, and save a private version for PDF, XeLaTeX or Overleaf ZIP download. Changing templates rebuilds the current draft. Return to **My Portfolio**, select public fields and preview the exact snapshot before approving it. Anyone holding the resulting QR link can read the selection until expiry or revocation. Sharing a PDF shares its full contents, including any contacts inside it. Revocation stops future downloads and cannot remove copies already saved.
+
+After the [local prerequisites](#run-locally), run `.venv/bin/python -m alembic upgrade head` before starting a regular API. For a separate local setup run `npm run api:local` and `npm run dev -- --host 127.0.0.1` in two terminals. That launcher migrates prism-local.sqlite automatically and disables live cloud providers and code execution. For coding assessments use the regular API with a configured isolated runner. See [testing and model setup](TESTING.md#local-tutor-and-terminal-benchmark) and [Launchpad architecture](ARCHITECTURE.md#launchpad).
 
 ## Ryze Hacks 2026 · Learning and Career Development OS
 

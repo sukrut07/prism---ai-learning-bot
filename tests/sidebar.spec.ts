@@ -12,7 +12,7 @@ test('sidebar filters, remembers the notebook and follows history on desktop and
   const { id } = await (await page.request.post('/api/notebooks/demo')).json();
   await page.goto('/workspace');
   const nav = page.getByRole('navigation', { name: 'Dashboard features' });
-  await expect(nav.locator('.rail-item > button:first-child')).toHaveCount(55);
+  await expect(nav.locator('.rail-item > button:first-child')).toHaveCount(56);
   await expect(page.locator('.day-planner,.career,.dna,.smart')).toHaveCount(0);
   await page.getByLabel('Notebook tools use').selectOption(id);
   await page.getByLabel('Find a feature').fill('notetaker');

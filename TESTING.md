@@ -49,3 +49,21 @@ Run `.venv/bin/python -m pytest -q backend/tests/test_lectures.py` for a simulat
 After building, run `PRISM_E2E_BUILT=1 npx playwright test tests/lectures.spec.ts tests/shortcuts.spec.ts`. The classroom test uses separate teacher and student sessions, a local WebM fixture and a blank canvas stream. It checks seek and speed restrictions, a quiz reset, submission visibility and teacher totals. The shortcut tests cover the menu, mobile keyboard dismissal, timer, recall deck and login setup. Keep the development source tree unchanged during browser runs because a Vite reload can close an active lesson.
 
 For a physical camera check, use localhost or HTTPS, choose Enable focus camera and grant permission. Check that a brief absence clears on return and that a continuous absence resets only the active part. Repeat on a quiz with an answer selected. Stop the camera and check the browser capture indicator. Deny permission on a fresh session and confirm the lecture remains usable.
+
+## Local tutor and terminal benchmark
+
+With Ollama running on loopback, install the model once with `ollama pull qwen2.5:3b`. Run `npm run api:local` and `npm run dev -- --host 127.0.0.1` in separate terminals. The API migrates a dedicated prism-local.sqlite and disables Groq, Gemini, Firebase sign-in, YouTube and the code runner. Sign in at http://127.0.0.1:5173, open Groq tutor and choose Ask local AI. Set PRISM_OLLAMA_MODEL to select a different installed model. On the regular API this variable enables the local option alongside configured Groq.
+
+Run `npm run bench:ai` for three rounds or `npm run bench:ai -- --model qwen2.5:0.5b --runs 5` for a comparison. Only Ollama needs to be running. Each round repeats five synthetic prompts at temperature zero. Exact matching ignores case, surrounding whitespace and a final period. Correctness also accepts an explicit x = prefix for algebra. The timer includes the local model check and HTTP requests. Warm-up and a longer, unscored tutor response are timed separately. Decode speed uses Ollama generation counts and durations. Short answers give noisy speeds. Request failures cause a nonzero exit. Incorrect answers remain visible for comparison.
+
+## Launchpad checks
+
+Use a disposable database. Run `.venv/bin/python -m pytest -q backend/tests/test_launchpad.py` for account boundaries, focus overlap, grading, runner and public repository fixtures, consent, expiry, revocation, QR and export checks. Run `npx playwright test tests/launchpad.spec.ts` with the two development servers. For a local MacTeX check set PRISM_LOCAL_TEX=1 and RESUME_PUBLIC_URL to a trusted PRISM origin. Save a version and confirm its renderer reads XeLaTeX. A text PDF label means the fallback ran. A loopback QR is for this computer only.
+
+Regular API settings include CODE_RUNNER_URL and CODE_RUNNER_TOKEN for the isolated runner, PRISM_OLLAMA_MODEL for local feedback, optional GROQ_API_KEY and GROQ_MODEL for selected cloud feedback, and PRISM_DEMOS=1 for disposable demonstrations. No secrets belong in browser variables. GitHub review reads only public repositories.
+
+## Career walkthrough
+
+Run `.venv/bin/python -m pytest -q backend/tests/test_roadmap.py` for the local provider contract, ownership, malformed settings and held-out chart predictions. Run `npx playwright test tests/roadmap.spec.ts tests/launchpad.spec.ts` to check the landing-role selector, scroll transitions, reduced motion, mobile width, manual roadmap persistence and experiment launch.
+
+To repeat the live check, use the local tutor launcher above. Select Build my roadmap, choose Machine Learning Engineer, enter a learning goal and generate with local AI. Review the suggested sessions, replace the draft, save, open the experiment and run it. The public example uses 20 trees at noise 0.1. Fresh AI suggestions can differ.

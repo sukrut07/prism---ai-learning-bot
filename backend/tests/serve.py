@@ -20,6 +20,7 @@ def main():
             FIREBASE_API_KEY="", FIREBASE_PROJECT_ID="", PRISM_DEMOS="1", RESUME_PUBLIC_URL="",
             GEMINI_API_KEY="",
             GROQ_API_KEY="",
+            PRISM_OLLAMA_MODEL="",
             YOUTUBE_API_KEY="",
             CODE_RUNNER_URL="",
         )

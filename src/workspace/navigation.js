@@ -65,6 +65,7 @@ export const dashboards = {
   lab: ['Roadmap CodeLab', CodeXml],
   interview: ['Interview prep', MessagesSquare],
   passport: ['Skill DNA & résumé', Fingerprint],
+  launchpad: ['Launchpad', Target],
   career: ['Career Studio', Briefcase],
   intelligence: ['Code Intelligence', GitBranch],
   forge: ['ProjectForge', Hammer],
@@ -79,7 +80,7 @@ export const dashboards = {
 export const workspaceGroups = {
   Workspace: ['home', 'library', 'briefing', 'recent'],
   Learning: ['start', 'academy', 'skills', 'tutor', 'generate'],
-  'Code & career': ['lab', 'intelligence', 'forge', 'interview', 'career', 'passport'],
+  'Code & career': ['lab', 'intelligence', 'forge', 'interview', 'career', 'launchpad', 'passport'],
   Productivity: ['daily', 'analytics', 'focus', 'heatmap', 'badges'],
 };
 export const modes = {

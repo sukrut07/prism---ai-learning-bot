@@ -1,3 +1,4 @@
+import CareerMap from './showcase/CareerMap';
 import Workflow from './showcase/Workflow';
 import Showcase from './showcase/Showcase';
 import React, {lazy, Suspense, useState} from 'react';
@@ -47,10 +48,11 @@ function Landing() {
       <div className="landing-cover">
         <LandingHeader grid={grid} toggleGrid={toggleGrid} />
         <main>
-          <Hero grid={grid} start={() => navigate('/workspace')} />
+          <Hero grid={grid} start={() => navigate('/workspace?view=launchpad&tab=plan')} />
           <div className="tour-divider" aria-hidden="true" />
         </main>
       </div>
+      <CareerMap />
       <Workflow />
       <Showcase />
       <footer><b>prism.</b><span>Learn what matters.</span></footer>

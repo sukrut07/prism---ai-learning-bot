@@ -87,6 +87,6 @@ export function HoverGrid({dark=false}) {
 export default function Hero({start, grid = true}) {
   const { dark } = useTheme();
   return <section className="hero">{grid && <HoverGrid dark={dark}/>}
-    <div className="intro"><div className="eyebrow"><i/> LEARNING WORKSPACE</div><h1>Learning<br/>in <em>focus.</em></h1><p>Turn your notes into recall practice. Find the concepts that need a second look.</p><button className="action" onClick={start}>Start a session <span>↗</span></button> <a className="workspace-link" href="/workspace">Open workspace →</a></div>
+    <div className="intro"><div className="eyebrow"><i/> PRISM / LEARNING WORKSPACE</div><h1>Learning<br/>in <em>focus.</em></h1><p>Pick a role, build your roadmap and turn what you learn into projects you can explain.</p><button className="action" onClick={start}>Build my roadmap <span aria-hidden="true">↗</span></button> <a className="workspace-link" href="#career-map">How it works ↓</a></div>
     <PrismPlate/></section>;
 }
