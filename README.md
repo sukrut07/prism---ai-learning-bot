@@ -12,7 +12,7 @@ Open [Launchpad](http://127.0.0.1:5173/workspace?view=launchpad) from **Code & c
 
 Add projects and save your personal details in **My Portfolio**. Open **Resume Builder**, review the generated text, and save a private version for PDF, XeLaTeX or Overleaf ZIP download. Changing templates rebuilds the current draft. Return to **My Portfolio**, select public fields and preview the exact snapshot before approving it. Anyone holding the resulting QR link can read the selection until expiry or revocation. Sharing a PDF shares its full contents, including any contacts inside it. Revocation stops future downloads and cannot remove copies already saved.
 
-After the [local prerequisites](#run-locally), run `.venv/bin/python -m alembic upgrade head` before starting a regular API. For a separate local setup run `npm run api:local` and `npm run dev -- --host 127.0.0.1` in two terminals. That launcher migrates prism-local.sqlite automatically and disables live cloud providers and code execution. For coding assessments use the regular API with a configured isolated runner. See [testing and model setup](TESTING.md#local-tutor-and-terminal-benchmark) and [Launchpad architecture](ARCHITECTURE.md#launchpad).
+After the [local prerequisites](#run-locally), run `.venv/bin/python -m alembic upgrade head` before starting a regular API. For a separate local setup run `npm run api:local` and `npm run dev -- --host 127.0.0.1` in two terminals. That launcher migrates prism-local.sqlite automatically and disables live cloud providers and code execution. For coding assessments use the regular API with a configured isolated runner. See [testing and model setup](TESTING.md#local-tutor-and-terminal-benchmark) and [Launchpad architecture](docs/ARCHITECTURE.md#launchpad).
 
 ## Ryze Hacks 2026 · Learning and Career Development OS
 
@@ -82,7 +82,7 @@ The [recommendation rules](backend/skills.py) follow prerequisite links. A misse
 
 The graph measures coverage of specific exercises. It makes no prediction about employability. The public demo supports diagnostics and graph lessons. Personal records, GitHub imports, projects and sharing require an account.
 
-[Adaptive architecture](ARCHITECTURE.md#ryze-hacks-learning-loop) · [Feature boundaries](FEATURE_REGISTER.md#ryze-hacks-2026) · [Verification](EVALUATION_REPORT.md) · [AI disclosure](submission/AI_ASSISTANCE.md) · [Deployment](DEPLOYMENT.md)
+[Adaptive architecture](docs/ARCHITECTURE.md#ryze-hacks-learning-loop) · [Feature boundaries](FEATURE_REGISTER.md#ryze-hacks-2026) · [Verification](EVALUATION_REPORT.md) · [AI disclosure](submission/AI_ASSISTANCE.md) · [Deployment](docs/DEPLOYMENT.md)
 
 ![The PRISM landing page showing white light dispersing through a rotatable prism](docs/images/prism.png)
 
@@ -164,10 +164,10 @@ Start with the [timed demo](submission/DEMO_GUIDE.md) or [reviewer overview](sub
 | Reproduce the path change from 4 to 3 | [Graph walkthrough](#can-two-edges-cost-less-than-one) and [simulation code](src/simulations/graph.ts) |
 | Match a claim to a test | [43-row evidence index](submission/FEATURE_EVIDENCE.csv) and [review questions](submission/JUDGING_CRITERIA_MATRIX.md) |
 | Inspect an actual export | [Eight-slide PowerPoint](evidence/sample_outputs/graph-algorithms.pptx) |
-| Understand the AI and its limits | [Model card](ML_MODEL_CARD.md), [data sources](DATASET_CARD.md) and [tool registry](TOOL_REGISTRY.md) |
+| Understand the AI and its limits | [Model card](docs/ML_MODEL_CARD.md), [data sources](docs/DATASET_CARD.md) and [tool registry](docs/TOOL_REGISTRY.md) |
 | Prepare the submission | [Checklist](submission/SUBMISSION_CHECKLIST.md), [assistance disclosure](submission/AI_ASSISTANCE.md) and [machine-readable overview](submission/submission.json) |
 
-The demo runs locally without provider keys. The recording is local. Public video hosting and deployment remain unverified. See [implementation status](IMPLEMENTATION_STATUS.md) for dependencies and outstanding checks.
+The demo runs locally without provider keys. The recording is local. Public video hosting and deployment remain unverified. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for dependencies and outstanding checks.
 
 ## Why PRISM stands out
 
@@ -205,13 +205,13 @@ See the [Academy walkthrough](docs/DEMO_NOTEBOOK_GUIDE.md) for the eight-slide d
 
 ## Try the dashboard and phone résumé
 
-At [Sign in](http://127.0.0.1:5173/login) choose Maya for machine learning, Leo for backend development or Ira for analytics. Each opens a fresh, isolated demo with clearly labeled sample activity. Use a regular account to return to saved work after signing out. [Firebase setup](DEPLOYMENT.md#firebase-and-demos) is optional.
+At [Sign in](http://127.0.0.1:5173/login) choose Maya for machine learning, Leo for backend development or Ira for analytics. Each opens a fresh, isolated demo with clearly labeled sample activity. Use a regular account to return to saved work after signing out. [Firebase setup](docs/DEPLOYMENT.md#firebase-and-demos) is optional.
 
 Hover over an **ⓘ** beside a feature, tab to it or tap it to see its purpose and a first step. Select a bar to inspect that day’s activity. **Open skill map** takes you to the recommended practice. Animated chart fills and the rotating study sculpture respect reduced motion.
 
 ![Demo study desk with a tool hint, next exercise and patterned activity chart](docs/images/insight-full.png)
 
-In [Skill DNA & résumé](http://127.0.0.1:5173/workspace?view=passport), choose what evidence to include, then **Create verification link**. Scan the QR with a phone camera or use **Scan a résumé** on the login screen to read a QR photo. The [phone layout](docs/images/insight-phone.png) separates logged study time from assessed skill coverage. [Configure a reachable address](DEPLOYMENT.md#phone-verification) before distributing a code. **Revoke link** invalidates both the code and URL.
+In [Skill DNA & résumé](http://127.0.0.1:5173/workspace?view=passport), choose what evidence to include, then **Create verification link**. Scan the QR with a phone camera or use **Scan a résumé** on the login screen to read a QR photo. The [phone layout](docs/images/insight-phone.png) separates logged study time from assessed skill coverage. [Configure a reachable address](docs/DEPLOYMENT.md#phone-verification) before distributing a code. **Revoke link** invalidates both the code and URL.
 
 ## Find a workspace feature
 
@@ -279,9 +279,9 @@ Smart Start also builds plans for other topics. These plans use an outline and t
 
 ### Where AI fits
 
-**Source lookup** finds relevant passages using lexical retrieval. Check the cited passage before reusing a claim. **Smart Canvas** can ask Gemini to plan up to five approved tool calls. The server validates the arguments, records job status and preserves successful results when another tool fails. The [tool registry](TOOL_REGISTRY.md) describes the available actions.
+**Source lookup** finds relevant passages using lexical retrieval. Check the cited passage before reusing a claim. **Smart Canvas** can ask Gemini to plan up to five approved tool calls. The server validates the arguments, records job status and preserves successful results when another tool fails. The [tool registry](docs/TOOL_REGISTRY.md) describes the available actions.
 
-**Learning GPS** uses graded attempts and prerequisite rules. Its Bayesian Knowledge Tracing estimates use fixed demonstration parameters. The project has no measured predictive accuracy or student training dataset. See the [model card](ML_MODEL_CARD.md) and [dataset card](DATASET_CARD.md).
+**Learning GPS** uses graded attempts and prerequisite rules. Its Bayesian Knowledge Tracing estimates use fixed demonstration parameters. The project has no measured predictive accuracy or student training dataset. See the [model card](docs/ML_MODEL_CARD.md) and [dataset card](docs/DATASET_CARD.md).
 
 ## Run locally
 
@@ -315,7 +315,7 @@ Use [.env.example](.env.example) as a reference. Supply server settings through 
 | Scanned documents and narrated media | Tesseract for OCR. FFmpeg and a supported speech engine for narration. |
 | Production hosting | Set `PUBLIC_SITE_URL` before the frontend build and configure `FRONTEND_URL`, `DATABASE_URL` and secure cookies on the server. |
 
-Read [deployment instructions](DEPLOYMENT.md) and [security limitations](SECURITY.md) before exposing the API publicly.
+Read [deployment instructions](docs/DEPLOYMENT.md) and [security limitations](SECURITY.md) before exposing the API publicly.
 
 </details>
 
@@ -354,6 +354,15 @@ The compiled browser suite starts FastAPI on port 8791 with fresh SQLite migrati
 
 ## Developer guide
 
+| Area | Where to make changes |
+| --- | --- |
+| Home page | [Landing](src/landing) groups the optics scene, product tour and interactive career map. |
+| Local recall | [Recall](src/features/recall) contains the note library and study logic. [Legacy.jsx](src/Legacy.jsx) connects them to the local routes. |
+| Career planning | [Launchpad screens](src/features/launchpad) share controls and state helpers. [Launchpad services](backend/launchpad) handle routes, roadmap generation, evidence and résumés. |
+| Shared interface | [Shared components](src/shared) include the theme, counter and scroll stack. |
+| Tests | Frontend unit tests live beside the code they cover. [API tests](backend/tests) and [browser tests](tests) cover workflows across features. |
+| Engineering guides | Start with [architecture](docs/ARCHITECTURE.md), [frontend ownership](docs/FRONTEND_CONVENTIONS.md) and [backend ownership](docs/BACKEND_CONVENTIONS.md). |
+
 ```mermaid
 flowchart LR
     Browser[React and Vite] -->|Authenticated requests| API[FastAPI]
@@ -369,7 +378,7 @@ flowchart LR
 | --- | --- |
 | Routing and interface | [React entry](src/main.jsx), [notebook layout](src/layouts/NotebookPage.jsx), [frontend conventions](docs/FRONTEND_CONVENTIONS.md) |
 | Learning and simulations | [Academy](src/features/academy/), [simulation code](src/simulations/), [learning path schema](docs/LEARNING_PATH_SCHEMA.md) |
-| API and persistence | [API guide](API_DOCUMENTATION.md), [database schema](DATABASE_SCHEMA.md), [backend conventions](docs/BACKEND_CONVENTIONS.md) |
-| Operations | [Architecture](ARCHITECTURE.md), [deployment](DEPLOYMENT.md), [crawler files](seo/README.md), [security](SECURITY.md) |
+| API and persistence | [API guide](docs/API_DOCUMENTATION.md), [database schema](docs/DATABASE_SCHEMA.md), [backend conventions](docs/BACKEND_CONVENTIONS.md) |
+| Operations | [Architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md), [crawler files](seo/README.md), [security](SECURITY.md) |
 
 When contributing a lesson, validate both curricula, test the read-only preview and make a private copy. Keep grading answers and private runner cases on the server. For changes to user-visible behaviour, update the feature register and verification report alongside the tests.

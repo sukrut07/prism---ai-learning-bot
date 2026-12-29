@@ -15,8 +15,8 @@ The public preview is read-only. Account samples and private copies have distinc
 
 - [Illustrated project guide](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/README.md): Reproduce the shortest-path experiment and run PRISM locally.
 - [Academy walkthrough](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/DEMO_NOTEBOOK_GUIDE.md): Follow a lesson through practice, code, creation and independent assessment.
-- [Learning model](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ML_MODEL_CARD.md): Fixed Bayesian Knowledge Tracing parameters and the limits of the estimates.
-- [Data provenance](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/DATASET_CARD.md): Authored examples, generated exercises and synthetic test inputs.
+- [Learning model](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/ML_MODEL_CARD.md): Fixed Bayesian Knowledge Tracing parameters and the limits of the estimates.
+- [Data provenance](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/DATASET_CARD.md): Authored examples, generated exercises and synthetic test inputs.
 
 ## Reviewer shortcuts
 
@@ -34,9 +34,9 @@ The public preview is read-only. Account samples and private copies have distinc
 
 ## Optional
 
-- [Architecture](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ARCHITECTURE.md): Application boundaries and saved state.
-- [Tool registry](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/TOOL_REGISTRY.md): Available Canvas actions and server validation.
+- [Architecture](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/ARCHITECTURE.md): Application boundaries and saved state.
+- [Tool registry](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/TOOL_REGISTRY.md): Available Canvas actions and server validation.
 - [Security](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/SECURITY.md): Access controls, external processing and deployment limitations.
-- [Deployment](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/DEPLOYMENT.md): Required services, public origin and environment variables.
+- [Deployment](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/DEPLOYMENT.md): Required services, public origin and environment variables.
 
 Signed-in classrooms offer timed lecture checkpoints, revision, streaks and teacher follow-up. Classroom records are private and excluded from the public index.

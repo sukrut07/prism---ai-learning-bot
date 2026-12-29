@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monday, series, shift } from '../features/dashboard/calendar';
+import { monday, series, shift } from './calendar';
 
 describe('study calendar', () => {
   it('steps through leap days, DST changes and year boundaries by calendar date', () => {

@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {lightSources} from './lightSources';
-import { useTheme } from './shared/Theme';
+import { useTheme } from '../../shared/Theme';
 import ShapeGrid from './ShapeGrid';
 
 function PrismIllustration() {

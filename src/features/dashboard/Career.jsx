@@ -1,4 +1,4 @@
-import CodingTime from './CodingTime';
+import CodingTime from '../launchpad/CodingTime';
 import { EvidenceBars } from './Insights';
 import { ResumeScanner, ResumeCode } from '../../workspace/ResumeQR';
 import React, { lazy, Suspense, useState } from 'react';

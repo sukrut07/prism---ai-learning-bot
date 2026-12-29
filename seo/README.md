@@ -2,7 +2,7 @@
 
 PRISM has two public learning pages. A visitor can explore the optics demonstration on the home page and open the Graph Algorithms notebook without an account. The public guides explain these experiences and link to the code, test evidence and implementation limits.
 
-[Project overview](../README.md) · [Deployment](../DEPLOYMENT.md) · [Test instructions](../TESTING.md)
+[Project overview](../README.md) · [Deployment](../docs/DEPLOYMENT.md) · [Test instructions](../TESTING.md)
 
 ## Choose the right file
 
@@ -62,7 +62,7 @@ Expect exactly two sitemap locations, plain text for the crawler index and exten
 ## Publish a release
 
 1. Supply the real HTTPS origin as `PUBLIC_SITE_URL` before the build. Leave out credentials, paths, query strings and fragments. An unset value defaults to loopback. Rebuild whenever the public domain changes.
-2. Keep `FRONTEND_URL` configured independently for browser requests to the API. Configure TLS and secure cookies as described in [deployment](../DEPLOYMENT.md).
+2. Keep `FRONTEND_URL` configured independently for browser requests to the API. Configure TLS and secure cookies as described in [deployment](../docs/DEPLOYMENT.md).
 3. Deploy the compiled files with [FastAPI](../backend/frontend.py) or reproduce its page rewrites and HTTP status codes on the production host. Serve `/robots.txt` and the documentation directly.
 4. Repeat the inspection commands against the deployed origin. Confirm that canonical links, the social image and sitemap all use the public host. Check both page sources with JavaScript disabled.
 5. Review the [discovery browser tests](../tests/discovery.spec.ts) and [route tests](../backend/tests/test_frontend.py) before publishing new public paths.

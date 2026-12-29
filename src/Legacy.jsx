@@ -1,13 +1,13 @@
 import {get,set} from 'idb-keyval';
 import React, { useEffect, useState } from 'react';
-import NoteLibrary from './NoteLibrary';
-import { starter, priority } from './study';
+import NoteLibrary from './features/recall/NoteLibrary';
+import { starter, priority } from './features/recall/study';
 import {useLocation, useNavigate} from 'react-router-dom';
 import '@fontsource-variable/unbounded/index.css';
 import '@fontsource-variable/dm-sans/index.css';
 import './style.css';
 import { ThemeSwitch } from './shared/Theme';
-import Hero from './Hero';
+import Hero from './landing/optics/Hero';
 
 function Brand() {
   return <a className="brand" href="/" aria-label="PRISM home"><img src="/prism.svg" alt="" />prism<span>.</span></a>;

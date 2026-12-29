@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, BrainCircuit, GitFork, FlaskConical, FileCheck2 } from 'lucide-react';
-import ScrollStack, { ScrollStackItem } from './ScrollStack';
+import ScrollStack, { ScrollStackItem } from '../../shared/scroll-stack/ScrollStack';
 import forest from './forest-example.json';
 import './career-map.css';
 

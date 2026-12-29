@@ -6,4 +6,6 @@ The academy module validates content. Demo owns idempotent provisioning. Learnin
 
 To add a Canvas tool, declare it in backend/canvas.py, constrain arguments with Pydantic, dispatch only through an approved handler and return a validated entry. For a new interactive block, extend the discriminated union in backend/blocks.py and the renderer registry in src/workspace/Blocks.jsx. Test malformed output, missing configuration, partial completion and cross-account isolation. Send programs only to the configured isolated runner.
 
-Provider setup and process commands are in [Deployment](../DEPLOYMENT.md).
+Provider setup and process commands are in [Deployment](DEPLOYMENT.md).
+
+Keep Launchpad endpoints in `backend/launchpad/routes.py`. The same package contains roadmap generation, evidence checks, résumé assembly and TeX rendering. Keep API tests in `backend/tests`.

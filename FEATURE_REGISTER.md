@@ -2,11 +2,11 @@
 
 ## Campus hiring and career preparation
 
-[Launchpad](src/features/dashboard/Launchpad.jsx) combines a private Skill Passport, adaptive checks, learning calendar, project showcase, résumé versions, portfolio publication and placement planning. [Evidence](backend/launch_evidence.py) uses owner-scoped Academy, CodeLab, interview and pathway records. [The API](backend/launchpad.py) requires approval of the previewed snapshot. [The recruiter page](backend/passport.py) excludes raw assessment answers and notebook content. [Backend tests](backend/tests/test_launchpad.py) and [mobile workflow](tests/launchpad.spec.ts) cover export, ownership and revocation.
+[Launchpad](src/features/launchpad/Launchpad.jsx) combines a private Skill Passport, adaptive checks, learning calendar, project showcase, résumé versions, portfolio publication and placement planning. [Evidence](backend/launchpad/evidence.py) uses owner-scoped Academy, CodeLab, interview and pathway records. [The API](backend/launchpad/routes.py) requires approval of the previewed snapshot. [The recruiter page](backend/passport.py) excludes raw assessment answers and notebook content. [Backend tests](backend/tests/test_launchpad.py) and [mobile workflow](tests/launchpad.spec.ts) cover export, ownership and revocation.
 
 ## Vercel deployment
 
-[Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Hosted deployments without PostgreSQL keep public lessons available. Without storage, the API returns 503 for database requests. The protected `/api/me` endpoint returns 401 when the cookie is missing. The private Canvas daemon polls PostgreSQL in production. [Deployment](DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
+[Project routing](vercel.json) serves Vite and a [containerized FastAPI service](Dockerfile.api) under one origin. Hosted deployments without PostgreSQL keep public lessons available. Without storage, the API returns 503 for database requests. The protected `/api/me` endpoint returns 401 when the cookie is missing. The private Canvas daemon polls PostgreSQL in production. [Deployment](docs/DEPLOYMENT.md#vercel-services) covers origin overrides, persistence, migrations and preview limitations.
 
 ## Groq tutor model
 
@@ -26,11 +26,11 @@ The [workspace](src/workspace/Workspace.jsx) checks `/api/session` before loadin
 
 ## Local note library
 
-The [note library](src/NoteLibrary.jsx) lists the newest study sets first. Search by title or term, expand a set to preview its definitions, or choose Practice to start a round. Each set shows how many concepts you recalled. The editor accepts one term and definition per line, separated by a colon. Existing sets and ratings stay in the same browser storage. The [mobile library check](tests/library.spec.ts) covers validation, persistence, search and keyboard previews in dark mode.
+The [note library](src/features/recall/NoteLibrary.jsx) lists the newest study sets first. Search by title or term, expand a set to preview its definitions, or choose Practice to start a round. Each set shows how many concepts you recalled. The editor accepts one term and definition per line, separated by a colon. Existing sets and ratings stay in the same browser storage. The [mobile library check](tests/library.spec.ts) covers validation, persistence, search and keyboard previews in dark mode.
 
 ## Landing page
 
-The [optics cover](docs/images/optics-cover.png) fills at least the visible browser height. The header and interactive prism share this space. Scroll past the dashed divider to the [workflow placard and benefit cards](src/showcase/Workflow.jsx). The [bubble menu](src/showcase/BubbleMenu.jsx) links to lessons, notes, practice, progress and planning. It supports keyboard dismissal and reduced motion. The illustrated study tour and recall deck follow. When the controls need more space, the page grows to preserve access. See the [viewport checks](tests/shortcuts.spec.ts).
+The [optics cover](docs/images/optics-cover.png) fills at least the visible browser height. The header and interactive prism share this space. Scroll past the dashed divider to the [workflow placard and benefit cards](src/landing/tour/Workflow.jsx). The [bubble menu](src/landing/tour/BubbleMenu.jsx) links to lessons, notes, practice, progress and planning. It supports keyboard dismissal and reduced motion. The illustrated study tour and recall deck follow. When the controls need more space, the page grows to preserve access. See the [viewport checks](tests/shortcuts.spec.ts).
 
 | Status | Scope |
 |---|---|
@@ -52,7 +52,7 @@ The [local React component](src/features/dashboard/MagicBento.jsx) uses four col
 - All 55 sidebar destinations have individual help popovers for hover, keyboard focus and touch. The Study Desk uses actual activity totals for a patterned seven-day chart and a prerequisite recommendation beside an original CSS 3D and SVG illustration. Select a skill bar on the résumé to open its practice node.
 - Local login remains available. Optional Firebase email/password sign-up and sign-in use a server exchange and verified project tokens. Three one-click profiles provision independent private workspaces with synthetic history. Demo data is labeled on shared records. A demo link expires when its session ends.
 - Public résumé links support downloadable QR codes, live camera scanning and local decoding of uploaded photos. The scanner opens only the verification path on this installation. Basic publication covers username, passed labs and dates. The first checkbox adds earned skill coverage and eligible Code Defense data. The second adds practice gaps, unassessed topics and aggregate focus time, sessions and lesson reviews. Scores reflect exercises, never years of employment.
-- [Account tests](backend/tests/test_identity.py) and [QR workflow](tests/resume.spec.ts) cover account separation, optional disclosure and revocation. [Deployment notes](DEPLOYMENT.md#phone-verification) explain phone connectivity.
+- [Account tests](backend/tests/test_identity.py) and [QR workflow](tests/resume.spec.ts) cover account separation, optional disclosure and revocation. [Deployment notes](docs/DEPLOYMENT.md#phone-verification) explain phone connectivity.
 
 ## Daily planning and productivity
 
@@ -88,7 +88,7 @@ Graph Algorithms includes seven lessons, a prerequisite DAG, editable algorithm 
 
 Notes support tags, search and selected passages. Hosts can post assignments and share a Meet URL. Timer modes include focus, breaks, countdown and stopwatch. Focus and stopwatch intervals are recorded on pause or completion. The dashboard excludes sample and archived notebooks from aggregate activity.
 
-See [implementation status](IMPLEMENTATION_STATUS.md) for limits.
+See [implementation status](docs/IMPLEMENTATION_STATUS.md) for limits.
 
 ## Discovery and reliability
 
@@ -110,7 +110,7 @@ Groq tutor supports follow-up questions and mock interviews with a Groq key. Roa
 
 Skill DNA measures the fraction of these labs passed per track. The next step prioritizes unfinished attempts, suggests interview review after two unsuccessful submissions and advances after a pass. Each skill includes a practice question with feedback. Chat, drafts and interview answers do not earn credit. Chat and drafts last for the current desk visit.
 
-A revocable link displays the username, per-track totals, passed tasks and first passing dates. The printable record verifies unproctored test results only. It cannot certify identity, authorship, employability or compliance. See [setup](DEPLOYMENT.md).
+A revocable link displays the username, per-track totals, passed tasks and first passing dates. The printable record verifies unproctored test results only. It cannot certify identity, authorship, employability or compliance. See [setup](docs/DEPLOYMENT.md).
 
 ## Context-aware academic tutor
 
@@ -168,7 +168,7 @@ The public [illustrated study tour](docs/images/prism-tour.png) sits below the l
 
 | Feature | Implementation | Verification |
 | --- | --- | --- |
-| Illustrated study tour, rotating recall cards, grouped menu, animated folders, optional start-page setup and timer digits | [Showcase](src/showcase/Showcase.jsx), [Card navigation](src/workspace/CardNav.jsx), [Login](src/workspace/Login.jsx), [Counter](src/shared/Counter.jsx) | [Keyboard, mobile, timer and setup](tests/shortcuts.spec.ts) |
+| Illustrated study tour, rotating recall cards, grouped menu, animated folders, optional start-page setup and timer digits | [Showcase](src/landing/tour/Showcase.jsx), [Card navigation](src/workspace/CardNav.jsx), [Login](src/workspace/Login.jsx), [Counter](src/shared/Counter.jsx) | [Keyboard, mobile, timer and setup](tests/shortcuts.spec.ts) |
 | Room-scoped lectures, checkpoint scoring, written work, UTC streaks and overdue flags | [Classroom API](backend/lectures.py), [Teacher and learner dashboards](src/classroom/RoomBoard.jsx) | [Ownership, peer privacy and timing](backend/tests/test_lectures.py) |
 | Normal-speed playback, revision and optional ten-second local focus reset | [Player](src/classroom/Player.jsx), [Focus camera](src/classroom/FocusCheck.jsx) | [Two-account browser workflow with synthetic video input](tests/lectures.spec.ts) |
 
@@ -180,6 +180,6 @@ The [tutor](backend/career.py) supports an optional [Ollama provider](backend/lo
 
 ## Career walkthrough and editable roadmaps
 
-The [landing walkthrough](src/showcase/CareerMap.jsx) uses the supplied [ScrollStack](src/showcase/ScrollStack.jsx) with native page scrolling. A role picker updates a mind map, decision tree and project prompt. The next two cards explain a measured model experiment and the path to recruiter evidence. Motion preferences turn the stack into an ordinary reading sequence. The original optics controls, study tour and local recall remain available.
+The [landing walkthrough](src/landing/career-map/CareerMap.jsx) uses the supplied [ScrollStack](src/shared/scroll-stack/ScrollStack.jsx) with native page scrolling. A role picker updates a mind map, decision tree and project prompt. The next two cards explain a measured model experiment and the path to recruiter evidence. Motion preferences turn the stack into an ordinary reading sequence. The original optics controls, study tour and local recall remain available.
 
-[Launchpad planning](src/features/dashboard/RoadmapEditor.jsx) accepts manual edits, a session length and an optional [Ollama draft](backend/roadmap.py). The draft and its model settings stay unsaved until the learner accepts and saves. Students can also request a local suggestion in [Playgrounds](src/features/studio/Playgrounds.jsx). Model training uses the existing server-defined experiments.
+[Launchpad planning](src/features/launchpad/RoadmapEditor.jsx) accepts manual edits, a session length and an optional [Ollama draft](backend/launchpad/roadmap.py). The draft and its model settings stay unsaved until the learner accepts and saves. Students can also request a local suggestion in [Playgrounds](src/features/studio/Playgrounds.jsx). Model training uses the existing server-defined experiments.

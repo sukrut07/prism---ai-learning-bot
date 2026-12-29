@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 import re
 import time
 from sqlalchemy import select
-from . import skills
-from .db import coding_intervals, books, items, skill_attempts, study
+from .. import skills
+from ..db import coding_intervals, books, items, skill_attempts, study
 
 WEIGHTS = dict(knowledge=35, practical=30, project=20, retention=15)
 ROLES = {

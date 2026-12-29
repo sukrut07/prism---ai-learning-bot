@@ -6,7 +6,7 @@ Playwright recorded the running application with a disposable account and a synt
 
 PRISM uses existing open-source packages. [Frontend dependencies](../package.json) include React, Three.js, React Flow, Recharts and Monaco. [Server dependencies](../backend/requirements.txt) include FastAPI, SQLAlchemy, scikit-learn and document processing libraries. Review their license terms when distributing the project.
 
-Runtime assistance is separate. The learner can request Gemini drafting or feedback. The built-in graph algorithm, local passage lookup, numerical examples and independent answer comparisons are implemented in code. [Tool registry](../TOOL_REGISTRY.md) documents the boundaries.
+Runtime assistance is separate. The learner can request Gemini drafting or feedback. The built-in graph algorithm, local passage lookup, numerical examples and independent answer comparisons are implemented in code. [Tool registry](../docs/TOOL_REGISTRY.md) documents the boundaries.
 
 ## Ryze Hacks 2026 update
 

@@ -45,7 +45,7 @@ def test_landing_example_matches_training():
     from pathlib import Path
 
     example = json.loads(
-        (Path(__file__).parents[2] / "src/showcase/forest-example.json").read_text()
+        (Path(__file__).parents[2] / "src/landing/career-map/forest-example.json").read_text()
     )
     result = playgrounds.train(
         "sample", playgrounds.Experiment(**example["config"]), owned=True

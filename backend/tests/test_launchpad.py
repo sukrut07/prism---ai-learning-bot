@@ -172,7 +172,7 @@ def test_coding_time_and_multiple_select(client, monkeypatch):
 
 
 def test_consent_expiry_and_legacy_link(client, monkeypatch):
-    from backend import launchpad
+    from backend.launchpad import routes as launchpad
     from types import SimpleNamespace
     import time
 
@@ -249,7 +249,7 @@ def test_demo_and_invalid_resume(client, monkeypatch):
 
 
 def test_failed_tex_falls_back(client, monkeypatch):
-    from backend import launch_tex
+    from backend.launchpad import tex as launch_tex
 
     account(client)
     monkeypatch.setattr(launch_tex, "render", lambda source: None)

@@ -1,6 +1,6 @@
-import CareerMap from './showcase/CareerMap';
-import Workflow from './showcase/Workflow';
-import Showcase from './showcase/Showcase';
+import CareerMap from './landing/career-map/CareerMap';
+import Workflow from './landing/tour/Workflow';
+import Showcase from './landing/tour/Showcase';
 import React, {lazy, Suspense, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation} from 'react-router-dom';
@@ -8,8 +8,8 @@ import '@fontsource-variable/unbounded/index.css';
 import '@fontsource-variable/dm-sans/index.css';
 import './style.css';
 import './workspace/workspace.css';
-import Hero from './Hero';
-import LandingHeader from './LandingHeader';
+import Hero from './landing/optics/Hero';
+import LandingHeader from './landing/LandingHeader';
 import { ThemeProvider } from './shared/Theme';
 import { PageHead } from './seo/metadata';
 

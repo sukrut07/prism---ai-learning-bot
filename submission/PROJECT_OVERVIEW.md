@@ -12,7 +12,7 @@
 | Does the next exercise respond to evidence? | [Assessment handler](../backend/learning.py) and LRN03 in the [matrix](FEATURE_EVIDENCE.csv) | Handwritten recovery rules and fixed probabilities |
 | Does compilation produce a usable course? | [Compiler](../backend/compiler.py) and [end-to-end exercise](../tests/studio.spec.ts) | Two authored curricula, extraction or optional generation |
 | Can classmates collaborate privately? | [Sharing](../backend/sharing.py) and [board operations](../backend/board.py) | Board edits are opt-in. Materials are shared as text. |
-| Are the experiments real? | [Model card](../ML_MODEL_CARD.md) and [training handler](../backend/playgrounds.py) | Small synthetic examples |
+| Are the experiments real? | [Model card](../docs/ML_MODEL_CARD.md) and [training handler](../backend/playgrounds.py) | Small synthetic examples |
 | Can work leave the notebook? | [PowerPoint export](../evidence/sample_outputs/graph-algorithms.pptx) | Template-based layout |
 
 ## Why combine these workflows?
@@ -27,4 +27,4 @@ A proposed pilot would compare students using the same authored lesson with and 
 
 Each row of [FEATURE_EVIDENCE.csv](FEATURE_EVIDENCE.csv) identifies a capability and a specific observation. Browser and API rows point to reproducible checks. Fixture rows exercise simulated provider responses. Missing provider rows check graceful failure. Manual rows describe reviewer actions without claiming test coverage. The baseline column identifies the application revision behind the evidence. [Submission metadata](submission.json) records unavailable release information as null.
 
-See [architecture](../ARCHITECTURE.md), [privacy](../SECURITY.md), [implementation limits](../IMPLEMENTATION_STATUS.md) and [release checklist](SUBMISSION_CHECKLIST.md).
+See [architecture](../docs/ARCHITECTURE.md), [privacy](../SECURITY.md), [implementation limits](../docs/IMPLEMENTATION_STATUS.md) and [release checklist](SUBMISSION_CHECKLIST.md).

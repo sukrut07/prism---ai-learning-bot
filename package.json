@@ -9,7 +9,7 @@
     "api:local": ".venv/bin/python -m scripts.local_tutor",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run src/workspace",
+    "test": "vitest run src",
     "typecheck": "tsc",
     "lint": "eslint src",
     "e2e": "playwright test",

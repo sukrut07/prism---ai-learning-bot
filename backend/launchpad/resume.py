@@ -3,7 +3,7 @@
 from html import escape
 from base64 import b64decode, b64encode
 from pypdf import PdfReader
-from . import launch_tex
+from . import tex as launch_tex
 from io import BytesIO
 from zipfile import ZipFile, ZIP_DEFLATED
 from fastapi import HTTPException, Response

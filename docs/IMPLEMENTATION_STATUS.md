@@ -1,6 +1,6 @@
 # Implementation status · 14 December 2026
 
-PRISM is a React and FastAPI application. The [reviewer guide](submission/PROJECT_OVERVIEW.md) explains the student workflow. The [evidence matrix](submission/FEATURE_EVIDENCE.csv) identifies direct tests, simulated providers and manual checks.
+PRISM is a React and FastAPI application. The [reviewer guide](../submission/PROJECT_OVERVIEW.md) explains the student workflow. The [evidence matrix](../submission/FEATURE_EVIDENCE.csv) identifies direct tests, simulated providers and manual checks.
 
 | Environment | Available work | Conditions |
 | --- | --- | --- |
@@ -16,4 +16,4 @@ The authored catalog contains two courses. A generated outline has different cov
 
 Board edits use revision checks. Simultaneous edits may require a retry. Full shared editing of notebook documents, private course publishing and automatic merging remain future work. Code challenges submit single programs to a separately configured runner. The dependency diagram approximates imports from filenames and text.
 
-The [verification report](EVALUATION_REPORT.md) covers local workflows. Live provider quality, institutional identity management, database recovery under load, student outcome studies and public uptime remain unverified. A successful build alone does not establish production readiness.
+The [verification report](../EVALUATION_REPORT.md) covers local workflows. Live provider quality, institutional identity management, database recovery under load, student outcome studies and public uptime remain unverified. A successful build alone does not establish production readiness.

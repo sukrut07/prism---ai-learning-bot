@@ -83,7 +83,7 @@ Cortex uses two consecutive correct independent checks as a skill criterion and 
 
 In Playgrounds choose gradient descent. Start at zero and minimize the square of the distance from five. With step size 0.10, each iteration closes one fifth of the remaining distance. After ten iterations the parameter is 4.4631 and the loss is 0.2882, rounded to four places. These values follow directly from the update rule.
 
-Seven browser simulations illustrate processes ranging from CPU scheduling to fuzzy logic. Eight scikit-learn experiments fit small models on synthetic points. Classification accuracy, regression error, reconstruction error and clustering silhouette answer different questions. No student records enter this experiment. The [model card](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/ML_MODEL_CARD.md) explains the distinction between these experiments and Learning GPS.
+Seven browser simulations illustrate processes ranging from CPU scheduling to fuzzy logic. Eight scikit-learn experiments fit small models on synthetic points. Classification accuracy, regression error, reconstruction error and clustering silhouette answer different questions. No student records enter this experiment. The [model card](https://github.com/sukrut07/prism---ai-learning-bot/blob/main/docs/ML_MODEL_CARD.md) explains the distinction between these experiments and Learning GPS.
 
 ## Working with other people and services
 

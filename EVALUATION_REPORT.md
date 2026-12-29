@@ -1,8 +1,12 @@
 # Local evaluation
 
+## Repository organization · 29 December 2026
+
+After grouping landing, recall and Launchpad files by feature, lint, type checking and the production build passed. All 10 frontend tests and 63 backend tests passed. Route coverage recorded successful responses for all 118 API operations. Playwright passed 36 development checks and 38 production-build checks, including offline recall in the built app.
+
 ## Interactive career map and generative roadmap · 29 December 2026
 
-[The walkthrough](src/showcase/CareerMap.jsx) displays the 60 held-out predictions from a fixed-seed synthetic experiment. Local Qwen 2.5 3B suggested a random forest with 20 trees and noise 0.1. PRISM trained on 180 examples and got 59 of 60 correct on the remaining samples. The chart is a reproducible example, not a learner outcome or a measure of job readiness. The [regression test](backend/tests/test_roadmap.py) compares the chart's prediction and label pairs with the training pipeline.
+[The walkthrough](src/landing/career-map/CareerMap.jsx) displays the 60 held-out predictions from a fixed-seed synthetic experiment. Local Qwen 2.5 3B suggested a random forest with 20 trees and noise 0.1. PRISM trained on 180 examples and got 59 of 60 correct on the remaining samples. The chart is a reproducible example, not a learner outcome or a measure of job readiness. The [regression test](backend/tests/test_roadmap.py) compares the chart's prediction and label pairs with the training pipeline.
 
 A live Chrome check went from the hero to a machine learning goal, generated five sessions locally, accepted and saved the plan, and opened the suggested experiment in the notebook playground. Running it reported 0.9833 held-out accuracy. No external generative service was involved.
 
@@ -12,9 +16,9 @@ Backend pytest and route coverage passed 63 tests with 118 of 118 operations exe
 
 ### Delivery inventory
 
-- New API and rendering modules are `backend/launchpad.py`, `backend/launch_evidence.py`, `backend/launch_resume.py` and `backend/launch_tex.py`. New Alembic revisions are `backend/migrations/versions/014_launch.py` and `015_coding.py`.
-- New dashboard files are `src/features/dashboard/Launchpad.jsx`, `launchModel.js`, `CodingTime.jsx` and `launchpad.css`.
-- Added `backend/tests/test_launchpad.py`, `src/workspace/launchpad.test.js` and `tests/launchpad.spec.ts`. Updated `tests/resume.spec.ts` and `tests/sidebar.spec.ts` for the additional navigation entry.
+- New API and rendering modules are `backend/launchpad/routes.py`, `backend/launchpad/evidence.py`, `backend/launchpad/resume.py` and `backend/launchpad/tex.py`. New Alembic revisions are `backend/migrations/versions/014_launch.py` and `015_coding.py`.
+- New dashboard files are `src/features/launchpad/Launchpad.jsx`, `launchModel.js`, `CodingTime.jsx` and `launchpad.css`.
+- Added `backend/tests/test_launchpad.py`, `src/features/launchpad/launchpad.test.js` and `tests/launchpad.spec.ts`. Updated `tests/resume.spec.ts` and `tests/sidebar.spec.ts` for the additional navigation entry.
 - Extended `backend/main.py`, `db.py`, `career.py`, `skills.py`, `pathway.py` and `passport.py` to reuse cookie authentication, notebook ownership, Skill DNA, CodeLab, ProjectForge, Code Defense, pathway revisions and QR checks.
 - Updated `src/features/dashboard/DashboardPage.jsx`, `Career.jsx`, `src/workspace/navigation.js`, `ResumeQR.jsx`, `ToolHelp.jsx`, `scripts/local_tutor.py`, `.env.example`, README, TESTING, FEATURE_REGISTER, API_DOCUMENTATION, DATABASE_SCHEMA, ARCHITECTURE and this report. Earlier local tutor and benchmark changes remain in the checkout.
 

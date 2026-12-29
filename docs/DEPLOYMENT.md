@@ -8,20 +8,20 @@ For Compose, copy .env.example to .env, set a random URL-safe POSTGRES_PASSWORD 
 
 ## Vercel services
 
-Import the repository as a single project with the repository root as its root directory. Keep build settings in [vercel.json](vercel.json). The Vite service `app` owns the site, including public HTML for `/sample` and the private app shell for React deep links. The FastAPI service `backend` receives `/api` and its descendants with the prefix intact. Keep [Dockerfile.api](Dockerfile.api) in the deployed commit. Vercel should detect `backend` as a [container](https://vercel.com/docs/functions/runtimes/container). The standard Python build exceeded the 500 MB bundle limit with the scientific libraries installed. The container runs Python 3.12 and Uvicorn on port 80 by default. If the host restricts low ports, set `PORT=8080` in Vercel. Leave project build and output overrides unset.
+Import the repository as a single project with the repository root as its root directory. Keep build settings in [vercel.json](../vercel.json). The Vite service `app` owns the site, including public HTML for `/sample` and the private app shell for React deep links. The FastAPI service `backend` receives `/api` and its descendants with the prefix intact. Keep [Dockerfile.api](../Dockerfile.api) in the deployed commit. Vercel should detect `backend` as a [container](https://vercel.com/docs/functions/runtimes/container). The standard Python build exceeded the 500 MB bundle limit with the scientific libraries installed. The container runs Python 3.12 and Uvicorn on port 80 by default. If the host restricts low ports, set `PORT=8080` in Vercel. Leave project build and output overrides unset.
 
-The browser calls the same origin. Neither service makes HTTP requests to the other. The private `canvas` daemon runs one [worker container](Dockerfile.worker) in Mumbai (`bom1`) and polls the SQL job table. No service URL bindings are needed. Keep Judge0 external and isolated. See [routing](https://vercel.com/docs/services/routing), [bindings](https://vercel.com/docs/services/bindings) and [daemons](https://vercel.com/docs/daemons).
+The browser calls the same origin. Neither service makes HTTP requests to the other. The private `canvas` daemon runs one [worker container](../Dockerfile.worker) in Mumbai (`bom1`) and polls the SQL job table. No service URL bindings are needed. Keep Judge0 external and isolated. See [routing](https://vercel.com/docs/services/routing), [bindings](https://vercel.com/docs/services/bindings) and [daemons](https://vercel.com/docs/daemons).
 
 1. Set a persistent PostgreSQL `DATABASE_URL` for the API and worker. Use a separate database for previews. The server accepts `postgres://`, `postgresql://` and `postgresql+psycopg://` URLs. From a trusted release environment with the appropriate database URL exported, run `.venv/bin/python -m alembic upgrade head` before routing traffic. Both containers reject local SQLite. Without PostgreSQL the worker stops, while the API serves the public sample and returns HTTP 503 for storage requests. A signed-out session check returns HTTP 401.
 2. Enable Vercel system environment variables. The build uses `PUBLIC_SITE_URL`, then the production project URL, then the deployment URL for canonical links. Set `PUBLIC_SITE_URL` to the bare HTTPS origin for a custom domain. The API accepts the deployment and branch URLs, plus the production project URL in production. A nonempty `FRONTEND_URL` replaces this list with comma-separated origins. Scope overrides by environment. Hosted preview and production cookies require HTTPS.
 3. Configure provider settings in Vercel. Keep secrets out of browser variables and the repository. Canvas needs the same Gemini configuration on the API and worker. Daemons run in production only and consume resources while idle. Preview job submission returns 503. The API image includes Tesseract, FFmpeg and eSpeak NG.
-4. Follow the [local test instructions](TESTING.md#vercel-services). After deployment check `/api/health`, `/sample`, a direct `/local/library` visit, signup and a private notebook reload. In production submit a Canvas job and check worker logs and the final result.
+4. Follow the [local test instructions](../TESTING.md#vercel-services). After deployment check `/api/health`, `/sample`, a direct `/local/library` visit, signup and a private notebook reload. In production submit a Canvas job and check worker logs and the final result.
 
 ## Public site URL
 
 Set `PUBLIC_SITE_URL` before building to the HTTPS origin that will serve PRISM. Compose reads it from the project environment or .env. For a direct Docker build pass `--build-arg PUBLIC_SITE_URL` with the variable exported. Rebuild after changing domains. Local defaults are http://127.0.0.1:8000 for the built site and http://127.0.0.1:5173 for Vite. Keep `FRONTEND_URL` configured separately for API origin checks.
 
-The [crawler guide](seo/README.md) lists root resources and release checks. Alternative hosts must route /sample to sample/index.html, private application paths to app.html, and / to index.html. Serve crawler files directly. Return 404 for unknown paths.
+The [crawler guide](../seo/README.md) lists root resources and release checks. Alternative hosts must route /sample to sample/index.html, private application paths to app.html, and / to index.html. Serve crawler files directly. Return 404 for unknown paths.
 
 ## Hosting and provider references
 
@@ -42,7 +42,7 @@ Back up the database and run `python -m alembic upgrade head` before starting we
 
 ## Release evidence
 
-The [submission record](submission/submission.json) leaves the hosted address unset until a deployment has been checked. Localhost and the CI example domain are development settings. Before recording a public address, test the landing page and sample signed out, verify that generated links point to the release origin, and check a private route in a fresh session. Follow the [discovery checks](seo/README.md) and record the deployed commit, migration revision and provider availability separately.
+The [submission record](../submission/submission.json) leaves the hosted address unset until a deployment has been checked. Localhost and the CI example domain are development settings. Before recording a public address, test the landing page and sample signed out, verify that generated links point to the release origin, and check a private route in a fresh session. Follow the [discovery checks](../seo/README.md) and record the deployed commit, migration revision and provider availability separately.
 
 ## Career practice
 
@@ -52,7 +52,7 @@ Configure the isolated Judge0 server above to grade labs. Without it, learners c
 
 ## Ryze Hacks evaluation environment
 
-For a local walkthrough, follow [Run locally](README.md#run-locally). The public graph preview and diagnostic are at /sample. Use a fresh test account at /workspace to save results. No provider is required for the sample repository, diagnostic, interview rubric, reading generator or ProjectForge fallback. For live repository imports allow server HTTPS egress to api.github.com. GitHub's anonymous quota applies. No token or clone is required.
+For a local walkthrough, follow [Run locally](../README.md#run-locally). The public graph preview and diagnostic are at /sample. Use a fresh test account at /workspace to save results. No provider is required for the sample repository, diagnostic, interview rubric, reading generator or ProjectForge fallback. For live repository imports allow server HTTPS egress to api.github.com. GitHub's anonymous quota applies. No token or clone is required.
 
 For a hosted evaluation, set the public origin before building, secure the cookie, run the migration to `011_pathways` and serve the web and API on the same HTTPS host. Keep Vite development ports private. Configure managed secrets, request quotas and provider spend limits before opening registration. Restrict database access because it contains notebook excerpts and the latest repository snapshot. Test both link creation and revocation from a second browser. Check the public sample and offline recall after every build. An external deployment is not part of the local test evidence.
 

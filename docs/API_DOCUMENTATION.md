@@ -103,7 +103,7 @@ Signed-in users can POST to `/api/compile` with a topic, days (1–120), level, 
 
 With a signed-in session, POST `/api/compile` using `{"topic":"Machine learning from scratch","days":30,"level":"Beginner"}`. The response supplies the new notebook ID. Read `/api/notebooks/{book}/learning` for the path and revision. Use the returned revision for a learning update. On a 409 response, fetch the latest state before deciding whether to repeat the edit. Fetch the notebook itself to inspect the generated source and slide entries.
 
-The running application publishes its schema at [OpenAPI JSON](http://127.0.0.1:8765/openapi.json). The [evidence verifier](scripts/verify_submission.py) checks referenced paths against this schema. A matching path alone does not verify permissions, payload semantics or provider behaviour.
+The running application publishes its schema at [OpenAPI JSON](http://127.0.0.1:8765/openapi.json). The [evidence verifier](../scripts/verify_submission.py) checks referenced paths against this schema. A matching path alone does not verify permissions, payload semantics or provider behaviour.
 
 ## Learning copilot
 
@@ -125,7 +125,7 @@ The verification page returns 404 for invalid or revoked tokens. Keep the comple
 
 `POST /api/career/tutor/preview` accepts the same request as `POST /api/career/tutor` and returns the ranked excerpts locally. Set `scope` to `general` (default), `workspace` or an owned notebook ID. A foreign notebook returns 404. The authenticated career profile lists only notebooks the learner owns. The API selects current excerpts again at send time.
 
-Use a [teaching mode](FEATURE_REGISTER.md#context-aware-academic-tutor) in `mode`, with optional `marks` (2, 5 or 10), `diagram` (flowchart, mind map or architecture) and `track` (python or computer-science). The response includes `answer`, optional numbered `sources` in display order, and validated `nodes` and `edges` for diagrams. Edges use zero-based node indices.
+Use a [teaching mode](../FEATURE_REGISTER.md#context-aware-academic-tutor) in `mode`, with optional `marks` (2, 5 or 10), `diagram` (flowchart, mind map or architecture) and `track` (python or computer-science). The response includes `answer`, optional numbered `sources` in display order, and validated `nodes` and `edges` for diagrams. Edges use zero-based node indices.
 
 ## Adaptive pathways
 
@@ -155,7 +155,7 @@ The base path is `/api/pathway`. GET on the base returns current evidence, quest
 
 ## Launchpad
 
-Use the session cookie and the current pathway revision on private writes except interval sync and revocation. The server reads the owner from the session. The [request models](backend/launchpad.py) define lengths and supported options.
+Use the session cookie and the current pathway revision on private writes except interval sync and revocation. The server reads the owner from the session. The [request models](../backend/launchpad/routes.py) define lengths and supported options.
 
 | Method | Under /api/launchpad | Purpose |
 |---|---|---|

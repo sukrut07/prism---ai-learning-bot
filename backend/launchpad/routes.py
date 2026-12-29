@@ -11,11 +11,12 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 from sqlalchemy import select, delete, insert
-from . import career, launch_resume, passport, pathway, skills
-from .auth import current
-from .db import database, launch_shares
+from .. import career, passport, pathway, skills
+from . import resume as launch_resume
+from ..auth import current
+from ..db import database, launch_shares
 from . import roadmap
-from .launch_evidence import collect, keywords, ROLES, WEIGHTS, day
+from .evidence import collect, keywords, ROLES, WEIGHTS, day
 
 router = APIRouter(prefix="/api/launchpad")
 Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=180)]
@@ -578,7 +579,7 @@ class Sync(BaseModel):
 def coding(body: Sync, person=Depends(current), db=Depends(database)):
     from sqlalchemy.dialects.postgresql import insert as pg_insert
     from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-    from .db import coding_intervals
+    from ..db import coding_intervals
 
     if person.name != body.username:
         raise HTTPException(403, "Session changed.")

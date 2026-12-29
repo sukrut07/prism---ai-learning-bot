@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { makeDraft, summary, toggle } from '../features/dashboard/launchModel';
+import { makeDraft, summary, toggle } from './launchModel';
 
 it('omits unearned job requirements and zero statistics', () => {
   const data = { skills: [], seconds: 0, labs: 0, assessments: 0 };

@@ -111,7 +111,7 @@ def portfolio(record, token=None, demo=False):
                 parts.append(f'<a href="{escape(p[k])}">{k.title()} ↗</a> ')
         d=p["defense"]
         if d:
-            from .launch_evidence import day
+            from .launchpad.evidence import day
             parts.append(f'<p>{day(d["time"])} · {escape(d["rubric"])} · {d["score"]}% across {d["count"]} questions · revision {escape(d["sha"])}</p>')
         parts.append('</article>')
     if record.get("resume"):

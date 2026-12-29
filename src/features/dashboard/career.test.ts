@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { recommend, type Skill } from '../features/dashboard/skills';
+import { recommend, type Skill } from './skills';
 
 test('recommendations prioritize unfinished attempts and move on after passing', () => {
   const first: Skill = {

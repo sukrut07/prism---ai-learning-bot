@@ -101,7 +101,7 @@ class ExperimentGoal(BaseModel):
 
 @router.post("/local-model")
 def local_model(book:str, body:ExperimentGoal, owned=Depends(notebook)):
-    from .roadmap import suggest
+    from .launchpad.roadmap import suggest
     plan = suggest(body.prompt, [], 30)
     return dict(scene=plan.experiment.model, parameter=plan.experiment.size,
                 noise=plan.experiment.noise, objective=plan.hypothesis)

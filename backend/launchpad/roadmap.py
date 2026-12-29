@@ -3,8 +3,8 @@
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, ValidationError
 
-from . import local_ai
-from .playgrounds import Experiment
+from .. import local_ai
+from ..playgrounds import Experiment
 
 
 class Plan(BaseModel):

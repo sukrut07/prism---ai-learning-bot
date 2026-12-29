@@ -32,7 +32,7 @@ Revision `011_pathways` adds `pathways(owner, revision, data)`. The account ID i
 
 ## Classroom lectures
 
-Revision [012_lectures](backend/migrations/versions/012_lectures.py) adds class_lectures indexed by room and class_progress keyed by room and user. Deleting a room cascades to both tables. The server stores keyed questions in the lecture row and returns prompts and choices separately. Progress JSON includes per-lecture playback timing, passed parts, UTC activity dates and the latest written response per assignment. A revision check prevents concurrent saves from silently replacing another submission. Camera frames and face estimates stay outside this schema.
+Revision [012_lectures](../backend/migrations/versions/012_lectures.py) adds class_lectures indexed by room and class_progress keyed by room and user. Deleting a room cascades to both tables. The server stores keyed questions in the lecture row and returns prompts and choices separately. Progress JSON includes per-lecture playback timing, passed parts, UTC activity dates and the latest written response per assignment. A revision check prevents concurrent saves from silently replacing another submission. Camera frames and face estimates stay outside this schema.
 
 ## Launchpad
 

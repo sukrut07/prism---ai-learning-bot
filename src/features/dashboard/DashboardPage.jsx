@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../workspace/api';
 import { loadDashboard, updateLearning } from '../../shared/study';
 
-const Launchpad = React.lazy(() => import('./Launchpad'));
+const Launchpad = React.lazy(() => import('../launchpad/Launchpad'));
 
 function SmartStart({ books, open, run, busy }) {
   const [mode, setMode] = useState('Plan');

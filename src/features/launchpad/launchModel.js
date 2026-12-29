@@ -1,3 +1,6 @@
+export const date = (t) => (t ? new Date(t * 1000).toISOString().slice(0, 10) : '—');
+export const hours = (t) => (t / 3600).toFixed(2) + ' h';
+
 export function summary(data) {
   return [
     data.seconds && `Logged ${(data.seconds / 3600).toFixed(2)} hours of independent study.`,

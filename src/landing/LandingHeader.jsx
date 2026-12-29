@@ -4,7 +4,7 @@ import {
   ArrowUpRight, BookOpen, ChartNoAxesColumn, ChevronDown, Grid2X2,
   Layers, Menu, NotebookPen, Search, X, Zap,
 } from 'lucide-react';
-import { ThemeSwitch } from './shared/Theme';
+import { ThemeSwitch } from '../shared/Theme';
 import './landing-header.css';
 
 const sample = { to: '/sample', label: 'Explore sample notebook', icon: BookOpen, hint: 'Graph Algorithms' };
