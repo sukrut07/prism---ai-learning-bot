@@ -37,6 +37,7 @@ const tips = {
   practice: 'Test graph reasoning. Generate a problem, enter your answer and review the correction.',
   revision:
     'Revisit saved study material. Filter entries by title and work through the available review prompts.',
+  overview: 'Review this notebook’s roadmap, lessons, sources and open tasks.',
   roadmap: 'Map a goal into steps. Enter topics in order, create your roadmap and mark milestones complete.',
   compiler:
     'Create a private course. Choose a topic, duration and source material, then compile the notebook.',

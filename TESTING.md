@@ -67,3 +67,9 @@ Regular API settings include CODE_RUNNER_URL and CODE_RUNNER_TOKEN for the isola
 Run `.venv/bin/python -m pytest -q backend/tests/test_roadmap.py` for the local provider contract, ownership, malformed settings and held-out chart predictions. Run `npx playwright test tests/roadmap.spec.ts tests/launchpad.spec.ts` to check the landing-role selector, scroll transitions, reduced motion, mobile width, manual roadmap persistence and experiment launch.
 
 To repeat the live check, use the local tutor launcher above. Select Build my roadmap, choose Machine Learning Engineer, enter a learning goal and generate with local AI. Review the suggested sessions, replace the draft, save, open the experiment and run it. The public example uses 20 trees at noise 0.1. Fresh AI suggestions can differ.
+
+## Release checks
+
+Run `.venv/bin/python -m scripts.check_release https://prism-ai-learning-bot-znvc.vercel.app` after deployment. The script performs signed-out GET requests only. It checks page and API response types, database readiness, public Academy previews, signed-out access boundaries and unknown API routes. Append `--require groq --require runner` to fail a release that requires those settings. Configuration flags cannot confirm provider quotas, worker operation or credential validity.
+
+The GitHub verification workflow uses `backend.tests.route_coverage` to require a successful test response for every documented method and path.

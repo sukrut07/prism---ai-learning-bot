@@ -118,6 +118,7 @@ export const icons = {
   research: Telescope,
   codework: Terminal,
   semester: School,
+  overview: BookOpen,
   learn: Route,
   planner: CalendarCheck,
   revision: RefreshCw,

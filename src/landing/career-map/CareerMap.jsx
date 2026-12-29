@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, BrainCircuit, GitFork, FlaskConical, FileCheck2 } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BrainCircuit, GitFork, FlaskConical, FileCheck2, BookOpenCheck, PanelsTopLeft, FileText } from 'lucide-react';
 import ScrollStack, { ScrollStackItem } from '../../shared/scroll-stack/ScrollStack';
 import forest from './forest-example.json';
 import './career-map.css';
@@ -40,7 +40,42 @@ function Tag({ x, y, w = 128, text, fill = '#fffdf5', turn = 0 }) {
   );
 }
 
+function CareerPreview({ index, path }) {
+  const [first, second, third] = path.skills;
+  const examples = {
+    'ML engineer': 'Compared two classifiers on held-out data and recorded where each made mistakes.',
+    'Backend developer': 'Built a booking API and tested how it handles two requests for the same slot.',
+    'Data analyst': 'Grouped sales by region in SQL and charted monthly changes in revenue.',
+  };
+  return (
+    <figure className="journey-preview">
+      <figcaption>Example · {path.short}</figcaption>
+      {index === 4 ? (
+        <>
+          <strong>Skill Passport</strong>
+          <div><span>{path.topic}</span><b>Reviewed</b></div>
+          <div><span>{first} exercise</span><b>Passed</b></div>
+          <div><span>{third}</span><b>Practise next</b></div>
+        </>
+      ) : index === 5 ? (
+        <>
+          <strong>Alex / Selected work</strong>
+          <div className="journey-project">{path.project}</div>
+          <div><span>{first} · {second}</span><b>Preview</b></div>
+        </>
+      ) : (
+        <>
+          <strong>Alex Chen</strong>
+          <div><span>Skills</span><b>{first} · {second}</b></div>
+          <p>{examples[path.short]}</p>
+        </>
+      )}
+    </figure>
+  );
+}
+
 function Diagram({ index, path }) {
+  if (index >= 4) return <CareerPreview index={index} path={path} />;
   const correct = forest.points.filter(([, , pred, actual]) => pred === actual).length;
   const description = [
     path.short + ' skill map: ' + path.skills.join(', '),
@@ -194,6 +229,33 @@ export default function CareerMap() {
       'Pass a coding exercise and explain a project decision. Launchpad keeps those results separate from study time. Choose what to share on your résumé and publish a portfolio link you can revoke.',
       '#ddf88b',
     ],
+    [
+      BookOpenCheck,
+      'Skill Passport',
+      'See what stuck.',
+      `Review ${path.topic}, then try a ${path.skills[0]} exercise. Your Skill Passport separates lessons you reviewed from checks you passed, so you can pick what to practise next.`,
+      '#ffd7e7',
+      'passport',
+      'View my skills',
+    ],
+    [
+      PanelsTopLeft,
+      'Portfolio',
+      'Build your portfolio.',
+      `Turn a lesson on ${path.topic} into a project. Add your work, explain your contribution and choose which skills to show. Preview your page before sharing a link you can revoke.`,
+      '#95e5d6',
+      'portfolio',
+      'Build my portfolio',
+    ],
+    [
+      FileText,
+      'Résumé',
+      'Tailor your résumé.',
+      `Applying for ${path.short} jobs? A role-specific draft highlights relevant projects and labs you passed. Add your coursework, edit the wording and export a PDF.`,
+      '#ffda88',
+      'resume',
+      'Draft my résumé',
+    ],
   ];
   return (
     <section id="career-map" className="career-map" ref={section} aria-labelledby="map-heading">
@@ -214,14 +276,14 @@ export default function CareerMap() {
         useWindowScroll
         smoothScroll={false}
         stackPosition={36}
-        itemStackDistance={22}
+        itemStackDistance={15}
         itemDistance={80}
-        itemScale={0.045}
+        itemScale={0.03}
         tiltAmount={2}
         dimAmount={0.13}
         holdDistance={86}
       >
-        {cards.map(([Icon, label, title, detail, color], i) => (
+        {cards.map(([Icon, label, title, detail, color, tab, action], i) => (
           <ScrollStackItem key={label} style={{ backgroundColor: color }}>
             <div className="journey-content">
               <div>
@@ -230,6 +292,11 @@ export default function CareerMap() {
                 </span>
                 <h3>{title}</h3>
                 <p>{detail}</p>
+                {tab && (
+                  <a className="journey-tool" href={'/workspace?view=launchpad&tab=' + tab}>
+                    {action} <ArrowUpRight size={17} />
+                  </a>
+                )}
               </div>
               <Diagram index={i} path={path} />
             </div>

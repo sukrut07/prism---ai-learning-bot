@@ -9,13 +9,17 @@ import Academy from './Academy';
 import '../../layouts/desk.css';
 
 export default function Sample() {
+  const [course, selectCourse] = useState('graphs');
   const [path, setPath] = useState(),
     [error, setError] = useState('');
   useEffect(() => {
-    api('/notebooks/templates/graphs')
-      .then(setPath)
-      .catch((e) => setError(e.message));
-  }, []);
+    let active = true;
+    setError('');
+    api('/notebooks/templates/' + course)
+      .then(data => { if (active) setPath(data); })
+      .catch(e => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [course]);
   return (
     <div className="academic feature-dashboard">
       <DeskBackdrop />
@@ -30,14 +34,17 @@ export default function Sample() {
       <div className="desk unified">
         <main>
           <p>Starter Academy / Read-only preview</p>
-          <h1>Graph Algorithms</h1>
+          <h1>{course === 'graphs' ? 'Graph Algorithms' : 'Machine Learning Fundamentals'}</h1>
+          <button className="secondary" onClick={() => selectCourse(course === 'graphs' ? 'ml' : 'graphs')}>
+            {course === 'graphs' ? 'Preview machine learning' : 'Preview graph algorithms'}
+          </button>
           <Trial/>
           {error && (
             <p role="alert">
               {error} <button onClick={() => location.reload()}>Retry</button>
             </p>
           )}
-          {path && <Academy state={{ path }} initial={{}} />}
+          {path?.id === course && <Academy key={course} state={{ path }} initial={{}} />}
         </main>
       </div>
     </div>

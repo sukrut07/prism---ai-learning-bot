@@ -1,0 +1,80 @@
+.menu-space { flex: 0 0 6.15rem; }
+.prism-menu.fixed-wrapper {
+  height: 100dvh;
+  z-index: 100;
+  font-family: 'DM Sans Variable', sans-serif;
+  color: #18181b;
+}
+.prism-menu .staggered-menu-header {
+  padding: 0;
+  top: 1rem;
+  left: 4vw;
+  width: auto;
+}
+.prism-menu .sm-toggle {
+  padding: .65rem .75rem;
+  background: #18181b;
+  border-radius: .45rem;
+  font: 600 1rem/1 'DM Sans Variable', sans-serif;
+}
+.prism-menu[data-open] .sm-toggle { background: white; }
+.prism-menu .sm-toggle:focus-visible { outline-color: #5227ff; }
+.prism-menu .staggered-menu-panel { overscroll-behavior: contain; overflow-x: hidden; }
+.prism-menu .sm-panel-item {
+  text-align: left;
+  padding: 0 1em 0 0;
+  background: none;
+  border: 0;
+  font-family: 'DM Sans Variable', sans-serif;
+  font-size: clamp(1.6rem, 3.6vw, 2.55rem);
+  overflow-wrap: anywhere;
+}
+.prism-menu .sm-panel-list[data-numbering] .sm-panel-item::after { right: .65em; font-size: .36em; }
+.prism-menu .sm-panel-item[aria-expanded=true] { color: var(--sm-accent); }
+.prism-menu .sm-tools { display: grid; padding: .5rem 0 1rem; }
+.prism-menu .sm-tools button {
+  text-align: left;
+  color: #18181b;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #ddd;
+  padding: .75rem 0;
+  font: 600 1.1rem 'DM Sans Variable', sans-serif;
+}
+.prism-menu .sm-tools button:hover { color: var(--sm-accent); }
+@media (max-width: 1024px) {
+  .prism-menu .sm-panel-item { font-size: clamp(1.5rem, 8.7vw, 3.5rem); }
+  .prism-menu .staggered-menu-panel { padding-inline: 5vw; }
+}
+@media (max-width: 600px) {
+  .prism-menu .staggered-menu-header { top: .65rem; }
+}
+.prism-menu .staggered-menu-panel {
+  scroll-padding-top: 5rem;
+  padding-top: 0;
+}
+.prism-menu .staggered-menu-panel::before {
+  content: '';
+  flex: 0 0 5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  margin-bottom: 1rem;
+}
+.prism-menu .sm-panel-item:focus-visible, .prism-menu .sm-tools button:focus-visible {
+  outline: 2px solid var(--sm-accent);
+  outline-offset: -2px;
+}
+.prism-menu .sm-panel-item {
+  width: 100%;
+  padding-right: .95em;
+}
+.prism-menu .sm-panel-list[data-numbering] .sm-panel-item::after {
+  top: .24em;
+  right: 0;
+  width: 2ch;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: right;
+}

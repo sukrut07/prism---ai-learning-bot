@@ -22,6 +22,11 @@ def preview():
     return graphs.public()
 
 
+@router.get("/templates/ml")
+def preview_ml():
+    return templates["ml"].public()
+
+
 @router.post("/demo")
 def demo(template: str="graphs", user=Depends(current), db=Depends(database)):
     return provision(template,user,db)

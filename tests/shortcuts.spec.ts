@@ -1,12 +1,18 @@
 import { fillSignup } from './signup';
 import { test, expect } from '@playwright/test';
 
-test('card menu opens the selected notebook tools and dismisses on mobile', async ({ page }) => {
+test('staggered menu opens the selected notebook tools and dismisses on mobile', async ({ page }) => {
   await page.request.post('/api/auth/demo/ira');
   await page.goto('/workspace');
   const launch = page.getByRole('button', { name: 'Menu', exact: true });
   await launch.click();
   const menu = page.getByRole('dialog', { name: 'PRISM menu' });
+  await expect(menu).toBeVisible();
+  await expect.poll(() => menu.evaluate(el => el.getBoundingClientRect().left)).toBe(0);
+  await page.mouse.move(950, 520);
+  await page.mouse.wheel(0, 450);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await menu.evaluate(el => el.getBoundingClientRect().top)).toBe(0);
   await menu.getByText('Notes & planning').click();
   await menu.getByRole('button', { name: /Study timer/ }).click();
   await expect(page.getByRole('timer')).toHaveText('25:00');
@@ -86,4 +92,21 @@ test('workflow, study metrics and bubble shortcuts work on a narrow screen', asy
   await toggle.press('Enter');
   await menu.getByRole('link', { name: 'practice' }).click();
   await expect(page.getByRole('button', { name: 'Begin practice' })).toBeVisible();
+});
+
+test('career menu aligns numbers and opens separate Launchpad sections', async ({ page }) => {
+  await page.request.post('/api/auth/demo/ira');
+  await page.goto('/workspace');
+  for (const [group, tab] of [['Portfolio', 'My Portfolio'], ['Résumé', 'Resume Builder']]) {
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'PRISM menu' });
+    const edges = await menu.locator('.sm-panel-item').evaluateAll(items =>
+      items.map(item => item.getBoundingClientRect().right - parseFloat(getComputedStyle(item, '::after').right)));
+    expect(new Set(edges).size).toBe(1);
+    await menu.getByRole('button', { name: group, exact: true }).click();
+    await menu.getByRole('button', { name: tab, exact: true }).click();
+    await expect(page.locator('.lp [aria-current=page]')).toHaveText(tab);
+    await page.reload();
+    await expect(page.locator('.lp [aria-current=page]')).toHaveText(tab);
+  }
 });

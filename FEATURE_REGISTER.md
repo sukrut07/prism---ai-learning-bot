@@ -1,5 +1,17 @@
 # Feature register
 
+## Release verification and course previews
+
+The [public sample](src/features/academy/Sample.jsx) switches between Graph Algorithms and Machine Learning Fundamentals using the [preview routes](backend/demo.py). Both previews omit assessment keys, private artifacts and recall cards. [Write request checks](backend/main.py) return consistent error headers and a retry delay when rate limited. GitHub verification requires successful coverage of every documented API operation. The [release check](scripts/check_release.py) tests a running deployment without signing in or changing data.
+
+## Notebook dashboards
+
+The Study desk lists notebooks first. Opening an owned notebook displays its [dashboard](src/features/dashboard/NotebookDashboard.jsx) with lesson progress, sources, tasks and a roadmap timeline. Recent creations opens a saved roadmap by notebook and entry ID. The [two-notebook browser test](tests/notebook-dashboard.spec.ts) checks separate progress and direct links. Shared notebooks keep their existing viewer page.
+
+## Career examples and navigation
+
+The [career walkthrough](src/landing/career-map/CareerMap.jsx) shows seven cards. The last three illustrate how lesson reviews, passed exercises and selected projects inform a Skill Passport, portfolio and résumé. Examples follow the selected career and use fictional data. The [workspace menu](src/workspace/WorkspaceMenu.jsx) opens Portfolio and Résumé tools directly and keeps their selected tab on reload.
+
 ## Campus hiring and career preparation
 
 [Launchpad](src/features/launchpad/Launchpad.jsx) combines a private Skill Passport, adaptive checks, learning calendar, project showcase, résumé versions, portfolio publication and placement planning. [Evidence](backend/launchpad/evidence.py) uses owner-scoped Academy, CodeLab, interview and pathway records. [The API](backend/launchpad/routes.py) requires approval of the previewed snapshot. [The recruiter page](backend/passport.py) excludes raw assessment answers and notebook content. [Backend tests](backend/tests/test_launchpad.py) and [mobile workflow](tests/launchpad.spec.ts) cover export, ownership and revocation.
@@ -168,7 +180,7 @@ The public [illustrated study tour](docs/images/prism-tour.png) sits below the l
 
 | Feature | Implementation | Verification |
 | --- | --- | --- |
-| Illustrated study tour, rotating recall cards, grouped menu, animated folders, optional start-page setup and timer digits | [Showcase](src/landing/tour/Showcase.jsx), [Card navigation](src/workspace/CardNav.jsx), [Login](src/workspace/Login.jsx), [Counter](src/shared/Counter.jsx) | [Keyboard, mobile, timer and setup](tests/shortcuts.spec.ts) |
+| Illustrated study tour, rotating recall cards, fixed left staggered menu, optional start-page setup and timer digits | [Showcase](src/landing/tour/Showcase.jsx), [Workspace navigation](src/workspace/WorkspaceMenu.jsx), [Login](src/workspace/Login.jsx), [Counter](src/shared/Counter.jsx) | [Keyboard, mobile, timer and setup](tests/shortcuts.spec.ts) |
 | Room-scoped lectures, checkpoint scoring, written work, UTC streaks and overdue flags | [Classroom API](backend/lectures.py), [Teacher and learner dashboards](src/classroom/RoomBoard.jsx) | [Ownership, peer privacy and timing](backend/tests/test_lectures.py) |
 | Normal-speed playback, revision and optional ten-second local focus reset | [Player](src/classroom/Player.jsx), [Focus camera](src/classroom/FocusCheck.jsx) | [Two-account browser workflow with synthetic video input](tests/lectures.spec.ts) |
 

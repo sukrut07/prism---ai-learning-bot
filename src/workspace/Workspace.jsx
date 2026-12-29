@@ -1,4 +1,4 @@
-import CardNav from './CardNav';
+import WorkspaceMenu from './WorkspaceMenu';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
@@ -220,7 +220,14 @@ function Shell({ client }) {
   return (
     <div className="academic feature-dashboard">
       <DeskBackdrop />
+        {account && (
+          <WorkspaceMenu context={context}
+            visit={visit}
+            onTool={(feature) => (context ? open(context, feature) : run(() => personal(feature)))}
+          />
+        )}
       <header>
+        {account && <span className="menu-space" aria-hidden="true" />}
         <Link className="brand" to="/">
           <img src="/prism.svg" alt="" />
           prism.
@@ -235,12 +242,6 @@ function Shell({ client }) {
           >
             Study desk
           </Link>
-        )}
-        {account && (
-          <CardNav
-            visit={visit}
-            onTool={(feature) => (context ? open(context, feature) : run(() => personal(feature)))}
-          />
         )}
         {account && <Notifications account={account} open={open} />}
         <button onClick={props.picker}>

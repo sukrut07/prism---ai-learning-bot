@@ -1,0 +1,39 @@
+.notebook-overview {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.notebook-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .8rem;
+}
+.academic .dashboard-stream .notebook-overview .notebook-metrics button {
+  display: grid;
+  gap: .35rem;
+  text-align: left;
+  padding: 1rem;
+  border: 2px solid;
+  border-radius: .65rem;
+  box-shadow: 3px 3px currentColor;
+  color: #19191d;
+  background: #c4b5fd;
+}
+.academic .dashboard-stream .notebook-overview .notebook-metrics button:nth-child(2) { background: #ddfa69; }
+.academic .dashboard-stream .notebook-overview .notebook-metrics button:nth-child(3) { background: #ffd78a; }
+.notebook-metrics strong { font-size: 1.5rem; }
+.notebook-plan progress { width: 100%; accent-color: #7651cc; }
+.notebook-plan .actions { margin-block: 1rem; }
+@media (max-width: 560px) {
+  .notebook-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem;
+  }
+  .academic .dashboard-stream .notebook-overview .notebook-metrics button {
+    align-content: start;
+    padding: .55rem .4rem;
+    font-size: .8rem;
+  }
+  .notebook-metrics strong { font-size: 1.15rem; }
+}

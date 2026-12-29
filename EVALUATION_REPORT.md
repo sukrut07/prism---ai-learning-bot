@@ -1,5 +1,25 @@
 # Local evaluation
 
+## Release candidate · 30 December 2026
+
+All 65 backend tests passed, including the successful request check for 119 documented operations across 110 paths. Both public course previews worked with storage disabled. Browser checks passed in development (39) and against the compiled site with a disposable database (41). Lint, type checking, 10 frontend tests, the build, Python dependency checks and npm audit passed.
+
+The local server passed all 17 signed-out release checks. Live synthetic requests passed for GitHub, Hugging Face, Crossref and Groq using local configuration. Gemini, YouTube, Judge0 and Firebase were not exercised live. Test fixtures do not establish live provider or production worker availability.
+
+## Career placards and menu · 29 December 2026
+
+The [career tour test](tests/roadmap.spec.ts) checks seven cards, role-specific project text, builder destinations, reduced motion and narrow screens. The [menu test](tests/shortcuts.spec.ts) checks number alignment and opens both builders across reloads. All 38 development and 40 production browser checks passed, along with lint, type checking, the build, 10 frontend tests, 63 backend tests and 118 API operations.
+
+## Fixed left workspace menu · 29 December 2026
+
+The [menu scenario](tests/shortcuts.spec.ts) checked left alignment, fixed positioning during dashboard scrolling, study timer navigation, mobile dismissal and keyboard focus restoration. All 37 development and 39 production browser scenarios passed. Lint, type checking, the production build, 10 frontend tests, 63 backend tests and 118 API operations passed.
+
+## Notebook dashboards · 29 December 2026
+
+The two-notebook scenario confirmed independent milestones and reopening a saved timeline through Recent creations after reload. A mobile check opened Four days of machine learning in Machine Learning Fundamentals. All 39 production browser scenarios passed. Of 37 development scenarios, 36 passed on the first run and one passed after a signup rate limit cleared. The dashboard scenario also passed after the final mobile styling update.
+
+Lint, type checking, the production build, 10 frontend tests and 63 backend tests passed. Route coverage recorded 118 successful operations.
+
 ## Repository organization · 29 December 2026
 
 After grouping landing, recall and Launchpad files by feature, lint, type checking and the production build passed. All 10 frontend tests and 63 backend tests passed. Route coverage recorded successful responses for all 118 API operations. Playwright passed 36 development checks and 38 production-build checks, including offline recall in the built app.

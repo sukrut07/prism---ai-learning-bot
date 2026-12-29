@@ -10,7 +10,7 @@ def main():
     os.environ.setdefault("PRISM_LOCAL_TEX","1")
     os.environ.update(
         DATABASE_URL="sqlite:///./prism-local.sqlite",
-        FRONTEND_URL="http://127.0.0.1:5173",
+        FRONTEND_URL="http://127.0.0.1:5173,http://localhost:5173",
         COOKIE_SECURE="0",
         PRISM_DEMOS="1",
         GROQ_API_KEY="",

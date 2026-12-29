@@ -55,3 +55,41 @@ def test_hosted_api_without_storage(site, monkeypatch):
     site.cookies.set("prism_session", "unverified")
     assert site.get("/api/me").status_code == 503
     assert site.post("/api/notebooks/demo").status_code == 503
+
+
+def test_public_courses_omit_assessment_keys_and_private_artifacts(site, monkeypatch):
+    from backend import db
+    monkeypatch.setattr(db, "engine", None)
+    for course, count in (("graphs", 7), ("ml", 4)):
+        response = site.get("/api/notebooks/templates/" + course)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["id"] == course and len(data["lessons"]) == count
+        assert "artifacts" not in data
+        for lesson in data["lessons"]:
+            assert "cards" not in lesson
+            assert all(isinstance(prompt, str) for prompt in lesson["questions"])
+            assert not {"answer", "reason", "hidden_cases"}.intersection(lesson)
+    assert site.get("/api/notebooks/templates/unknown").status_code == 404
+
+
+def test_write_errors_have_consistent_headers_and_retry_delay(site, monkeypatch):
+    from collections import defaultdict, deque
+    from backend import main
+    monkeypatch.setattr(main, "recent", defaultdict(deque))
+    for headers, status in [
+        ({"Origin": "https://wrong.example.org"}, 403),
+        ({"Content-Length": "5100001"}, 413),
+        ({"Content-Length": "invalid"}, 400),
+    ]:
+        response = site.post("/api/login", headers=headers)
+        assert response.status_code == status
+        assert response.headers["Cache-Control"] == "no-store"
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert "noindex" in response.headers["X-Robots-Tag"]
+    for _ in range(15):
+        assert site.post("/api/login", json={}).status_code == 422
+    limited = site.post("/api/login", json={})
+    assert limited.status_code == 429
+    assert 1 <= int(limited.headers["Retry-After"]) <= 60
+    assert limited.headers["Cache-Control"] == "no-store"

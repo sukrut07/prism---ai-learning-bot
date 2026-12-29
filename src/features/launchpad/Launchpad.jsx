@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Target } from 'lucide-react';
@@ -23,10 +24,17 @@ const tabs = [
   'Placement Preparation',
 ];
 
+const routes = ['overview', 'passport', 'assess', 'experience', 'projects', 'resume', 'portfolio', 'plan'];
 const panels = [Overview, Passport, Assess, Experience, Projects, Resume, Portfolio, Placement];
 export default function Launchpad({ username, visit, open }) {
   const client = useQueryClient();
-  const [tab, go] = useState(() => (new URLSearchParams(location.search).get('tab') === 'plan' ? 7 : 0));
+  const [params, setParams] = useSearchParams();
+  const tab = Math.max(0, routes.indexOf(params.get('tab')));
+  function go(index) {
+    const next = new URLSearchParams(params);
+    next.set('tab', routes[index]);
+    setParams(next);
+  }
   const [skill, setSkill] = useState('');
   const [busy, lock] = useState(false);
   const [status, notify] = useState('');

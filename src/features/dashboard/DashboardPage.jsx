@@ -266,8 +266,38 @@ export default function DashboardPage({ view, visit, context, open, run, busy, p
             ))}
           </div>
         )}
+        {(home || view === 'library') && (
+          <section className={home ? 'desk-panel' : 'book-shelf'}>
+            {home && <><h2>Notebooks</h2><p>Open a notebook to see its dashboard and roadmap.</p></>}
+            <div className="actions">
+              {['Recent', 'Pinned', 'Archived'].map((f) => (
+                <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                  {f}
+                </button>
+              ))}
+            </div>
+            <input
+              aria-label="Search library"
+              placeholder="Search notebooks"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <Shelf
+              {...{ home, books, shared: data.sharedBooks, filter, query, open, update, run }}
+            />
+            {!visible.length && (
+              <button className="secondary" onClick={() => personal('overview')}>
+                Open Study desk
+              </button>
+            )}
+            <button className="text-button" onClick={picker}>
+              Manage notebooks
+            </button>
+          </section>
+        )}
         {home && (
           <>
+            <h2>Across all notebooks</h2>
             <Insights account={account} activity={data.activity} visit={visit}>
               {['start', 'skills', 'daily', 'tutor'].map((key, i) => {
                 const [name, Icon] = dashboards[key];
@@ -322,36 +352,7 @@ export default function DashboardPage({ view, visit, context, open, run, busy, p
             </div>
           </>
         )}
-        <div className={home ? 'desk-grid' : 'desk-single'}>
-          {(home || view === 'library') && (
-            <section className={home ? 'desk-panel' : 'book-shelf'}>
-              {home && <h2>Notebooks</h2>}
-              <div className="actions">
-                {['Recent', 'Pinned', 'Archived'].map((f) => (
-                  <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                    {f}
-                  </button>
-                ))}
-              </div>
-              <input
-                aria-label="Search library"
-                placeholder="Search notebooks"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <Shelf
-                {...{ home, books, shared: data.sharedBooks, filter, query, open, resume, update, run }}
-              />
-              {!visible.length && (
-                <button className="secondary" onClick={() => personal('aid')}>
-                  Open Study desk
-                </button>
-              )}
-              <button className="text-button" onClick={picker}>
-                Manage notebooks
-              </button>
-            </section>
-          )}
+        <div className="desk-single">
           {(home || view === 'briefing') && (
             <section className="desk-panel">
               {home && <h2>Daily briefing</h2>}
@@ -411,9 +412,10 @@ export default function DashboardPage({ view, visit, context, open, run, busy, p
               <button
                 key={r.id}
                 className="queue-link"
-                onClick={() => open(r.book, 'activity', { key: r.id })}
+                onClick={() => open(r.book, r.kind === 'roadmap' ? 'roadmap' : 'activity', { key: r.id })}
               >
-                {r.kind} · {r.title} ↗
+                {r.kind === 'roadmap' ? 'Open roadmap' : r.kind} · {r.title} ↗
+                <small> {books.find((book) => book.id === r.book)?.title}</small>
               </button>
             ))}
             <div className="actions">
@@ -431,7 +433,7 @@ export default function DashboardPage({ view, visit, context, open, run, busy, p
   );
 }
 
-function Shelf({ home, books, shared, filter, query, open, resume, update, run }) {
+function Shelf({ home, books, shared, filter, query, open, update, run }) {
   const items = books
     .filter((b) => b.archive === (filter === 'Archived') && (filter !== 'Pinned' || b.pin))
     .map((b) => ({ b, owned: true }));
@@ -445,7 +447,7 @@ function Shelf({ home, books, shared, filter, query, open, resume, update, run }
     );
   const cards = matches.map(({ b, owned }, i) => (
     <article className={home ? 'book-row' : 'book-cover'} key={b.id}>
-      <button className="book-link" onClick={() => (owned ? resume(b) : open(b.id, 'shared'))}>
+      <button className="book-link" onClick={() => (owned ? open(b.id) : open(b.id, 'shared'))}>
         {!home && (
           <Stamp
             icon={b.pin ? BookMarked : [NotebookPen, Files, LibraryBig, BookOpen][i % 4]}

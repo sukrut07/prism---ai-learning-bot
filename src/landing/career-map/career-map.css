@@ -211,3 +211,61 @@
     font-size: 12px;
   }
 }
+.journey-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: 1rem;
+  color: #19191b;
+  font-weight: 800;
+  text-underline-offset: .25em;
+}
+.journey-preview {
+  background: #fffdf6;
+  color: #19191b;
+  border: 2px solid;
+  box-shadow: 5px 5px;
+  padding: clamp(14px, 2vw, 30px);
+  border-radius: 16px;
+  margin: 0;
+  transform: rotate(1deg);
+  font-size: clamp(13px, 1.2vw, 18px);
+}
+.journey-preview figcaption {
+  font: bold .85em monospace;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.journey-preview strong {
+  display: block;
+  margin: .6em 0;
+  font: 700 1.45em 'Unbounded Variable', sans-serif;
+  letter-spacing: -.05em;
+}
+.journey-preview div {
+  border-top: 1px dashed;
+  padding: .7em 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4em;
+}
+.journey-preview b {
+  padding: .25em .55em;
+  background: #dcfa75;
+  border: 1px solid;
+  border-radius: 2em;
+}
+.journey-preview .journey-project {
+  border: 2px solid;
+  background: #d2c3ff;
+  padding: 1em;
+  margin-bottom: 1em;
+  font-size: 1.2em;
+  font-weight: 800;
+}
+/* Let tall examples scroll fully into view before the next card covers them. */
+@media (max-width: 740px) and (max-height: 760px) {
+  .career-map .scroll-stack__slot { position: relative; top: auto !important; }
+  .career-map .scroll-stack-card { transform: none !important; --scroll-stack-dim: 0 !important; }
+}

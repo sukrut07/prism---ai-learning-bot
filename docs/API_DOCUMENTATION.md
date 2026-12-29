@@ -31,13 +31,13 @@ Updates to editable artifacts require the loaded revision. A stale edit returns 
 
 ## Study Desk routes
 
-All paths below use /api. Only the template preview is public in this group.
+All paths below use /api. Only the template previews are public in this group.
 
 | Method and path | Contract |
 |---|---|
 | GET /dashboard?offset=0 | Owned books, metrics, weekly events, queue, resources, class updates, worker alerts and eight recent creations |
 | GET /search?q=term | Search titles and tags using two to 100 characters |
-| GET /notebooks/templates/graphs | Public lessons and question prompts |
+| GET /notebooks/templates/graphs or /notebooks/templates/ml | Public lessons and question prompts |
 | POST /notebooks/demo?template=graphs | Idempotent account sample. Use ml for the secondary course |
 | POST /notebooks/{book}/duplicate | Fresh copy with remapped material IDs |
 | GET or PATCH /notebooks/{book}/learning | Read state or submit an action with its revision. The next state includes a new revision. Stale actions return 409 |

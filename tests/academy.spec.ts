@@ -98,3 +98,11 @@ test('local recall remains usable without an account', async ({page})=>{
   await page.getByRole('button',{name:/Got it/}).click();
   await expect(page.getByText('Session complete.')).toBeVisible();
 });
+
+test('public Academy switches between both course previews without a session', async ({ page }) => {
+  await page.goto('/sample');
+  await page.getByRole('button', { name: 'Preview machine learning' }).click();
+  await expect(page.locator('.lesson h2')).toHaveText('Linear regression');
+  await page.getByRole('button', { name: 'Preview graph algorithms' }).click();
+  await expect(page.locator('.react-flow__node')).toHaveCount(7);
+});

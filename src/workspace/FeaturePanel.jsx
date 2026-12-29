@@ -9,6 +9,7 @@ import ToolHelp from './ToolHelp';
 
 export const features = {
   ...studioTools,
+  overview: 'Notebook dashboard',
   learn: 'Learning path',
   planner: 'Academic planner',
   revision: 'Revision',
@@ -76,7 +77,7 @@ export default function FeaturePanel({
     else onSelect(key);
   }
   const groups = notebook
-    ? { ...notebookGroups, ...workspaceGroups }
+    ? { ...notebookGroups, 'Notebook learning': ['overview', ...notebookGroups['Notebook learning']], ...workspaceGroups }
     : { ...workspaceGroups, ...notebookGroups };
   const matches = Object.entries(groups)
     .map(([name, keys]) => [

@@ -277,39 +277,6 @@ export default function NotebookTools({
           )}
         </section>
       )}
-      {active === 'roadmap' && (
-        <form
-          className="desk-panel"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            run(() =>
-              api(base + '/study-plan', 'POST', {
-                goal: f.get('topic'),
-                topics: f.get('topics'),
-                days: Number(f.get('days')),
-              }),
-            );
-          }}
-        >
-          <h2>Roadmap creator</h2>
-          <label>
-            Learning goal
-            <input required name="topic" maxLength="120" placeholder="What do you want to learn?" />
-          </label>
-          <label>
-            Topics in study order, one per line
-            <textarea name="topics" required maxLength="1200" rows="3" />
-          </label>
-          <label>
-            Days to study
-            <input name="days" type="number" min="1" max="30" defaultValue="7" required />
-          </label>
-          <button className="action" disabled={busy}>
-            Create roadmap
-          </button>
-        </form>
-      )}
       {active === 'studio' && (
         <form
           className="desk-panel"
@@ -369,7 +336,7 @@ export default function NotebookTools({
       )}
       {(active === 'activity' || active === 'revision' || matching.length > 0 || search) && (
         <section className="entries desk-panel">
-          <h2>Notebook activity</h2>
+          <h2>{active === 'roadmap' ? 'Saved roadmaps' : 'Notebook activity'}</h2>
           <label>
             Filter by title
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -380,6 +347,40 @@ export default function NotebookTools({
           {matching.length > limit && <button onClick={() => setLimit(limit + 12)}>Load more</button>}
           {!matching.length && <p>Import a source or start a question to add your first entry.</p>}
         </section>
+      )}
+
+      {active === 'roadmap' && (
+        <form
+          className="desk-panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            run(() =>
+              api(base + '/study-plan', 'POST', {
+                goal: f.get('topic'),
+                topics: f.get('topics'),
+                days: Number(f.get('days')),
+              }),
+            );
+          }}
+        >
+          <h2>Roadmap creator</h2>
+          <label>
+            Learning goal
+            <input required name="topic" maxLength="120" placeholder="What do you want to learn?" />
+          </label>
+          <label>
+            Topics in study order, one per line
+            <textarea name="topics" required maxLength="1200" rows="3" />
+          </label>
+          <label>
+            Days to study
+            <input name="days" type="number" min="1" max="30" defaultValue="7" required />
+          </label>
+          <button className="action" disabled={busy}>
+            Create roadmap
+          </button>
+        </form>
       )}
     </>
   );

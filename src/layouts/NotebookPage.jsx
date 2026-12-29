@@ -1,3 +1,4 @@
+import NotebookDashboard from '../features/dashboard/NotebookDashboard';
 import React, { lazy, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../workspace/api';
@@ -126,7 +127,7 @@ export default function NotebookPage({ visit, id, feature, initial, client, acco
     );
   if (!book || !state) return <p>Opening notebook…</p>;
   const aid = Object.hasOwn(aidLinks, feature);
-  const active = aid ? 'aid' : Object.hasOwn(features, feature) ? feature : state.path ? 'learn' : 'aid';
+  const active = aid ? 'aid' : Object.hasOwn(features, feature) ? feature : 'overview';
   const go = (key, options) => open(id, key, options);
   function act(action) {
     return run(async () => {
@@ -165,8 +166,13 @@ export default function NotebookPage({ visit, id, feature, initial, client, acco
               <p>{state.demo ? 'Starter Academy / Sample' : 'Notebook'}</p>
               <h1>{book.title}</h1>
             </div>
-            <MembersButton book={book} />
+            <div className="actions">
+              {active !== 'overview' && <button onClick={() => go('overview')}>Notebook dashboard</button>}
+              {active !== 'roadmap' && active !== 'overview' && <button onClick={() => go('roadmap')}>Roadmap</button>}
+              <MembersButton book={book} />
+            </div>
           </div>
+          {active === 'overview' && <NotebookDashboard {...{ book, state, go, act, busy }} />}
           {status && (
             <p role="status">
               Smart Canvas · {status}{' '}
@@ -237,7 +243,7 @@ export default function NotebookPage({ visit, id, feature, initial, client, acco
             />
           )}
           {!Object.hasOwn(studioTools, active) &&
-            !['learn', 'planner', 'timer', 'notes', 'classrooms'].includes(active) && (
+            !['overview', 'learn', 'planner', 'timer', 'notes', 'classrooms'].includes(active) && (
               <NotebookTools
                 key={active}
                 {...{

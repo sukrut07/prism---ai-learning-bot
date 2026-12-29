@@ -37,7 +37,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: .venv/bin/python -m pytest -q backend/tests
+      - run: .venv/bin/python -m pytest -q -p backend.tests.route_coverage backend/tests
       - name: Verify submission evidence and documentation links
         run: .venv/bin/python scripts/verify_submission.py
       - run: npm run build

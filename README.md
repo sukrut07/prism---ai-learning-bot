@@ -103,7 +103,7 @@ Use two browser profiles so the teacher and learner have independent sessions. S
 ![Illustrated study tour and four-card recall deck](docs/images/study-tour.png)
 
 1. **[Sign in](docs/images/login-mobile.png).** Choose a local account or configured Firebase account. Sign in directly or choose **Continue to setup** to pick a start page and review it. An existing private link takes priority.
-2. **Create a room.** In **Menu**, choose **Classrooms**. The creator becomes the teacher. Share the invite code privately with the second account. Joining exposes the learner’s username, points and streak to room members.
+2. **Create a room.** In **Menu → Notes & planning**, choose **Classrooms & Meet**. The creator becomes the teacher. Share the invite code privately with the second account. Joining exposes the learner’s username, points and streak to room members.
 3. **Post a lecture.** Use a direct, browser-playable HTTPS MP4 or WebM up to two hours long. Select **Preview & split**, then write a question, two distinct choices and the correct choice for each interval. PRISM calculates boundaries in the original recording. It does not transcode or host the video. Use a stable link that everyone in the room may access.
 4. **Set an assignment.** Add instructions and a deadline. To demonstrate overdue flags in a disposable room, choose yesterday for both deadlines.
 5. **Study in the second profile.** Join with the code, play a segment, answer the checkpoint and press play for the next part. A wrong answer rewinds that part. Submit a written response and check your rank. Open **Revision** after completing the lecture.
@@ -153,7 +153,7 @@ xychart-beta
 
 **What counts toward progress?** The guided player blocks seeking and speed changes. The server checks elapsed time, segment order and answers. Members can see the original URL, so these controls apply to credit inside PRISM. The leaderboard awards ten points once per passed part. Consecutive UTC days with at least one pass extend a streak. Missing submissions and incomplete recordings are prompts for follow-up, independent of camera use.
 
-For a solo session, open **Menu → Notebook → Notes & planning → Study timer**. The animated digits follow focus, break, countdown and stopwatch modes. Reduced-motion preferences suppress digit transitions. The regular sidebar remains available for keyboard search.
+For a solo session, open **Menu → Notes & planning → Study timer**. The animated digits follow focus, break, countdown and stopwatch modes. Reduced-motion preferences suppress digit transitions. The regular sidebar remains available for keyboard search.
 
 ## Review the project in three minutes
 
@@ -217,7 +217,9 @@ In [Skill DNA & résumé](http://127.0.0.1:5173/workspace?view=passport), choose
 
 Open **Features** on the left to search the workspace and notebook tools. On phones, tap **Features** to open the same menu. Choose a notebook in **Notebook tools use** before launching a tool, or leave it on your personal study desk. From a notebook, the same sidebar puts its tools first. Bookmark a dashboard or notebook feature to reopen it after signing in.
 
-![Study, Build and Notebook cards with three expanded tool folders](docs/images/study-menu.png)
+Open **Menu** at the upper left to browse numbered groups. Choose **Portfolio → My Portfolio** to preview your work or **Résumé → Resume Builder** to tailor a draft. The panel stays fixed while you scroll the dashboard. Press Escape to close it.
+
+![PRISM workspace menu with numbered navigation groups](docs/images/study-menu.png)
 
 ![Study desk with a searchable navigation sidebar and links to dedicated dashboards](docs/images/workspace-sidebar.png)
 

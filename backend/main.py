@@ -1,5 +1,6 @@
 import os
 import time
+from math import ceil
 from collections import defaultdict, deque
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -38,23 +39,37 @@ def allowed_origins():
     return {f"http://{host}:{port}" for host in ("127.0.0.1", "localhost") for port in (5173, 3000)}
 
 
+def check_write(request: Request):
+    origin = request.headers.get("origin")
+    if origin and origin not in allowed_origins():
+        return JSONResponse({"detail": "Origin rejected."}, 403)
+    length = request.headers.get("content-length", "0")
+    if not length.isascii() or not length.isdecimal() or len(length) > 19:
+        return JSONResponse({"detail": "Invalid content length."}, 400)
+    if int(length) > 5_100_000:
+        return JSONResponse({"detail": "Request is too large."}, 413)
+
+    path = request.url.path.rstrip("/")
+    auth_path = path in ("/api/login", "/api/register") or path.startswith("/api/auth/")
+    key = (request.client.host if request.client else "unknown", auth_path)
+    now = time.monotonic()
+    bucket = recent[key]
+    while bucket and bucket[0] <= now - 60:
+        bucket.popleft()
+    if len(bucket) >= (15 if auth_path else 100):
+        retry = max(1, ceil(bucket[0] + 60 - now))
+        return JSONResponse({"detail": f"Please retry in {retry} seconds."}, 429,
+                            headers={"Retry-After": str(retry)})
+    bucket.append(now)
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    if request.method not in ("GET","HEAD","OPTIONS"):
-        origin = request.headers.get("origin")
-        if origin and origin not in allowed_origins():
-            return JSONResponse({"detail":"Origin rejected."},403)
-        if int(request.headers.get("content-length","0") or 0)>5_100_000:
-            return JSONResponse({"detail":"Request is too large."},413)
-        key = (request.client.host,request.url.path in ("/api/login","/api/register") or request.url.path.startswith("/api/auth/"))
-        bucket=recent[key]
-        now=time.monotonic()
-        while bucket and bucket[0]<now-60:
-            bucket.popleft()
-        if len(bucket)>=(15 if key[1] else 100):
-            return JSONResponse({"detail":"Please retry after one minute."},429)
-        bucket.append(now)
-    response=await call_next(request)
+    response = None
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        response = check_write(request)
+    if response is None:
+        response = await call_next(request)
     response.headers["Cache-Control"]="no-store"
     response.headers["X-Content-Type-Options"]="nosniff"
     if request.url.path not in ("/", "/sample") and (
